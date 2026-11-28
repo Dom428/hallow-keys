@@ -63,6 +63,7 @@ namespace HallowKeys
             if (view == "fav") return "Favourites";
             if (view.StartsWith("folder:")) return view.Substring(7);
             if (view.StartsWith("tag:")) return "#" + view.Substring(4);
+            if (view.StartsWith("smart:")) return Tidy.SmartName(view.Substring(6));   // v2.15
             if (curVault != null) return Vaults.Get(vault.Data, curVault).Name;
             return SeveralShown() ? "All vaults" : "Vault";
         }
@@ -94,6 +95,7 @@ namespace HallowKeys
             var cc = new StackPanel { Orientation = Orientation.Horizontal }; var pl = Icons.Make("plus", 12, (Brush)FindResource("Bg")); pl.Margin = new Thickness(0, 0, 8, 0); pl.VerticalAlignment = VerticalAlignment.Center; cc.Children.Add(pl); cc.Children.Add(new TextBlock { Text = "Create item" }); create.Content = cc;
             create.Click += (s, e) => NewItemMenu(create);
             DockPanel.SetDock(create, Dock.Right); trow.Children.Add(create);
+            LoadSort(); var sortB = SortButton(); DockPanel.SetDock(sortB, Dock.Right); trow.Children.Add(sortB);   // v2.15
             var tt = new StackPanel();
             tt.Children.Add(new TextBlock { Text = ListTitle(), FontSize = 26, FontWeight = FontWeights.Bold, TextTrimming = TextTrimming.CharacterEllipsis });
             var scope = Scope(); var basis = BaseItems().ToList();
@@ -102,6 +104,7 @@ namespace HallowKeys
             trow.Children.Add(tt);
             DockPanel.SetDock(trow, Dock.Top); main.Children.Add(trow);
             if (view == "all" && curVault == null) SafetyBanner(main);   // v2.14: "Don't lose access" until the 3 steps are done
+            OrganizeBanner(main);   // v2.15: "Tidy up your vault" on a cluttered vault; what a smart view can do
             // category tabs
             var tabs = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
             foreach (var t in Vaults.Tabs)
@@ -158,6 +161,7 @@ namespace HallowKeys
             if (view == "fav") items = items.Where(i => i.Favorite);
             else if (view.StartsWith("folder:")) { var f = view.Substring(7); items = items.Where(i => i.Folder == f); }
             else if (view.StartsWith("tag:")) { var t = view.Substring(4); items = items.Where(i => Organize.HasTag(i, t)); }
+            else if (view.StartsWith("smart:")) items = SmartItems(items, view.Substring(6));   // v2.15
             return items;
         }
         IEnumerable<Item> Filtered()
@@ -172,19 +176,7 @@ namespace HallowKeys
             }
             return Sorted(items);
         }
-        IEnumerable<Item> Sorted(IEnumerable<Item> items)
-        {
-            var cmp = StringComparer.CurrentCultureIgnoreCase;
-            Func<Item, DateTime> used = i => { DateTime t; return usageMap.TryGetValue(i.Id, out t) ? t : DateTime.MinValue; };
-            switch (sortCol)
-            {
-                case "title": return sortDesc ? items.OrderByDescending(i => i.Title, cmp) : items.OrderBy(i => i.Title, cmp);
-                case "used": return (sortDesc ? items.OrderBy(i => used(i) == DateTime.MinValue ? 1 : 0).ThenByDescending(used) : items.OrderBy(i => used(i) == DateTime.MinValue ? 1 : 0).ThenBy(used)).ThenBy(i => i.Title, cmp);   // never used: last either way
-                case "folder": return (sortDesc ? items.OrderBy(i => i.Folder.Length == 0 ? 1 : 0).ThenByDescending(i => i.Folder, cmp) : items.OrderBy(i => i.Folder.Length == 0 ? 1 : 0).ThenBy(i => i.Folder, cmp)).ThenBy(i => i.Title, cmp);
-                case "modified": return (sortDesc ? items.OrderByDescending(i => i.Updated) : items.OrderBy(i => i.Updated)).ThenBy(i => i.Title, cmp);
-                default: return items.OrderByDescending(i => i.Favorite).ThenBy(i => i.Title, cmp);
-            }
-        }
+        IEnumerable<Item> Sorted(IEnumerable<Item> items) { return Tidy.Sort(items, EffectiveSort(), EffectiveDesc(), usageMap); }   // v2.15: Organize215.cs (Recently used sorts by use)
         Grid Columns(bool narrow)
         {
             var g = new Grid();
@@ -225,10 +217,10 @@ namespace HallowKeys
                 var b = new Button { Style = St("Head"), Tag = sortCol == key ? "on" : null, Content = c, Margin = new Thickness(col == 1 ? 6 : 0, 0, 0, 0), ToolTip = "Sort by " + label.ToLowerInvariant() + " (click again to reverse, a third time for the usual order)" };
                 b.Click += (s, e) =>
                 {
-                    if (sortCol != key) { sortCol = key; sortDesc = key == "used" || key == "modified"; }
-                    else if (sortDesc == (key == "used" || key == "modified")) sortDesc = !sortDesc;
-                    else sortCol = null;
-                    FillList();
+                    if (sortCol != key) SetSort(key, key == "used" || key == "modified");
+                    else if (sortDesc == (key == "used" || key == "modified")) SetSort(key, !sortDesc);
+                    else SetSort(null, false);
+                    ShowMain();   // v2.15: remembered, and the Sort button says it
                 };
                 Grid.SetColumn(b, col); g.Children.Add(b);
             };
@@ -347,11 +339,12 @@ namespace HallowKeys
             {
                 var t = Ask.Text(this, "Add a tag", "A tag for the " + PickedItems().Count + " items (several: separate them with commas):", "Tag"); if (string.IsNullOrWhiteSpace(t)) return;
                 var tags = Organize.ParseTags(t); var list = PickedItems();
-                foreach (var it in list) { bool ch = false; foreach (var tg in tags) if (!it.Tags.Any(x => string.Equals(x, tg, StringComparison.CurrentCultureIgnoreCase))) { it.Tags.Add(tg); ch = true; } if (ch) it.Updated = DateTime.Now; }
+                Tidy.AddTags(list, tags, DateTime.Now);   // v2.15: Organize215.cs
                 SaveVault("Tagged " + list.Count + " item" + (list.Count == 1 ? "" : "s") + " #" + string.Join(" #", tags) + "."); ShowMain();
             });
+            if (items.Any(i => i.Tags.Count > 0)) btn("tag", "Remove tag", BulkRemoveTagMenu);   // v2.15
             bool allFav = items.All(i => i.Favorite);
-            btn("star", allFav ? "Unfavourite" : "Favourite", b => { var list = PickedItems(); foreach (var it in list) if (it.Favorite == allFav) { it.Favorite = !allFav; it.Updated = DateTime.Now; } SaveVault((allFav ? "Unfavourited " : "Favourited ") + list.Count + " item" + (list.Count == 1 ? "" : "s") + "."); ShowMain(); });
+            btn("star", allFav ? "Unfavourite" : "Favourite", b => { var list = PickedItems(); Tidy.SetFavourite(list, !allFav, DateTime.Now); SaveVault((allFav ? "Unfavourited " : "Favourited ") + list.Count + " item" + (list.Count == 1 ? "" : "s") + "."); ShowMain(); });
             btn("trash-can", "Move to trash", b => BulkTrash());
             var clear = new Button { Style = St("Nav"), Padding = new Thickness(7, 5, 7, 5), Content = Icons.Make("xmark", 12, Muted), ToolTip = "Untick all (Esc)", VerticalAlignment = VerticalAlignment.Center };
             clear.Click += (s, e) => { picked.Clear(); FillList(); };
@@ -360,8 +353,7 @@ namespace HallowKeys
         void BulkFolder(string name)
         {
             var list = PickedItems(); if (list.Count == 0) return;
-            if (name.Length > 0 && !vault.Data.Folders.Contains(name)) vault.Data.Folders.Add(name);
-            foreach (var it in list) if (it.Folder != name) { it.Folder = name; it.Updated = DateTime.Now; }
+            Tidy.SetFolder(vault.Data, list, name, DateTime.Now);   // v2.15: Organize215.cs
             SaveVault("Moved " + list.Count + " item" + (list.Count == 1 ? "" : "s") + (name.Length > 0 ? " to the folder " + name : " out of their folders") + "."); ShowMain();
         }
         void BulkVault(string vid)
@@ -386,6 +378,7 @@ namespace HallowKeys
             var img = host != null ? IconImage(host) : null;
             if (img != null)
                 return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = B("#F4F2F8"), Child = new Image { Source = img, Width = size * 0.7, Height = size * 0.7, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, VerticalAlignment = VerticalAlignment.Center };
+            var bt = BrandTile(it, size); if (bt != null) return bt;   // v2.15: a built-in logo for popular sites (no network)
             var h = it.Type == "login" ? it.Host : null;
             if (h != null)
                 return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = B(SiteIcons.TileColor(Domain.Registrable(h) ?? h)), VerticalAlignment = VerticalAlignment.Center,
@@ -727,7 +720,9 @@ namespace HallowKeys
         {
             var box = new StackPanel();
             box.Children.Add(new TextBlock { Text = "Site icons", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 4) });
-            box.Children.Add(new TextBlock { Text = "Show each login's own icon instead of a coloured letter. It's off unless you turn it on, because it connects to your sites: Hallow Keys asks each login's own site for its icon, directly - no third-party icon service ever sees your list of sites. Each site just sees one visit from your PC, without cookies, like a browser opening its home page.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+            box.Children.Add(new TextBlock { Text = "Popular sites have built-in logos. Turn this on to fetch the rest from each site (each site sees a request from your PC).", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });   // v2.15
+            box.Children.Add(new TextBlock { Text = "The built-in logos (" + Brands.WithLogos + " well-known services such as Steam, Discord, PayPal and GitHub, from Font Awesome Free) are part of Hallow Keys and always on - nothing is fetched or sent for them, and they also show for logins without a website when the name says which service it is.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+            box.Children.Add(new TextBlock { Text = "Fetching shows every other login's own icon instead of a coloured letter. It's off unless you turn it on, because it connects to your sites: Hallow Keys asks each login's own site for its icon, directly - no third-party icon service ever sees your list of sites. Each site just sees one visit from your PC, without cookies, like a browser opening its home page.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
             box.Children.Add(new TextBlock { Text = "Only https addresses with a public name are asked - never http, IP addresses, local network names or anything that points into your network. Icons are kept encrypted next to your vault (icons.hkcache, unreadable without unlocking), refreshed once a month, and deleted when you turn this off.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
             box.Children.Add(Switch("Fetch site icons" + (S.SiteIcons && icons != null ? " (" + icons.Count + " sites checked)" : ""), S.SiteIcons, on =>
             {

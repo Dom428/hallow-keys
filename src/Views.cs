@@ -65,6 +65,7 @@ namespace HallowKeys
                 nav.Children.Add(new TextBlock { Text = "TAGS", FontSize = 11, Foreground = Muted, Margin = new Thickness(10, 12, 0, 4) });
                 foreach (var t in tags) { var tag = t; navBtn("tag:" + tag, "tag", tag, items.Count(i => Organize.HasTag(i, tag))); }
             }
+            SmartNav(nav, navBtn, scope);   // v2.15: Recently used, Missing website, Duplicates, Not in a folder
             nav.Children.Add(new TextBlock { Text = "TOOLS", FontSize = 11, Foreground = Muted, Margin = new Thickness(10, 12, 0, 4) });
             navBtn("generator", "dice", "Password Generator", -1);
             var watch = WatchReport();   // v1.7: everything Password Health checks
@@ -185,6 +186,7 @@ namespace HallowKeys
                 ht.Children.Add(tagRow);
             }
             head.Children.Add(ht); head.Children.Add(btns); sp.Children.Add(head);
+            DetailHints(sp, it);   // v2.15: "Add the website steampowered.com?", "Put in Gaming?" - only when clicked
             if (it.Type == "login")
             {
                 Field(sp, "Username", it.Username, false);
@@ -406,7 +408,7 @@ namespace HallowKeys
                 if (e.Folder.Length > 0 && !vault.Data.Folders.Contains(e.Folder)) vault.Data.Folders.Add(e.Folder);
                 var old = vault.Data.Items.FirstOrDefault(x => x.Id == e.Id);
                 ItemTypes.RecordFieldChanges(old, e, DateTime.Now);   // v1.6: hidden fields keep their old values
-                if (old != null) vault.Data.Items[vault.Data.Items.IndexOf(old)] = e; else vault.Data.Items.Add(e);
+                if (old != null) vault.Data.Items[vault.Data.Items.IndexOf(old)] = e; else { vault.Data.Items.Add(e); AfterNewItemSaved(e); }   // v2.15: a folder suggestion for a new item
                 selected = e; editing = null; SaveVault("Saved."); ShowMain();
             };
             cancel.Click += (s, a) => { editing = null; ShowDetail(); FillList(); };

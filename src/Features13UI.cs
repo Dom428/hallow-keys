@@ -14,7 +14,7 @@ namespace HallowKeys
     {
         partial void ExtraNav2(StackPanel nav, Action<string, string, string, int> navBtn)
         {
-            navBtn("duplicates", "clone", "Duplicates", Organize.Duplicates(Shown()).Sum(g => g.Count - 1));   // v2.1: Trash moved up, next to Vault and Favourites
+            navBtn("organize", "wand-magic-sparkles", "Organize for me", ProposalCount());   // v2.15: in place of Duplicates (now SMART > Duplicates, whose page links to it)
             ExtraNav212(navBtn);   // v2.12: Passkeys on Windows
             var sst = SafetyNow(); navBtn("safety", "shield-halved", "Don't lose access", sst.Left);   // v2.14: the safety checklist (steps left)
         }
@@ -24,6 +24,7 @@ namespace HallowKeys
             else if (v == "duplicates") { dock.Children.Add(DuplicatesPage()); handled = true; }
             else if (v == "passkeys-windows") { dock.Children.Add(PasskeysWindowsPage()); handled = true; }   // v2.12
             else if (v == "safety") { dock.Children.Add(SafetyPage()); handled = true; }   // v2.14
+            else if (v == "organize") { dock.Children.Add(OrganizePage()); handled = true; }   // v2.15
         }
         partial void SnapExtra2(Action<MainWindow, string> save)
         {

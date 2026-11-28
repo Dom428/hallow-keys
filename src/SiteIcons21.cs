@@ -136,9 +136,10 @@ namespace HallowKeys
         // ---- fetching (call on a background STA thread)
         public class Got { public byte[] Body; public string Type = ""; public Uri Final; }
         // one GET with our own redirect handling; null and a reason when refused or failed
+        public static int Fetches;   // v2.15: how many fetches were started (the tests check built-in logos never fetch)
         public static Got Get(Uri url, string accept, int maxBytes, string origin, out string why)
         {
-            why = null;
+            why = null; System.Threading.Interlocked.Increment(ref Fetches);
             for (int hop = 0; hop <= MaxRedirects; hop++)
             {
                 if (url.Scheme != "https") { why = "not https"; return null; }

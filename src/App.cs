@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.14.0.0")]
-[assembly: AssemblyFileVersion("2.14.0.0")]
+[assembly: AssemblyVersion("2.15.0.0")]
+[assembly: AssemblyFileVersion("2.15.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.14";
+        public const string Version = "2.15";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -332,6 +332,8 @@ namespace HallowKeys
                 case "authtest-startover": return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => StartOverNow(arg));   // v2.11: developer tests only (test folder)
                 case "safetytest-state": case "safetytest-check4": case "safetytest-checkall": case "safetytest-kit": case "safetytest-kitrec": case "safetytest-newcode": case "safetytest-folder": case "safetytest-backup": case "safetytest-verify": case "safetytest-remind": case "safetytest-snooze": case "safetytest-day": case "safetytest-import": case "safetytest-trash":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => SafetyTestCmd(cmd, arg));   // v2.14: developer tests only (test folder)
+                case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":
+                    return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OrgTestCmd(cmd, arg));   // v2.15: developer tests only (test folder)
                 case "authtest-send": case "authtest-state": case "authtest-mirror-on": case "authtest-mirror": return OnUi(() => AuthTestCmd(cmd, arg));   // v2.11: developer tests only (test folder)   // v2.7: a sealed change from the phone, passed on by Hallow Remote
                 case "quit": new Thread(() => { Thread.Sleep(300); Dispatcher.BeginInvoke(new Action(Quit)); }) { IsBackground = true }.Start(); return "ok";
             }

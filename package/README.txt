@@ -9,6 +9,16 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.15 - LOGOS FOR POPULAR SITES, AND ORGANIZE FOR ME
+- Built-in logos for about 125 well-known services (Steam, Xbox, PlayStation, Discord, Google, Microsoft, PayPal,
+  GitHub...) - part of the app, nothing fetched or sent. Logins without a website get theirs from the name, and the
+  item asks "Add the website steampowered.com?" - it only changes when you click Add.
+- Organize for me (sidebar): folders by kind of site (Gaming, Social, Email, Money...), websites for logins that have
+  none, and duplicates to merge without losing anything (the extra copies go to the Trash). Tick what you want, click
+  Apply selected - Undo puts it all back.
+- SMART in the sidebar: Recently used, Missing website, Duplicates, Not in a folder. A Sort menu that is remembered,
+  Remove tag for ticked items, and "Put in Gaming?" after you save a new item without a folder.
+
 WHAT'S NEW IN 2.14 - DON'T LOSE ACCESS
 - A safety checklist (sidebar > Don't lose access, and a card on the Vault page): recovery code saved (type 4 of
   its characters, or mark your printed Emergency Kit), a backup or sync on, and the Emergency Kit printed.
@@ -218,3 +228,4 @@ deletes it.
 
 CREDITS
 Icons: Font Awesome Free 6.7.2 by Fonticons, Inc. (https://fontawesome.com), licensed CC BY 4.0 - see FontAwesome-LICENSE.txt.
+Brand logos (2.15): Font Awesome Free 6.7.2 brand icons, CC BY 4.0; the logos are trademarks of their owners.

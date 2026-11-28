@@ -225,7 +225,7 @@ namespace HallowKeys
                 var d = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
                 var copy = new Button { Content = "Copy", Style = St("Btn"), Padding = new Thickness(10, 2, 10, 2) }; DockPanel.SetDock(copy, Dock.Right);
                 var code = new TextBlock { FontFamily = new FontFamily("Consolas"), FontSize = 18, FontWeight = FontWeights.Bold, Width = 120, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(code, Dock.Right);
-                var mm = m; copy.Click += (s, e) => { var v = AuthLink.CodeOf(mm, Totp.Now()); if (v != null) { SafeClip.Copy(v); Toast("Code copied (clears in " + SafeClip.ClearSeconds + " s)."); } };
+                var mm = m; copy.Click += (s, e) => { var v = AuthLink.CodeOf(mm, Totp.Now()); if (v != null) { SafeClip.Copy(v); Toast("Code copied (clears in " + SafeClip.ClearText + ")."); } };
                 d.Children.Add(copy); d.Children.Add(code);
                 d.Children.Add(new TextBlock { Text = m.Name + (m.Issuer.Length > 0 && m.Label.Length > 0 ? "  " + m.Label : ""), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
                 c.Children.Add(d); rows.Add(Tuple.Create(code, m));

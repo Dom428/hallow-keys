@@ -57,7 +57,7 @@ namespace HallowKeys
         void NoteRow(StackPanel sp, string label, string value)
         {
             var head = new DockPanel { Margin = new Thickness(0, 8, 0, 3) };
-            var copy = new Button { Content = "Copy", Style = St("Btn") }; copy.Click += (s, e) => { if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearSeconds + " seconds."); };
+            var copy = new Button { Content = "Copy", Style = St("Btn") }; copy.Click += (s, e) => { if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearText + "."); };
             DockPanel.SetDock(copy, Dock.Right); head.Children.Add(copy);
             head.Children.Add(new TextBlock { Text = label, Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Bottom });
             sp.Children.Add(head);
@@ -82,7 +82,7 @@ namespace HallowKeys
                 if (!shown && seed && !ConfirmSeed("Show")) return;
                 box.Text = shown ? "" : value; box.Visibility = shown ? Visibility.Collapsed : Visibility.Visible; masked.Visibility = shown ? Visibility.Visible : Visibility.Collapsed; show.Content = shown ? "Show" : "Hide";
             };
-            copy.Click += (s, e) => { if (seed && !ConfirmSeed("Copy")) return; if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearSeconds + " seconds."); };
+            copy.Click += (s, e) => { if (seed && !ConfirmSeed("Copy")) return; if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearText + "."); };
         }
 
         // old values of hidden fields (masked, Show / Copy), behind the same toggle as password history

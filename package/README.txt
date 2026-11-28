@@ -9,6 +9,16 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.16 - MORE CONTROL OVER AUTOFILL, CLIPBOARD AND UNLOCK
+- Settings > Locking: clear copied passwords after 10 s, 20 s (default), 1 minute or 5 minutes.
+- Autofill and autosave (sidebar): turn filling of logins, 2FA codes, cards and contact info on or off (contact info
+  is new and off by default), and whether the extension offers to save new logins or update changed passwords.
+- Instant login (off by default): fill and sign in with one click, on logins you allow (or all sites) - only on the
+  login's own secure site, never in a frame or on a page with more than one password box.
+- Two-step unlock (Settings > Windows Hello, off by default): master password, then Windows Hello. Your recovery code
+  still works, and without Windows Hello Keys asks for the recovery code instead - you can't be locked out.
+- Reload the browser extension after updating (it's now 1.8.0).
+
 WHAT'S NEW IN 2.15 - LOGOS FOR POPULAR SITES, AND ORGANIZE FOR ME
 - Built-in logos for about 125 well-known services (Steam, Xbox, PlayStation, Discord, Google, Microsoft, PayPal,
   GitHub...) - part of the app, nothing fetched or sent. Logins without a website get theirs from the name, and the

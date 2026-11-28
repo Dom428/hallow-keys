@@ -14,13 +14,14 @@ namespace HallowKeys
             Init21();   // v2.1: list keys, copies count as "used"
             Init26();   // v2.6: the command line's pipe, the SSH agent if it's on
             Init214();  // v2.14: automatic backups and the safety reminder
+            Autofill.ApplyClip(S);   // v2.16: the clipboard time
             if (KeysSettings.TestDir == null) return;
             var pw = Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_UNLOCK");
             if (string.IsNullOrEmpty(pw)) return;
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 var b = System.Text.Encoding.UTF8.GetBytes(pw);
-                try { Unlocked(Vault.Open(KeysSettings.VaultPath, b)); } catch (Exception e) { if (lockStatus != null) lockStatus.Text = e.Message; }
+                try { OpenedWithPassword(Vault.Open(KeysSettings.VaultPath, b)); } catch (Exception e) { if (lockStatus != null) lockStatus.Text = e.Message; }
                 finally { Gcm.Wipe(b); }
                 if (vault != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_CRASHTEST") == "1")
                     Dispatcher.BeginInvoke(new Action(() =>

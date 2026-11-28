@@ -87,6 +87,7 @@ namespace HallowKeys
         [DataMember] public bool SeedOnPhone;                                    // v1.6: crypto wallet - put the recovery phrase in the phone copy (off unless switched on)
         [DataMember(EmitDefaultValue = false)] public SyncMeta Sync;           // v2.0: this item's revision for sync (see Sync20.cs) - not part of its content
         [DataMember(EmitDefaultValue = false)] public string VaultId;          // v2.1: the vault it belongs to (null = Personal; see Vaults21.cs). Part of its content: a move is an edit
+        [DataMember(EmitDefaultValue = false)] public bool InstantLogin;       // v2.16: Instant login allowed for this login (not written when off, so other items serialise as before)
         [DataMember(EmitDefaultValue = false)] public string TotpOnPhone;      // v2.11: when its 2FA key was MOVED to Hallow Authenticator on the phone (the key is no longer here)
         [OnDeserialized] void Fix(StreamingContext c)
         {

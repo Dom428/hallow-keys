@@ -72,7 +72,13 @@ namespace HallowKeys
         [DataMember] public bool ListSortDesc = false;
         [DataMember] public System.Collections.Generic.List<string> HintsOff = new System.Collections.Generic.List<string>();   // "site:<id>" / "folder:<id>": suggestions you said no to
         [DataMember] public string OrganizeCardUntil = "";           // the card on the Vault page is hidden until then
-        [OnDeserializing] void D(StreamingContext c) { SafetyRecovery = SafetyRecoveryHow = SafetyKit = SafetySnoozeUntil = SafetyLastReminder = SafetyDoneAt = ""; AutoBackupOn = true; AutoBackupFolder = ""; AutoBackupKeep = 14; LastAutoBackup = LastAutoBackupHash = AutoBackupError = LastBackupTest = LastBackupTestResult = "";Look = "follow"; AutoLockMinutes = 5; LockOnSleep = true; TrayOnClose = true; UseHallowIcon = true; UseHallowAccent = true; OldDays = 365; LastCrashShown = ""; LastUpdateCheck = ""; GenLength = 20; GenLower = GenUpper = GenDigits = GenSymbols = GenAvoid = true; GenWordCount = 5; LastLeakCheck = ""; QuickSearchKey = false; QuickSearchCombo = "Ctrl+Shift+Space"; DesktopFill = false; DesktopFillCombo = ""; ExpiryReminders = true; ExpiryDays = 30; WatchWeekly = false; LastWatchUpdate = ""; SyncOn = false; SyncFolder = ""; LastSync = ""; SshKeyIds = new System.Collections.Generic.List<string>(); ApproveMinutes = 10; ListSort = OrganizeCardUntil = ""; ListSortDesc = false; HintsOff = new System.Collections.Generic.List<string>(); }
+        // v2.16: the clipboard time, Autofill and autosave, Instant login, two-step unlock (see Autofill216.cs)
+        [DataMember] public int ClipSeconds = 20;                    // 10, 20, 60 or 300 (anything else = 20; never "never")
+        [DataMember] public bool FillLogins = true, FillTotp = true, FillCards = true, FillContacts = false;   // what the browser extension may fill
+        [DataMember] public bool SaveNew = true, SaveUpdate = true;  // what it may offer to save
+        [DataMember] public bool InstantLogin = false, InstantLoginAll = false;   // fill and sign in: off; on = only logins allowed one by one, unless "all sites"
+        [DataMember] public bool HelloTwoStep = false;               // master password, then Windows Hello
+        [OnDeserializing] void D(StreamingContext c) { SafetyRecovery = SafetyRecoveryHow = SafetyKit = SafetySnoozeUntil = SafetyLastReminder = SafetyDoneAt = ""; AutoBackupOn = true; AutoBackupFolder = ""; AutoBackupKeep = 14; LastAutoBackup = LastAutoBackupHash = AutoBackupError = LastBackupTest = LastBackupTestResult = "";Look = "follow"; AutoLockMinutes = 5; LockOnSleep = true; TrayOnClose = true; UseHallowIcon = true; UseHallowAccent = true; OldDays = 365; LastCrashShown = ""; LastUpdateCheck = ""; GenLength = 20; GenLower = GenUpper = GenDigits = GenSymbols = GenAvoid = true; GenWordCount = 5; LastLeakCheck = ""; QuickSearchKey = false; QuickSearchCombo = "Ctrl+Shift+Space"; DesktopFill = false; DesktopFillCombo = ""; ExpiryReminders = true; ExpiryDays = 30; WatchWeekly = false; LastWatchUpdate = ""; SyncOn = false; SyncFolder = ""; LastSync = ""; SshKeyIds = new System.Collections.Generic.List<string>(); ApproveMinutes = 10; ListSort = OrganizeCardUntil = ""; ListSortDesc = false; HintsOff = new System.Collections.Generic.List<string>(); ClipSeconds = 20; FillLogins = FillTotp = FillCards = SaveNew = SaveUpdate = true; FillContacts = InstantLogin = InstantLoginAll = HelloTwoStep = false; }
         [OnDeserialized] void After26(StreamingContext c) { if (SshKeyIds == null) SshKeyIds = new System.Collections.Generic.List<string>(); if (HintsOff == null) HintsOff = new System.Collections.Generic.List<string>(); if (ListSort == null) ListSort = ""; if (OrganizeCardUntil == null) OrganizeCardUntil = ""; }
 
         // HALLOW_KEYS_TESTDIR (developer tests only): everything lives in that folder instead, so tests never touch the real vault
@@ -99,12 +105,13 @@ namespace HallowKeys
         }
     }
 
-    // ---- the clipboard: kept out of Windows' clipboard history and cloud clipboard, and cleared after 20 s if nobody copied anything else
+    // ---- the clipboard: kept out of Windows' clipboard history and cloud clipboard, and cleared after 20 s (v2.16: 10 s to 5 min, Settings > Locking) if nobody copied anything else
     public static class SafeClip
     {
         [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
         static uint ours; static DispatcherTimer timer;
         public static int ClearSeconds = 20;
+        public static string ClearText { get { return Autofill.Duration(ClearSeconds); } }   // v2.16: "20 seconds", "1 minute"
         public static event Action Copied;
         public static bool Copy(string text)
         {
@@ -141,7 +148,7 @@ namespace HallowKeys
         static string Stub { get { return KeysSettings.TestDir != null ? Environment.GetEnvironmentVariable("HALLOW_KEYS_HELLO_STUB") : null; } }
         public static bool Available()
         {
-            if (Stub != null) return true;
+            if (Stub != null) return Stub != "unavailable";   // v2.16: the tests can also say Windows Hello is gone
             try { var op = Windows.Security.Credentials.UI.UserConsentVerifier.CheckAvailabilityAsync(); return Wait(op, 5000) == Windows.Security.Credentials.UI.UserConsentVerifierAvailability.Available; }
             catch { return false; }
         }

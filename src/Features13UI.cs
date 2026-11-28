@@ -16,6 +16,7 @@ namespace HallowKeys
         {
             navBtn("organize", "wand-magic-sparkles", "Organize for me", ProposalCount());   // v2.15: in place of Duplicates (now SMART > Duplicates, whose page links to it)
             ExtraNav212(navBtn);   // v2.12: Passkeys on Windows
+            navBtn("autofill", "keyboard", "Autofill and autosave", -1);   // v2.16
             var sst = SafetyNow(); navBtn("safety", "shield-halved", "Don't lose access", sst.Left);   // v2.14: the safety checklist (steps left)
         }
         partial void ExtraPage2(string v, DockPanel dock, ref bool handled)
@@ -25,6 +26,7 @@ namespace HallowKeys
             else if (v == "passkeys-windows") { dock.Children.Add(PasskeysWindowsPage()); handled = true; }   // v2.12
             else if (v == "safety") { dock.Children.Add(SafetyPage()); handled = true; }   // v2.14
             else if (v == "organize") { dock.Children.Add(OrganizePage()); handled = true; }   // v2.15
+            else if (v == "autofill") { dock.Children.Add(AutofillPage()); handled = true; }   // v2.16
         }
         partial void SnapExtra2(Action<MainWindow, string> save)
         {

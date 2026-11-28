@@ -198,6 +198,8 @@ namespace HallowKeys
         public Func<string> NewVaultId = () => null;
         // v2.3: with Windows Hello unlock on, making or using a passkey asks Windows Hello first (on this pipe thread, not the window's)
         public Func<bool> HelloOn = () => false;
+        // v2.16: Autofill and autosave - what may be filled and offered for saving (the app's settings; checked on every request)
+        public Func<KeysSettings> Prefs = () => null;
         public Action<string> Log = s => { };
         // v2.12: a passkey request from a related origin (Microsoft: login.live.com asking for login.microsoft.com) - the rpId's
         // /.well-known/webauthn is looked up here, off the window's thread; the window then only reads the remembered answer
@@ -232,6 +234,8 @@ namespace HallowKeys
             if ((type == "match" && (kind == "card" || kind == "identity")) || type == "card" || type == "identity")
             {
                 if (!FormData.IsHttps(url)) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "Cards and addresses are only filled on secure (https) pages" } });
+                var offCi = Autofill.Off(Prefs(), type == "match" ? kind : type);   // v2.16
+                if (offCi != null) return Json(type == "match" ? new Dictionary<string, object> { { "ok", true }, { "off", true }, { "msg", offCi }, { "items", new List<object>() } } : new Dictionary<string, object> { { "ok", false }, { "off", true }, { "msg", offCi } });
                 if (type == "match")
                 {
                     var found = shown.Where(i => i.Type == kind).OrderByDescending(i => i.Favorite).ThenBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase).Take(30)
@@ -256,18 +260,22 @@ namespace HallowKeys
             switch (type)
             {
                 case "match":
+                    if (Autofill.Off(Prefs(), "login") != null) return Json(new Dictionary<string, object> { { "ok", true }, { "off", true }, { "msg", Autofill.Off(Prefs(), "login") }, { "items", new List<object>() } });   // v2.16
+                    bool codesOn = Autofill.Off(Prefs(), "totp") == null;
                     var list = shown.Where(matches).OrderByDescending(i => i.Urls.Any(u => Domain.HostOf(u) == host)).ThenBy(i => i.Title)
-                        .Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "totp", Totp.Parse(i.Totp) != null } }).Take(30).ToList();
+                        .Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "totp", codesOn && Totp.Parse(i.Totp) != null } }).Take(30).ToList();
                     return Json(new Dictionary<string, object> { { "ok", true }, { "items", list } });
                 case "fill":
                 {
+                    if (Autofill.Off(Prefs(), "login") != null) return Json(new Dictionary<string, object> { { "ok", false }, { "off", true }, { "msg", Autofill.Off(Prefs(), "login") } });   // v2.16
                     var it = shown.FirstOrDefault(i => i.Id == S(m, "id"));
                     if (it == null || !matches(it)) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
-                    var spec = Totp.Parse(it.Totp); Used(it.Id);
-                    return Json(new Dictionary<string, object> { { "ok", true }, { "username", it.Username }, { "password", it.Password }, { "totp", spec == null ? null : Totp.Code(spec, Totp.Now()) } });
+                    var spec = Autofill.Off(Prefs(), "totp") == null ? Totp.Parse(it.Totp) : null; Used(it.Id);   // v2.16: no code when 2FA codes are off
+                    return Json(new Dictionary<string, object> { { "ok", true }, { "username", it.Username }, { "password", it.Password }, { "totp", spec == null ? null : Totp.Code(spec, Totp.Now()) }, { "submit", Autofill.InstantAllowed(Prefs(), it, url) } });   // v2.16: Instant login
                 }
                 case "totp":   // v1.3: only the current 2FA code of one login, only if it matches the page
                 {
+                    if (Autofill.Off(Prefs(), "totp") != null) return Json(new Dictionary<string, object> { { "ok", false }, { "off", true }, { "msg", Autofill.Off(Prefs(), "totp") } });   // v2.16
                     var it = shown.FirstOrDefault(i => i.Id == S(m, "id"));
                     if (it == null || !matches(it)) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
                     var spec = Totp.Parse(it.Totp);
@@ -285,6 +293,7 @@ namespace HallowKeys
                     if (pw.Length == 0 || pw.Length > 1000 || user.Length > 500) return Json(new Dictionary<string, object> { { "ok", false } });
                     var same = shown.FirstOrDefault(i => matches(i) && string.Equals(i.Username, user, StringComparison.OrdinalIgnoreCase));
                     var state = same == null ? "new" : same.Password == pw ? "same" : "update";
+                    if ((state == "new" && Autofill.Off(Prefs(), "save-new") != null) || (state == "update" && Autofill.Off(Prefs(), "save-update") != null)) return Json(new Dictionary<string, object> { { "ok", true }, { "state", "off" } });   // v2.16: Autosave
                     if (type == "save-check") return Json(new Dictionary<string, object> { { "ok", true }, { "state", state } });
                     if (state == "same") return Json(new Dictionary<string, object> { { "ok", true }, { "state", state } });
                     if (same != null) { Organize.RecordOldPassword(same, same.Password, DateTime.Now); same.Password = pw; same.PasswordChanged = same.Updated = DateTime.Now; }

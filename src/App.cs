@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.15.0.0")]
-[assembly: AssemblyFileVersion("2.15.0.0")]
+[assembly: AssemblyVersion("2.16.0.0")]
+[assembly: AssemblyFileVersion("2.16.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.15";
+        public const string Version = "2.16";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -163,7 +163,7 @@ namespace HallowKeys
                 var unlock = new Button { Content = "Unlock", Style = St("Accent"), IsDefault = true, MinWidth = 110, Margin = new Thickness(0, 0, 8, 0) };
                 unlock.Click += (s, e) => UnlockWith(pb, skTb);
                 btns.Children.Add(unlock);
-                if (S.UseHello && Hello.Enabled) { var hb = new Button { Content = "Windows Hello", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0) }; hb.Click += (s, e) => UnlockHello(); btns.Children.Add(hb); }
+                if (S.UseHello && Hello.Enabled && !S.HelloTwoStep) { var hb = new Button { Content = "Windows Hello", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0) }; hb.Click += (s, e) => UnlockHello(); btns.Children.Add(hb); }
                 sp.Children.Add(btns);
                 var rec = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Foreground = Muted, Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Text = "Forgot it? Use your recovery code" };
                 rec.MouseLeftButtonUp += (s, e) => UnlockRecovery();
@@ -224,10 +224,11 @@ namespace HallowKeys
                 if (sk == null) { lockStatus.Text = err; lockStatus.Foreground = B("#F0BE5A"); return; }
             }
             var pw = Bytes(pb); pb.Clear(); Busy("Unlocking...");
-            RunKdf(() => { try { var v = OpenForUnlock(pw, sk); if (sk != null) SecretKey.Store(v.VaultId, sk); return v; } finally { Gcm.Wipe(sk); } }, pw);
+            RunKdf(() => { try { var v = OpenForUnlock(pw, sk); if (sk != null) SecretKey.Store(v.VaultId, sk); return v; } finally { Gcm.Wipe(sk); } }, pw, null, OpenedWithPassword);   // v2.16: two-step unlock
         }
         void UnlockHello()
         {
+            if (S.HelloTwoStep) { lockStatus.Text = "Two-step unlock is on: type your master password first."; lockStatus.Foreground = B("#F0BE5A"); return; }   // v2.16
             Busy("Waiting for Windows Hello...");
             new Thread(() =>
             {
@@ -262,7 +263,7 @@ namespace HallowKeys
             RunKdf(() => { byte[] sk; var v = Vault.Create(KeysSettings.VaultPath, pw, out code, out sk); try { SecretKey.Store(v.VaultId, sk); skText = SecretKey.Format(sk); } finally { Gcm.Wipe(sk); } v.Save(); return v; }, pw, () => { ShowEmergencyKit(code, skText, "new"); code = null; skText = null; });
         }
         // the key derivation takes a moment (600,000 rounds): off the window's thread
-        void RunKdf(Func<Vault> work, byte[] wipe, Action after = null)
+        void RunKdf(Func<Vault> work, byte[] wipe, Action after = null, Action<Vault> opened = null)
         {
             IsEnabled = false;
             new Thread(() =>
@@ -274,6 +275,7 @@ namespace HallowKeys
                 {
                     IsEnabled = true;
                     if (v == null) { lockStatus.Text = err; lockStatus.Foreground = B("#F0BE5A"); return; }
+                    if (opened != null) { opened(v); return; }   // v2.16: the master password opened it - two-step unlock may ask more
                     Unlocked(v); if (after != null) after();
                 }));
             }) { IsBackground = true }.Start();
@@ -334,6 +336,8 @@ namespace HallowKeys
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => SafetyTestCmd(cmd, arg));   // v2.14: developer tests only (test folder)
                 case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OrgTestCmd(cmd, arg));   // v2.15: developer tests only (test folder)
+                case "afttest-state": case "afttest-set": case "afttest-instant": case "afttest-copy": case "afttest-code": case "afttest-lock": case "afttest-unlock":
+                    return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => AftTestCmd(cmd, arg));   // v2.16: developer tests only (test folder)
                 case "authtest-send": case "authtest-state": case "authtest-mirror-on": case "authtest-mirror": return OnUi(() => AuthTestCmd(cmd, arg));   // v2.11: developer tests only (test folder)   // v2.7: a sealed change from the phone, passed on by Hallow Remote
                 case "quit": new Thread(() => { Thread.Sleep(300); Dispatcher.BeginInvoke(new Action(Quit)); }) { IsBackground = true }.Start(); return "ok";
             }
@@ -353,7 +357,7 @@ namespace HallowKeys
                 case "open": ShowFromTray(); return "ok";
                 case "generate":
                     var p = S.GenWords ? Generator.Passphrase(S.GenWordCount, "-", true, true) : Generator.Password(S.GenLength, S.GenLower, S.GenUpper, S.GenDigits, S.GenSymbols, S.GenAvoid);
-                    SafeClip.Copy(p); Notify("Hallow Keys", "A new password is on the clipboard for " + SafeClip.ClearSeconds + " seconds."); return "ok";
+                    SafeClip.Copy(p); Notify("Hallow Keys", "A new password is on the clipboard for " + SafeClip.ClearText + "."); return "ok";
             }
             return "error unknown item";
         }

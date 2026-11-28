@@ -242,7 +242,7 @@ namespace HallowKeys
                 bs.Children.Add(show);
             }
             var copy = new Button { Content = "Copy", Style = St("Btn") };
-            copy.Click += (s, e) => { if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearSeconds + " seconds."); };
+            copy.Click += (s, e) => { if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearText + "."); };
             bs.Children.Add(copy);
             DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(tb);
             sp.Children.Add(row);
@@ -332,6 +332,7 @@ namespace HallowKeys
                 UrlsEditor(sp, e, fields);   // v1.6: several websites, one box each
                 text("2FA (an otpauth:// link or the setup key)", e.Totp, v => e.Totp = v);
                 AppsEditor(sp, e, fields);   // v1.5
+                InstantEditor(sp, e, fields);   // v2.16: Instant login on this site
             }
             else if (e.Type == "card")
             {

@@ -7,6 +7,8 @@
 // page until you pick one); two-step sign-ins; sign-up forms offered for saving.
 // v1.6: passkey autofill - while the site waits for a passkey (mediation "conditional", see webauthn-bridge.js), the suggestions under a
 // username box start with the site's passkeys from Hallow Keys.
+// v1.8 (Hallow Keys 2.16): what Hallow Keys turned off (Autofill and autosave) isn't offered; Instant login - after a fill that Hallow Keys
+// marked as allowed, the form is sent too, but only in the top page and only when the whole page has exactly one visible password box.
 'use strict';
 (function () {
   if (window.__hallowKeysLoaded) return; window.__hallowKeysLoaded = true;
@@ -184,17 +186,33 @@
     return boxes.length;
   }
   HK.fillTotp = fillTotp;
-  function fill(username, password, totp) {
+  function fill(username, password, totp, submit) {
     if (!sameOriginAsTop()) return { filled: 0 };
-    let n = 0, t = 0;
+    let n = 0, t = 0, passEl = null;
     for (const f of fields()) {
       if (f.user && username) { setValue(f.user, username); n++; }
-      if (f.pass && password) { setValue(f.pass, password); n++; break; }   // the first visible password box only
+      if (f.pass && password) { setValue(f.pass, password); n++; passEl = f.pass; break; }   // the first visible password box only
     }
     if (totp && otpFields().length) t = fillTotp(totp) > 0 ? 1 : 0;
-    return { filled: n + t, totp: t > 0 };
+    const submitted = submit === true && passEl ? instantSubmit(passEl) : false;
+    return { filled: n + t, totp: t > 0, submitted: submitted };
   }
   HK.fill = fill;
+  // v1.8 Instant login: send the sign-in form - never in a frame, never when the page has more than one visible password box
+  function instantSubmit(p) {
+    if (window.top !== window) return false;
+    if ([...document.querySelectorAll('input[type=password]')].filter(visible).length !== 1) return false;
+    const isSubmit = x => visible(x) && (x.tagName === 'BUTTON' ? (x.getAttribute('type') || 'submit').toLowerCase() === 'submit' : (x.type || '').toLowerCase() === 'submit');
+    const f = p.form;
+    if (f) {
+      const b = [...f.querySelectorAll('button,input[type=submit]')].find(isSubmit);
+      try { if (f.requestSubmit) f.requestSubmit(b || undefined); else if (b) b.click(); else f.submit(); return true; } catch (e) { return false; }
+    }
+    const box = p.parentElement; const b = box && [...box.querySelectorAll('button,input[type=submit]')].find(visible);
+    if (b) { b.click(); return true; }
+    return false;
+  }
+  HK.instantSubmit = instantSubmit;
 
   // v1.5: a card. onlyCvc = the second click (just the security code). Returns { filled, needCvc }
   function fillCard(c, onlyCvc, near) {
@@ -263,7 +281,7 @@
       if (m.origin !== location.origin || !sameOriginAsTop()) return false;
       let r = { filled: 0 };
       if (m.type === 'hk-fill-totp') { r = { filled: fillTotp(m.totp) }; m.totp = null; }
-      else if (m.type === 'hk-fill') { r = fill(m.username, m.password, m.totp); m.password = null; m.totp = null; }
+      else if (m.type === 'hk-fill') { r = fill(m.username, m.password, m.totp, m.submit === true); m.password = null; m.totp = null; }
       else if (m.type === 'hk-fill-card') { r = fillCard(m.card, m.onlyCvc, UI.field); if (m.card) { m.card.number = null; m.card.cvc = null; } }
       else if (m.type === 'hk-fill-identity') r = fillIdentity(m.identity, UI.field);
       if (r.filled > 0) send2(r);
@@ -334,6 +352,7 @@
     if (!r || r.running === false) { if (force) render(null, [{ title: (r && r.msg) || 'Hallow Keys isn\'t running', sub: null }]); else close(); return; }
     if (r.locked) { render(null, [{ title: 'Hallow Keys is locked', sub: 'Unlock it to see your items', action: () => { close(); send({ type: 'popup-open' }); } }]); return; }
     if (!r.ok) { if (force) render(null, [{ title: r.msg || 'Something went wrong', sub: null }]); else close(); return; }
+    if (r.off) { if (force) render(null, [{ title: r.msg || 'Turned off in Hallow Keys', sub: 'Hallow Keys > Autofill and autosave' }]); else close(); return; }   // v1.8
     let items = r.items || [];
     const rows = [];
     if (kind === 'otp') {

@@ -78,7 +78,7 @@ namespace HallowKeys
             var row = new DockPanel();
             var bs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0) };
             var again = new Button { Content = "Generate", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) }; again.Click += (s, e) => make();
-            var copy = new Button { Content = "Copy", Style = St("Accent") }; copy.Click += (s, e) => { if (SafeClip.Copy(output.Text)) Toast("Copied - the clipboard clears in " + SafeClip.ClearSeconds + " seconds."); };
+            var copy = new Button { Content = "Copy", Style = St("Accent") }; copy.Click += (s, e) => { if (SafeClip.Copy(output.Text)) Toast("Copied - the clipboard clears in " + SafeClip.ClearText + "."); };
             bs.Children.Add(again); bs.Children.Add(copy);
             if (use != null) { var u = new Button { Content = "Use this", Style = St("Accent"), Margin = new Thickness(6, 0, 0, 0) }; u.Click += (s, e) => use(output.Text); bs.Children.Add(u); }
             DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(output);
@@ -191,7 +191,8 @@ namespace HallowKeys
             cb.SelectionChanged += (s, e) => { S.AutoLockMinutes = mins[cb.SelectedIndex]; S.Save(); };
             row.Children.Add(cb); row.Children.Add(new TextBlock { Text = "with no mouse or keyboard use", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
             lk.Children.Add(row);
-            lk.Children.Add(new TextBlock { Text = "It also locks when Windows locks or the PC sleeps, and copied passwords leave the clipboard after " + SafeClip.ClearSeconds + " seconds (they never go into Windows' clipboard history).", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
+            lk.Children.Add(new TextBlock { Text = "It also locks when Windows locks or the PC sleeps, and copied passwords leave the clipboard after " + SafeClip.ClearText + " (they never go into Windows' clipboard history).", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
+            lk.Children.Add(ClipChooser());   // v2.16
             sp.Children.Add(Card(lk));
             HotkeyCard(sp);
             DesktopFillCard(sp);   // v1.5
@@ -214,6 +215,7 @@ namespace HallowKeys
                 else { Hello.Disable(); S.UseHello = false; Toast("Windows Hello unlock is off."); }
                 S.Save();
             }));
+            TwoStepSwitch(wh);   // v2.16: master password + Windows Hello
             sp.Children.Add(Card(wh));
             // master password and recovery
             var mp = new StackPanel();

@@ -41,7 +41,7 @@ namespace HallowKeys
             if (days == null) return; int n; if (!int.TryParse(days.Trim(), out n) || n < 1 || n > 90) { Toast("Pick 1 to 90 days.", true); return; }
             var dlg = new Microsoft.Win32.SaveFileDialog { Title = "Save the shared item", FileName = "Shared item " + DateTime.Now.ToString("yyyy-MM-dd") + ".hkshare", Filter = "Hallow Keys shared item (*.hkshare)|*.hkshare" };
             if (dlg.ShowDialog(this) != true) return;
-            try { File.WriteAllBytes(dlg.FileName, ItemShare.Make(it, pass, DateTime.UtcNow.AddDays(n), vault.Data.MemberName ?? Environment.UserName)); SafeClip.Copy(pass); Toast("Saved - the passphrase is on the clipboard for " + SafeClip.ClearSeconds + " seconds. It can be opened for " + n + " day" + (n == 1 ? "" : "s") + "."); }
+            try { File.WriteAllBytes(dlg.FileName, ItemShare.Make(it, pass, DateTime.UtcNow.AddDays(n), vault.Data.MemberName ?? Environment.UserName)); SafeClip.Copy(pass); Toast("Saved - the passphrase is on the clipboard for " + SafeClip.ClearText + ". It can be opened for " + n + " day" + (n == 1 ? "" : "s") + "."); }
             catch (Exception ex) { Toast("Couldn't save it: " + ex.Message, true); }
         }
         void OpenItemShare()

@@ -7,6 +7,8 @@
 // once); sign-up forms offered for saving.
 // v1.6: passkeys - the prompt in the page (webauthn-bridge.js) asks for pk-list / pk-get / pk-create after a real click; they go to the
 // app with the address of the frame that asked (never what the page says about itself), https only, top page or same-origin frames.
+// v1.8 (Hallow Keys 2.16): Hallow Keys decides what may be filled and saved (Autofill and autosave) and answers "off" for the rest;
+// Instant login - the app marks a fill "submit" only for an allowed login on its own https site; the page script checks the page too.
 'use strict';
 const HOST = 'com.hallow.keys';
 const REMEMBER_MS = 5 * 60 * 1000, TOTP_NEXT_MS = 2 * 60 * 1000;
@@ -39,7 +41,7 @@ async function fill(tab, id, frameId) {
   if (!origin) return { ok: false, msg: 'Not a web page' };
   const r = await ask({ type: 'fill', id: id, url: url });
   if (!r.ok) return r;
-  const res = await to(tab.id, { type: 'hk-fill', origin: origin, username: r.username, password: r.password, totp: r.totp }, frameId);
+  const res = await to(tab.id, { type: 'hk-fill', origin: origin, username: r.username, password: r.password, totp: r.totp, submit: r.submit === true && isHttps(url) }, frameId);
   const done = res && res.filled ? res.filled : 0;
   const hadTotp = !!r.totp; r.password = null; r.username = null; r.totp = null;
   if (done > 0) {
@@ -47,7 +49,7 @@ async function fill(tab, id, frameId) {
     if (hadTotp && !(res && res.totp)) await store.set('totpnext-' + tab.id, { id: id, url: url, until: Date.now() + TOTP_NEXT_MS });
     else await store.remove('totpnext-' + tab.id);
   }
-  return { ok: done > 0, msg: done > 0 ? 'Filled' : 'No login form found on this page' };
+  return { ok: done > 0, submitted: !!(res && res.submitted), msg: done > 0 ? (res && res.submitted ? 'Filled and signed in' : 'Filled') : 'No login form found on this page' };
 }
 
 // v1.3: just the 2FA code of one login, into the page's 2FA box (same checks as a fill). sameSiteAs: v1.5's code after a password fill

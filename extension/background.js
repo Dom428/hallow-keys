@@ -9,6 +9,7 @@
 // app with the address of the frame that asked (never what the page says about itself), https only, top page or same-origin frames.
 // v1.8 (Hallow Keys 2.16): Hallow Keys decides what may be filled and saved (Autofill and autosave) and answers "off" for the rest;
 // Instant login - the app marks a fill "submit" only for an allowed login on its own https site; the page script checks the page too.
+// v1.9 (Hallow Keys 2.22): Scan QR code on this page - see scanQr below.
 'use strict';
 const HOST = 'com.hallow.keys';
 const REMEMBER_MS = 5 * 60 * 1000, TOTP_NEXT_MS = 2 * 60 * 1000;
@@ -108,6 +109,36 @@ async function passkey(msg, url) {
   return await ask(Object.assign(q, { type: 'passkey-create', rpName: str(msg.rpName, 256), challenge: str(msg.challenge, 1400), userId: str(msg.userId, 100), userName: str(msg.userName, 256),
     displayName: str(msg.displayName, 256), algs: strs(msg.algs, 20), exclude: strs(msg.exclude, 64) }));
 }
+
+// v1.9 (Hallow Keys 2.22): "Scan QR code on this page" (the popup asks). A picture of the visible tab as the browser draws it, where the top
+// page's QR-looking pictures are and the pixels of its own canvases / same-origin images go to Hallow Keys, which reads the codes itself
+// and keeps the 2FA key - this extension only sees titles, usernames and the code to type. https pages only, the top page only.
+async function scanQr(tab) {
+  const url = tab && tab.url; const origin = originOf(url);
+  if (!origin) return { ok: false, msg: 'Not a web page' };
+  if (!isHttps(url)) return { ok: false, msg: '2FA QR codes are only read on secure (https) pages' };
+  let shot = null;
+  try { shot = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }); } catch (e) { shot = null; }
+  const p = (await to(tab.id, { type: 'hk-qr-find', origin: origin }, 0)) || {};   // frame 0 = the top page only
+  const now = await Promise.resolve(chrome.tabs.get(tab.id)).catch(() => null);
+  if (!now || originOf(now.url) !== origin) return { ok: false, msg: 'The page changed to another site - nothing was read' };
+  const images = Array.isArray(p.images) ? p.images.filter(x => typeof x === 'string' && x.startsWith('data:image/') && x.length < 8000000).slice(0, 6) : [];
+  const crops = Array.isArray(p.rects) ? p.rects.filter(r => Array.isArray(r) && r.length === 4 && r.every(n => typeof n === 'number' && isFinite(n))).slice(0, 12) : [];
+  if (typeof shot !== 'string' || !shot.startsWith('data:image/')) shot = null;
+  if (!shot && !images.length) return { ok: false, msg: 'Couldn\'t take a picture of this tab - click the Hallow Keys button and try again' };
+  const q = { type: 'totp-scan', url: now.url, crops: crops, vw: typeof p.vw === 'number' && isFinite(p.vw) ? p.vw : 0, images: images };
+  if (shot) q.shot = shot;
+  const r = await ask(q); q.shot = null; q.images = null; shot = null;
+  return r;
+}
+async function scanSave(tab, msg) {
+  const url = tab && tab.url;
+  if (!isHttps(url)) return { ok: false, msg: '2FA QR codes are only read on secure (https) pages' };
+  const q = { type: 'totp-scan-save', url: url, token: str(msg.token, 64) };
+  if (msg.create) { q.create = true; q.title = str(msg.title, 200); } else q.id = str(msg.id, 64);
+  if (msg.replace === true) q.replace = true;
+  return await ask(q);
+}
 async function handle(msg, sender) {
   if (!msg || typeof msg.type !== 'string' || sender.id !== chrome.runtime.id) return null;
   if (msg.type === 'popup-open') return await ask({ type: 'open' });
@@ -121,6 +152,10 @@ async function handle(msg, sender) {
     if (msg.type === 'popup-totp') return await fillTotp(tab, msg.id);
     if (msg.type === 'popup-card') return await fillCard(tab, msg.id, undefined, !!msg.cvc);
     if (msg.type === 'popup-identity') return await fillIdentity(tab, msg.id);
+    if (msg.type === 'popup-scan') return await scanQr(tab);   // v1.9
+    if (msg.type === 'popup-scan-save') return await scanSave(tab, msg);
+    if (msg.type === 'popup-scan-cancel') return await ask({ type: 'totp-scan-cancel', token: str(msg.token, 64) });
+    if (msg.type === 'popup-code') { const r = await ask({ type: 'totp', id: str(msg.id, 64), url: tab.url }); return r && r.ok ? { ok: true, totp: r.totp, left: r.left } : r; }   // the code shown after a scan, fresh
     if (msg.type === 'popup-pending') { const p = await store.get('pending-' + tab.id); return p ? { host: p.host, username: p.username, state: p.state, signup: !!p.signup } : null; }
     if (msg.type === 'popup-save') {
       const k = 'pending-' + tab.id; const p = await store.get(k);
@@ -172,4 +207,4 @@ async function handle(msg, sender) {
 chrome.runtime.onMessage.addListener((msg, sender, send) => { handle(msg, sender).then(send, () => send(null)); return true; });
 chrome.tabs.onRemoved.addListener(id => { for (const k of ['pending-', 'remember-', 'totpnext-', 'step-']) chrome.storage.session.remove(k + id); });
 chrome.storage.session.setAccessLevel && chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
-if (typeof globalThis !== 'undefined' && globalThis.__hallowKeysBgTest) globalThis.__hallowKeysBgTest({ handle, siteOf, fill, fillCard, match });
+if (typeof globalThis !== 'undefined' && globalThis.__hallowKeysBgTest) globalThis.__hallowKeysBgTest({ handle, siteOf, fill, fillCard, match, scanQr, scanSave });

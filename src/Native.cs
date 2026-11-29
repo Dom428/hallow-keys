@@ -30,7 +30,7 @@ namespace HallowKeys
         public const string FirefoxId = "hallow-keys@dom428.github.io";   // v1.5: the Firefox add-on's ID (browser_specific_settings.gecko.id)
         public static string PipeName { get { return "HallowKeys.Native." + Environment.UserName + (KeysSettings.TestDir != null ? ".test" : ""); } }
         public static string SecretFile { get { return Path.Combine(KeysSettings.Dir, "session.key"); } }
-        static readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
+        static readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = 64 * 1024 * 1024 };   // v2.22: room for a "totp-scan" picture
 
         // ---- the host process (started by the browser): stdin/stdout, 4-byte length + UTF-8 JSON
         public static int Run(string[] args)
@@ -40,7 +40,7 @@ namespace HallowKeys
             while (true)
             {
                 var len = new byte[4]; if (ReadAll(stdin, len) < 4) return 0;
-                int n = BitConverter.ToInt32(len, 0); if (n <= 0 || n > 1024 * 1024) return 1;
+                int n = BitConverter.ToInt32(len, 0); if (n <= 0 || n > 32 * 1024 * 1024) return 1;   // v2.22: a "totp-scan" carries a picture of the tab
                 var buf = new byte[n]; if (ReadAll(stdin, buf) < n) return 0;
                 string reply;
                 try { reply = Forward(Encoding.UTF8.GetString(buf)); } catch { reply = "{\"ok\":false,\"msg\":\"Hallow Keys didn't answer\"}"; }
@@ -70,7 +70,7 @@ namespace HallowKeys
             {
                 c.Connect(2000);
                 var line = Encoding.UTF8.GetBytes(secret + " " + json.Replace("\r", " ").Replace("\n", " ") + "\n"); c.Write(line, 0, line.Length); c.Flush(); Array.Clear(line, 0, line.Length);
-                var wait = (t as string ?? "").StartsWith("passkey-") ? 130000 : 5000;   // v2.3: a passkey may wait for Windows Hello
+                var wait = (t as string ?? "").StartsWith("passkey-") ? 130000 : t as string == "totp-scan" ? 30000 : 5000;   // v2.3: a passkey may wait for Windows Hello; v2.22: reading a picture
                 var r = new StreamReader(c, new UTF8Encoding(false)); var t2 = r.ReadLineAsync(); if (!t2.Wait(wait)) return "{\"ok\":false,\"msg\":\"Hallow Keys didn't answer\"}";
                 return t2.Result ?? "{\"ok\":false}";
             }
@@ -120,11 +120,11 @@ namespace HallowKeys
     }
 
     // ---- the app's side: a pipe for the host only, checked with the session secret
-    public class NativeServer
+    public partial class NativeServer
     {
         readonly Func<Func<string>, string> onUi; readonly Func<Vault> vault; readonly Action showApp; readonly Action<string> saved;
         byte[] secret; volatile bool stopped;
-        static readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
+        static readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = 64 * 1024 * 1024 };   // v2.22: room for a "totp-scan" picture
         public NativeServer(Func<Func<string>, string> onUi, Func<Vault> vault, Action showApp, Action<string> saved) { this.onUi = onUi; this.vault = vault; this.showApp = showApp; this.saved = saved; }
 
         public void Start()
@@ -162,7 +162,7 @@ namespace HallowKeys
                 {
                     var line = t.Result; int sp = line.IndexOf(' ');
                     var given = sp > 0 ? line.Substring(0, sp) : "";
-                    string body = sp > 0 ? line.Substring(sp + 1) : "", type = "", client = "", refused = null, via = null;
+                    string body = sp > 0 ? line.Substring(sp + 1) : "", type = "", client = "", refused = null, via = null; List<string> scanTexts = null;
                     if (SameSecret(given))
                     {
                         // v2.13: who is asking (the extension's host or Hallow Browser - Windows names the pipe's client process)
@@ -174,7 +174,8 @@ namespace HallowKeys
                     if (!SameSecret(given)) reply = "{\"ok\":false,\"msg\":\"not allowed\"}";
                     else if (refused != null) reply = Json(new Dictionary<string, object> { { "ok", false }, { "error", "NotAllowedError" }, { "msg", refused } });
                     else if (Prepare212(body) && !HelloFirst(body, via)) reply = Json(new Dictionary<string, object> { { "ok", false }, { "error", "NotAllowedError" }, { "msg", "Windows Hello didn't confirm it's you" } });
-                    else reply = onUi(() => Answer(body, via));
+                    else { if (type == "totp-scan") body = QrScan.Prepare(body, out scanTexts);   // v2.22: the QR codes are read here, off the window's thread
+                        var b2 = body; var st = scanTexts; reply = onUi(() => Answer(b2, via, st)); }
                 }
                 var b = Encoding.UTF8.GetBytes(reply.Replace("\r", " ").Replace("\n", " ") + "\n"); p.Write(b, 0, b.Length); p.Flush(); Array.Clear(b, 0, b.Length);
                 try { p.WaitForPipeDrain(); } catch { }
@@ -216,7 +217,9 @@ namespace HallowKeys
         // runs on the window's thread
         public string Answer(string json) { return Answer(json, null); }
         // v2.13: via = "Hallow Browser" when the pipe's client really is Hallow Browser (null for the extension's host)
-        public string Answer(string json, string via)
+        public string Answer(string json, string via) { return Answer(json, via, null); }
+        // v2.22: scanTexts = what a "totp-scan" request's pictures held (read on the pipe thread; null = read them here)
+        public string Answer(string json, string via, List<string> scanTexts)
         {
             Dictionary<string, object> m; try { m = js.Deserialize<Dictionary<string, object>>(json); } catch { return "{\"ok\":false}"; }
             if (m == null) return "{\"ok\":false}";
@@ -224,6 +227,7 @@ namespace HallowKeys
             if (type == "open") { showApp(); return Json(new Dictionary<string, object> { { "ok", true }, { "running", true } }); }
             if (type == "status") return Json(new Dictionary<string, object> { { "ok", true }, { "running", true }, { "locked", v == null } });
             if (type.StartsWith("passkey-")) return Json(Passkeys.Answer(type, m, v, shown, Visible, Used, NewVaultId, saved, via));   // v2.3 (checks the page and rpId before "locked")
+            if (type == "totp-scan" || type == "totp-scan-save" || type == "totp-scan-cancel") return Json(Scan222(type, m, v, shown, scanTexts, via));   // v2.22: Scan QR code on this page (checks https and the switches before "locked")
             if (v == null) return Json(new Dictionary<string, object> { { "ok", false }, { "running", true }, { "locked", true }, { "msg", "Hallow Keys is locked" } });
             var url = S(m, "url");
             if (Domain.Parse(url) == null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "Not a web page" } });

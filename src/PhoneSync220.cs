@@ -136,7 +136,8 @@ namespace HallowKeys
             if (r.Op != "add" && r.Op != "edit") return "Unknown change \"" + r.Op + "\".";
             var it = r.Item; if (it == null) return "The change has no item.";
             var type = r.Op == "add" ? r.Type : cur != null ? cur.Type : r.Type;
-            if (r.Op == "add" && !AddTypes.Contains(type)) return "The phone can add logins, secure notes, cards and contact info.";
+            if (r.Op == "add" && type == "passkey") return cur != null ? "That item is already in your vault." : CheckPasskey(it, d);   // v2.22
+            if (r.Op == "add" && !AddTypes.Contains(type)) return "The phone can add logins, secure notes, cards, contact info and passkeys.";
             if (r.Op == "edit" && cur != null && r.Type.Length > 0 && r.Type != cur.Type) return "The phone can't change what kind of item it is.";
             if (cur != null && !Editable(cur)) return "Passkeys, SSH keys and crypto wallets can only be changed on the PC.";
             foreach (var k in it.Keys) if (!Keys.Contains(k)) return "Unknown field \"" + k + "\".";
@@ -192,6 +193,57 @@ namespace HallowKeys
             return null;
         }
 
+        // ---- v2.22: a passkey made on the phone (Hallow Keys for Android 1.5): only "add" (passkeys are still changed on the PC only).
+        // The key pair must belong together (ES256 / P-256: a test signature made with the private key checks out with the public key),
+        // the rpId must be a site name by the PC's own passkey rules (Passkeys.RpIdProblem), the credential id 16-255 bytes and new to the
+        // vault; an older passkey for the same account (user handle) on the same rpId goes to the trash, as when the PC makes one.
+        public static readonly string[] PasskeyKeys = { "title", "folder", "vault", "fav", "notes", "rpId", "userName", "displayName", "userHandle", "credentialId", "publicKey", "privateKey", "algorithm" };
+        static readonly string[] PasskeyAlgorithms = { "", "ES256", "ES256 (P-256)", "-7" };
+        public static string CheckPasskey(Dictionary<string, object> it, VaultData d)
+        {
+            foreach (var k in it.Keys) if (!PasskeyKeys.Contains(k)) return "Unknown field \"" + k + "\" on a passkey.";
+            foreach (var k in it.Keys)
+            {
+                if (k == "fav") { if (!(it[k] is bool)) return "\"fav\" isn't true / false."; continue; }
+                var v = it[k] as string; if (v == null) return "\"" + k + "\" isn't text.";
+                int max = k == "notes" ? 100000 : k == "title" ? 300 : k == "userName" || k == "displayName" ? 256 : k == "folder" ? 200 : 4000;
+                if (v.Length > max) return "\"" + k + "\" is too long.";
+                if (v.Any(c => c < 32 && !(k == "notes" && (c == '\n' || c == '\r' || c == '\t')))) return "\"" + k + "\" has control characters.";
+            }
+            if (it.ContainsKey("title") && Str(it, "title").Trim().Length == 0) return "The item needs a title.";
+            if (it.ContainsKey("vault"))
+            {
+                var vid = Str(it, "vault"); var vi = Vaults.All(d).FirstOrDefault(x => x.Id == (vid.Length == 0 ? Vaults.PersonalId : vid));
+                if (vi == null || vi.Deleted) return "That vault doesn't exist (any more).";
+            }
+            var rp = Str(it, "rpId");
+            if (rp.Length == 0 || Passkeys.NormalRpId(rp) != rp || !rp.Contains('.') || Domain.IsMultiSuffix(rp) || Passkeys.RpIdProblem(rp, "https://" + rp + "/") != null) return "The passkey's site name (rpId) isn't valid.";
+            var uh = Passkeys.FromB64u(Str(it, "userHandle")); if (uh == null || uh.Length < 1 || uh.Length > 64) return "The passkey's user handle isn't valid.";
+            var cred = Passkeys.FromB64u(Str(it, "credentialId")); if (cred == null || cred.Length < 16 || cred.Length > 255) return "The passkey's credential id isn't valid.";
+            var credText = Passkeys.B64u(cred);
+            if (d.Items.Concat(d.Trash).Any(i => i.Type == "passkey" && Passkeys.Val(i, "credentialId") == credText)) return "A passkey with that credential id is already in the vault.";
+            if (!PasskeyAlgorithms.Contains(Str(it, "algorithm"))) return "Hallow Keys keeps ES256 passkeys only.";
+            var pt = Passkeys.FromB64u(Str(it, "publicKey")); var key = Passkeys.FromB64u(Str(it, "privateKey"));
+            try
+            {
+                if (pt == null || pt.Length != 65 || pt[0] != 4 || key == null || key.Length != 32) return "The passkey's keys aren't valid.";
+                bool pair; try { var data = Rng.Bytes(32); pair = Passkeys.Verify(pt, data, Passkeys.Sign(key, pt, data)); } catch { pair = false; }
+                if (!pair) return "The passkey's private key doesn't match its public key.";
+            }
+            finally { if (key != null) Array.Clear(key, 0, key.Length); }
+            return null;
+        }
+        static void PasskeyInto(Item p, Dictionary<string, object> it)
+        {
+            var rp = Str(it, "rpId");
+            ItemTypes.Ensure(p);
+            if (!it.ContainsKey("title")) p.Title = rp;
+            p.Urls = new List<string> { "https://" + rp };
+            ItemTypes.Set(p, "rpId", rp); ItemTypes.Set(p, "userName", Str(it, "userName")); ItemTypes.Set(p, "displayName", Str(it, "displayName"));
+            foreach (var k in new[] { "userHandle", "credentialId", "publicKey", "privateKey" }) ItemTypes.Set(p, k, Passkeys.B64u(Passkeys.FromB64u(Str(it, k))));
+            ItemTypes.Set(p, "algorithm", "ES256 (P-256)");
+        }
+
         // ---- the phone's version of an item: the PC's current copy (or a new item) with the phone's fields put in, the way the PC edits
         public static Item PhoneVersion(Record r, Item cur, VaultData d)
         {
@@ -200,7 +252,7 @@ namespace HallowKeys
             if (r.Op == "add" || cur == null)
             {
                 if (r.Op == "trash" || r.Op == "restore") return null;
-                p = new Item { Id = r.Id, Type = cur != null ? cur.Type : (AddTypes.Contains(r.Type) ? r.Type : "login"), Created = when, Updated = when, PasswordChanged = when };
+                p = new Item { Id = r.Id, Type = cur != null ? cur.Type : (AddTypes.Contains(r.Type) || r.Type == "passkey" ? r.Type : "login"), Created = when, Updated = when, PasswordChanged = when };
             }
             else p = ItemTypes.Clone(cur, false);
             p.Id = r.Id;
@@ -230,6 +282,7 @@ namespace HallowKeys
                         if (ItemTypes.IsHidden(cf) && cf.Value.Length > 0) { cf.Old.Insert(0, cf.Value); cf.OldDates.Insert(0, when.ToString("o")); while (cf.Old.Count > 10) { cf.Old.RemoveAt(10); if (cf.OldDates.Count > 10) cf.OldDates.RemoveAt(10); } }
                         cf.Value = val;
                     }
+                if (r.Op == "add" && p.Type == "passkey") PasskeyInto(p, it);   // v2.22
                 p.Updated = when;
             }
             p.Sync = new SyncMeta { Vv = VersionVector.Bump(r.Base, r.Dev), Time = r.When.Ticks, Dev = r.Dev, DevName = r.Name };
@@ -390,6 +443,8 @@ namespace HallowKeys
                 if (p.Deleted == null) remote.Data.Items.Add(p); else remote.Data.Trash.Add(p);
                 if (p.Folder.Length > 0) remote.Data.Folders.Add(p.Folder);
                 var rep = SyncMerge.Merge(v, remote, Device.Id, Device.Name);
+                if (r.Op == "add" && p.Type == "passkey" && p.Deleted == null)   // v2.22: the same account saved again on this site - the older passkey goes to the trash
+                    foreach (var old in d.Items.Where(i => i.Type == "passkey" && i.Id != p.Id && Passkeys.Val(i, "rpId") == Passkeys.Val(p, "rpId") && Passkeys.Val(i, "userHandle") == Passkeys.Val(p, "userHandle")).ToList()) Organize.MoveToTrash(d, old, DateTime.Now);
                 res.Conflicts += rep.Conflicts;
                 Log(d, r.When.ToLocalTime(), "from " + r.Name + ": " + (rep.Conflicts > 0 ? "conflict on \"" + title + "\" - both versions kept" : r.Op == "add" ? "added \"" + title + "\"" : r.Op == "trash" ? "moved \"" + title + "\" to the trash" : r.Op == "restore" ? "restored \"" + title + "\" from the trash" : "changed \"" + title + "\""));
             }

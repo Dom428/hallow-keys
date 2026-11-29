@@ -111,7 +111,7 @@ namespace HallowKeys
                 Dispatcher.BeginInvoke(new Action(() => { IsEnabled = true; if (err != null) Toast(err, true); else ShowPhoneSetup(text, null); }));
             }) { IsBackground = true }.Start();
         }
-        // the Secret Key for the phone: a QR code (the camera reads it as text - then Paste in Hallow Keys) and the text itself. Never the master password.
+        // the Secret Key for the phone: a QR code (the phone's Scan Secret Key reads it with its camera, or it can be pasted) and the text itself. Never the master password.
         void ShowPhoneSetup(string secretKey, string snapName)
         {
             var w = new Window { Title = "Hallow Keys - Set up a phone", Width = snapName != null && snapName.Contains("narrow") ? 440 : 600, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = IsVisible ? this : null,
@@ -129,9 +129,9 @@ namespace HallowKeys
             string outbox = null;
             if (Snap.On) outbox = snapName != null ? PhoneOutbox.NameFor(1) : null;
             else if (S.SyncOn && vault != null) { try { outbox = PhoneOutbox.EnsureFree(S.SyncFolder, vault.VaultId); } catch { } TestLog("phone setup outbox: " + (outbox ?? "none")); }
-            step("1", "Install Hallow Keys for Android (HallowKeys-1.4.apk) and your cloud service's app (" + SyncFolder.Provider(S.SyncFolder) + ").");
+            step("1", "Install Hallow Keys for Android and your cloud service's app (" + SyncFolder.Provider(S.SyncFolder) + ").");
             step("2", "Open it, tap Choose your sync folder and pick the folder this PC syncs to. If your cloud app only shows files (OneDrive, Google Drive), tap Or pick the vault file itself and choose vault.hkvault.");
-            step("3", "Point your phone's camera at this code and copy the text, then tap Paste in Hallow Keys - or type the Secret Key below.");
+            step("3", "In Hallow Keys on the phone, tap Scan Secret Key and point its camera at this code - or paste or type the Secret Key below.");
             step("4", "Type your master password on the phone. It is never shown here or put in the code.");
             step("5", outbox != null ? "Picked the vault file? Then tap Pick the outbox file on the phone and choose \"" + outbox + "\" - it's next to vault.hkvault. Your phone's changes reach this PC through it."
                 : "To send changes from the phone, turn on sync first (Settings > Sync) - this PC then makes the phone's outbox file in the sync folder.");

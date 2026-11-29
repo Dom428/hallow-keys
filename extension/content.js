@@ -289,6 +289,48 @@
     });
   }
 
+  // ---- v1.9 (Hallow Keys 2.22) "Scan QR code on this page": where the top page's QR-looking pictures are on the screen (so Hallow Keys
+  // can look closely at those parts of the extension's picture of the tab) and the pixels of the page's own canvases and same-origin
+  // images. Only in the top page of a secure (https) page, only when the extension asks for this page's origin. Nothing is decoded
+  // here and nothing goes into the page: Hallow Keys reads the codes and keeps the 2FA key.
+  function qrPixels(el) {
+    try {
+      if (el.tagName === 'CANVAS') return el.width >= 21 && el.height >= 21 && el.width * el.height <= 4000000 ? el.toDataURL('image/png') : null;
+      if (el.tagName === 'IMG' && el.complete && el.naturalWidth >= 21 && el.naturalHeight >= 21) {
+        const k = Math.min(1, 1024 / Math.max(el.naturalWidth, el.naturalHeight)); const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(el.naturalWidth * k)); c.height = Math.max(1, Math.round(el.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false; g.drawImage(el, 0, 0, c.width, c.height);
+        return c.toDataURL('image/png');   // another site's picture can't be read (the picture of the tab still has it)
+      }
+    } catch (e) { }
+    return null;
+  }
+  function qrFind() {
+    if (window.top !== window || !secure()) return null;
+    const vw = window.innerWidth, vh = window.innerHeight, rects = [], images = [];
+    for (const el of document.querySelectorAll('img, canvas, svg, object, [role=img]')) {
+      if (rects.length >= 12) break;
+      const r = el.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40 || r.width > 2400 || r.height > 2400) continue;
+      const ratio = r.width / r.height; if (ratio < 0.7 || ratio > 1.45) continue;
+      if (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue;
+      const s = getComputedStyle(el); if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) < 0.1) continue;
+      const x = Math.max(0, r.left), y = Math.max(0, r.top);
+      rects.push([x, y, Math.min(vw, r.right) - x, Math.min(vh, r.bottom) - y]);
+      if (images.length < 6) { const d = qrPixels(el); if (d) images.push(d); }
+    }
+    return { vw: vw, vh: vh, rects: rects, images: images };
+  }
+  HK.qrFind = qrFind;
+  if (api && api.runtime.onMessage) {
+    api.runtime.onMessage.addListener((m, sender, send2) => {
+      if (!m || m.type !== 'hk-qr-find' || sender.id !== api.runtime.id) return false;
+      if (m.origin !== location.origin || window.top !== window || !secure()) return false;   // the top page of the page that was asked about only
+      send2(qrFind());
+      return false;
+    });
+  }
+
   // ---- v1.5 suggestions under the focused box: a closed shadow root (the page can't read it), titles and usernames only
   const UI = { host: null, root: null, box: null, rows: [], sel: -1, field: null, kind: null, seq: 0, inline: true, cvcFor: null };
   HK.UI = UI;

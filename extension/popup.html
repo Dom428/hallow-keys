@@ -1,21 +1,33 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Hallow Keys</title>
 <style>
-body{margin:0;width:320px;background:#16121c;color:#ece8f4;font:13px "Segoe UI",system-ui,sans-serif}
-header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}header img{width:22px;height:22px}h1{margin:0;font-size:15px;color:#f07820;letter-spacing:.5px}h1 span{color:#ece8f4;font-weight:300}
-#host{color:#8f88a0;font-size:12px;padding:0 14px 8px}
-.item{display:block;width:100%;text-align:left;background:none;border:0;color:#ece8f4;padding:8px 14px;cursor:pointer;font:inherit}.item:hover{background:#2a2333}.item b{display:block}.item small{color:#8f88a0}
+:root{--bg:#16121c;--text:#ece8f4;--muted:#8f88a0;--panel:#211b2a;--hi:#2a2333;--line:#3a3248;--accent:#f07820;--on-accent:#1a0e04;--warn:#f0be5a}
+@media (prefers-color-scheme: light){:root:not(.dark){--bg:#f7f5fa;--text:#1d1824;--muted:#6b6478;--panel:#ffffff;--hi:#ece8f2;--line:#ddd7e6;--accent:#c85a0a;--on-accent:#ffffff;--warn:#9a5d00}}
+:root.light{--bg:#f7f5fa;--text:#1d1824;--muted:#6b6478;--panel:#ffffff;--hi:#ece8f2;--line:#ddd7e6;--accent:#c85a0a;--on-accent:#ffffff;--warn:#9a5d00}
+body{margin:0;width:320px;background:var(--bg);color:var(--text);font:13px "Segoe UI",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}header img{width:22px;height:22px}h1{margin:0;font-size:15px;color:var(--accent);letter-spacing:.5px}h1 span{color:var(--text);font-weight:300}
+#host{color:var(--muted);font-size:12px;padding:0 14px 8px}
+.item{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:8px 14px;cursor:pointer;font:inherit}.item:hover{background:var(--hi)}.item b{display:block}.item small{color:var(--muted)}
 .row{display:flex;align-items:center}.row .item{flex:1;min-width:0}.btn.code{margin:0 12px 0 4px;padding:5px 9px}
-.msg{padding:10px 14px;color:#8f88a0}
-.save{margin:8px 14px;padding:10px;border-radius:10px;background:#211b2a;border:1px solid #3a3248}
-.sec{padding:10px 14px 2px;color:#f07820;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
-#opts{border-top:1px solid #2a2333;margin-top:8px;padding:8px 14px 10px}.opt{display:flex;gap:8px;align-items:center;color:#8f88a0;font-size:12px;padding:3px 0;cursor:pointer}.opt input{accent-color:#f07820}
-.btn{border:0;border-radius:8px;padding:7px 12px;background:#2a2333;color:#ece8f4;font:600 12px inherit;cursor:pointer;margin:8px 6px 0 0}.btn.go{background:#f07820;color:#1a0e04}
+.msg{padding:10px 14px;color:var(--muted)}
+.save{margin:8px 14px;padding:10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.sec{padding:10px 14px 2px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+#opts{border-top:1px solid var(--hi);margin-top:8px;padding:8px 14px 10px}.opt{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;padding:3px 0;cursor:pointer}.opt input{accent-color:var(--accent)}
+.btn{border:0;border-radius:8px;padding:7px 12px;background:var(--hi);color:var(--text);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer;margin:8px 6px 0 0}.btn.go{background:var(--accent);color:var(--on-accent)}
+.ghost{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:9px 14px;cursor:pointer;font:inherit}.ghost:hover{background:var(--hi)}.ghost svg{flex:none;fill:var(--muted)}.ghost small{display:block;color:var(--muted);font-size:11.5px}
+.scan{margin:4px 12px 8px;padding:12px;border-radius:10px;background:var(--panel)}.scan .t{font-weight:600;font-size:14px;overflow-wrap:anywhere}.scan .s{color:var(--muted);font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
+.pick{display:block;width:100%;text-align:left;border:0;border-radius:8px;background:none;color:var(--text);padding:7px 8px 7px 28px;margin-top:4px;cursor:pointer;font:inherit;position:relative}.pick:hover{background:var(--hi)}
+.pick::before{content:"";position:absolute;left:8px;top:50%;width:10px;height:10px;margin-top:-6px;border-radius:50%;border:1.5px solid var(--muted)}.pick.on::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px var(--panel)}
+.pick b{display:block;font-weight:600;overflow-wrap:anywhere}.pick small{color:var(--muted);overflow-wrap:anywhere}
+.warn{color:var(--warn);font-size:11.5px;margin-top:8px}
+.code6{font:600 28px "Segoe UI",system-ui,sans-serif;letter-spacing:3px;margin-top:10px;font-variant-numeric:tabular-nums}
+.link{background:none;border:0;padding:0;margin-top:8px;color:var(--muted);font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer}
 </style></head>
 <body>
 <header><img src="icons/48.png" alt=""><h1>HALLOW <span>KEYS</span></h1></header>
 <div id="host"></div>
 <div id="save"></div>
+<div id="scan"></div>
 <div id="list"></div>
 <div id="opts"></div>
 <script src="popup.js"></script>

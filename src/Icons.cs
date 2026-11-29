@@ -43,6 +43,7 @@ namespace HallowKeys
         public static Geometry Get(string name)
         {
             if (name == null) return null;
+            Add222();   // v2.22: expand, clipboard (Icons222.cs)
             Geometry g;
             if (!cache.TryGetValue(name, out g))
             {

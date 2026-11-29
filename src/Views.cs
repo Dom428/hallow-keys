@@ -391,7 +391,7 @@ namespace HallowKeys
                 if (pendingPassword != null) { var np0 = pendingPassword; pendingPassword = null; pb.Password = np0; tb.Text = np0; rate(np0); generated = np0; }   // v1.7: "New password" from Password Health
                 fields.Add(() => { var np = pb.Password; if (np != e.Password) { Organize.RecordOldPassword(e, e.Password, DateTime.Now); e.Password = np; e.PasswordChanged = DateTime.Now; } if (generated != null && np == generated && vault != null) GenHistory.Record(vault.Data, np, UsedFor(e), GenHistory.Keep(S), DateTime.Now); });
                 UrlsEditor(sp, e, fields);   // v1.6: several websites, one box each
-                text("2FA (an otpauth:// link or the setup key)", e.Totp, v => e.Totp = v);
+                ScanQrRow(sp, text("2FA (an otpauth:// link or the setup key)", e.Totp, v => e.Totp = v));   // v2.22: Scan QR from screen / a copied QR picture
                 AppsEditor(sp, e, fields);   // v1.5
                 InstantEditor(sp, e, fields);   // v2.16: Instant login on this site
             }

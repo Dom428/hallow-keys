@@ -1,6 +1,8 @@
 // Hallow Keys popup: the logins for this site (titles and usernames only); a click fills that one. Also asks about a login to save.
 // v1.5: cards and addresses (https pages), the login picked on a username page first, and two switches (suggestions under fields,
 // fill a card's security code with the card).
+// v1.9 (Hallow Keys 2.22): "Scan QR code on this page" - Hallow Keys reads the site's 2FA setup QR code from a picture of this tab and,
+// after you pick the login here, keeps the key in it; this popup only shows titles, usernames and the current code (and can Fill it).
 'use strict';
 const $ = id => document.getElementById(id);
 function send(m) { return new Promise(r => chrome.runtime.sendMessage(m, r)); }
@@ -45,6 +47,8 @@ function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.cla
     }
     list.appendChild(row);
   }
+  // v1.9: a site's 2FA setup QR code into its login (https pages)
+  if (https) list.appendChild(scanButton(tab));
   // v1.5: cards and addresses - any https page
   if (!https) return;
   for (const kind of ['card', 'identity']) {
@@ -75,4 +79,74 @@ function settings() {
     sw('Show suggestions under fields', 'inline', s.inline !== false);
     sw('Fill a card\'s security code with the card', 'cvcWithCard', !!s.cvcWithCard);
   });
+}
+
+// ---- v1.9 "Scan QR code on this page": Hallow Keys reads the QR code and keeps the key; here you pick the login, then see the code
+const SVG = 'http://www.w3.org/2000/svg';
+function qrGlyph(size) {   // a small QR-code mark (three corner squares and a few modules)
+  const s = document.createElementNS(SVG, 'svg'); s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('width', size); s.setAttribute('height', size);
+  const p = document.createElementNS(SVG, 'path');
+  p.setAttribute('d', 'M1 1h6v6H1zM2.5 2.5v3h3v-3zM9 1h6v6H9zM10.5 2.5v3h3v-3zM1 9h6v6H1zM2.5 10.5v3h3v-3zM9 9h2v2H9zM12 9h3v2h-3zM9 12h2v3H9zM12 12h3v3h-3z');
+  p.setAttribute('fill-rule', 'evenodd'); s.appendChild(p); return s;
+}
+function scanButton(tab) {
+  const b = el('button', 'ghost'); b.id = 'scanbtn'; b.appendChild(qrGlyph(16));
+  const t = el('span'); t.appendChild(el('span', null, 'Scan QR code on this page')); t.appendChild(el('small', null, 'Adds this site\'s 2FA setup code to its login')); b.appendChild(t);
+  b.onclick = () => startScan(tab);
+  return b;
+}
+function scanBox() { const box = $('scan'); box.className = 'scan'; box.replaceChildren(); return box; }
+function scanClose() { const box = $('scan'); box.className = ''; box.replaceChildren(); }
+function buttons(box, list) { const row = el('div'); for (const [label, cls, fn] of list) { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), label); b.onclick = fn; row.appendChild(b); } box.appendChild(row); return row; }
+async function startScan(tab) {
+  let box = scanBox(); box.appendChild(el('div', 's', 'Looking for a 2FA QR code on this page...'));
+  const r = await send({ type: 'popup-scan', tabId: tab.id });
+  box = scanBox();
+  if (!r || r.running === false) { box.appendChild(el('div', 't', 'Hallow Keys isn\'t running')); box.appendChild(el('div', 's', (r && r.msg) || '')); buttons(box, [['Open Hallow Keys', 'go', () => send({ type: 'popup-open' })]]); return; }
+  if (r.locked) { box.appendChild(el('div', 't', 'Hallow Keys is locked')); box.appendChild(el('div', 's', 'Unlock it, then scan again.')); buttons(box, [['Unlock it', 'go', () => { send({ type: 'popup-open' }); window.close(); }], ['Not now', '', scanClose]]); return; }
+  if (!r.ok) { box.appendChild(el('div', 't', r.noCode ? 'No 2FA code here' : 'Couldn\'t scan')); box.appendChild(el('div', 's', r.msg || 'Something went wrong.')); buttons(box, [['Try again', 'go', () => startScan(tab)], ['Close', '', scanClose]]); return; }
+  scanPrompt(tab, r);
+}
+function scanPrompt(tab, r) {
+  const items = r.items || []; const who = [r.issuer, r.account].filter(Boolean).join(' · ');
+  let pick = items.length ? items[0].id : 'new'; const single = items.length === 1;
+  const draw = () => {
+    const box = scanBox(); const it = items.find(i => i.id === pick);
+    box.appendChild(el('div', 't', pick === 'new' ? (items.length ? 'Save as a new login?' : 'No login for ' + (r.site || r.host) + ' yet') : single ? 'Add 2FA to ' + it.title + '?' : 'Which login is this 2FA code for?'));
+    box.appendChild(el('div', 's', 'Found a 2FA setup code' + (who ? ' for ' + who : '') + '.'));
+    const choice = (id, title, sub) => { const b = el('button', 'pick' + (pick === id ? ' on' : '')); b.appendChild(el('b', null, title)); if (sub) b.appendChild(el('small', null, sub)); b.onclick = () => { pick = id; draw(); }; box.appendChild(b); };
+    if (!single || pick === 'new') { for (const i of items) choice(i.id, i.title, i.username); choice('new', 'New login: ' + (r.newTitle || r.site), r.account || 'for ' + (r.site || r.host)); }
+    else choice(it.id, it.title, it.username);
+    if (it && it.same) box.appendChild(el('div', 'warn', 'This login already has this 2FA key.'));
+    else if (it && it.hasTotp) box.appendChild(el('div', 'warn', 'This login already has a different 2FA key. Replacing it keeps the old one in the login as "Old 2FA key".'));
+    const go = it && it.hasTotp && !it.same ? 'Replace 2FA key' : it && it.same ? 'Show the code' : pick === 'new' ? 'Save login with 2FA' : 'Add 2FA';
+    buttons(box, [[go, 'go', () => scanSave(tab, r, pick, !!(it && it.hasTotp && !it.same))], ['Not now', '', () => { send({ type: 'popup-scan-cancel', tabId: tab.id, token: r.token }); scanClose(); }]]);
+    if (single && pick !== 'new') { const l = el('button', 'link', 'Save as a new login instead'); l.onclick = () => { pick = 'new'; draw(); }; box.appendChild(l); }
+  };
+  draw();
+}
+async function scanSave(tab, r, pick, replace) {
+  const q = { type: 'popup-scan-save', tabId: tab.id, token: r.token };
+  if (pick === 'new') { q.create = true; q.title = r.newTitle || ''; } else q.id = pick;
+  if (replace) q.replace = true;
+  const s = await send(q);
+  if (!s || !s.ok) { const box = scanBox(); box.appendChild(el('div', 't', 'Not saved')); box.appendChild(el('div', 's', (s && s.msg) || 'Couldn\'t save - is Hallow Keys unlocked?')); buttons(box, [['Scan again', 'go', () => startScan(tab)], ['Close', '', scanClose]]); return; }
+  scanDone(tab, s);
+}
+function spaced(c) { c = c || ''; return c.length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c.length === 8 ? c.slice(0, 4) + ' ' + c.slice(4) : c; }
+function scanDone(tab, s) {
+  const box = scanBox();
+  box.appendChild(el('div', 't', s.state === 'created' ? 'Saved ' + s.title + ' with 2FA' : s.state === 'same' ? s.title + ' already had this 2FA key' : '2FA added to ' + s.title));
+  box.appendChild(el('div', 's', 'Type this code into the site\'s "enter the code" box:'));
+  const code = el('div', 'code6', spaced(s.totp)); box.appendChild(code);
+  const left = el('div', 's'); box.appendChild(left);
+  let n = s.left || 30;
+  const tick = async () => {
+    if (!document.body.contains(code)) return;
+    n--; if (n <= 0) { const c = await send({ type: 'popup-code', tabId: tab.id, id: s.id }); if (c && c.ok) { code.textContent = spaced(c.totp); n = c.left || 30; } else n = 30; }
+    left.textContent = 'New code in ' + n + ' s'; setTimeout(tick, 1000);
+  };
+  left.textContent = 'New code in ' + n + ' s'; setTimeout(tick, 1000);
+  const row = buttons(box, [['Fill it', 'go', async () => { const f = await send({ type: 'popup-totp', tabId: tab.id, id: s.id }); if (f && f.ok) window.close(); else left.textContent = (f && f.msg) || 'No 2FA code box found on this page - type the code instead.'; }], ['Done', '', scanClose]]);
+  row.firstChild.title = 'Fill the code into this page\'s 2FA box';
 }

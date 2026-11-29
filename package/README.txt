@@ -9,6 +9,20 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.22 - SCAN THE 2FA QR CODE ON A PAGE
+- On a site's 2FA setup page, click the Hallow Keys extension (or the key in Hallow Browser 1.24) and pick
+  "Scan QR code on this page". Hallow Keys reads the QR code itself, on this PC, and asks which login it is for (the
+  one whose username matches first, any other login for the same site, or a new login).
+- The key goes into the login with a normal save; a login that already had a different key asks first and keeps the
+  old one as an "Old 2FA key" field. Then the popup shows the current code to type into the site, with Fill it.
+- Only on secure (https) pages, the top page only, only while Hallow Keys is unlocked and with 2FA codes and logins
+  allowed in Autofill and autosave. The extension never sees the secret; nothing about a scan is logged or saved.
+- In the app: a login's editor has "Scan QR from screen" and "Use a copied QR picture" under the 2FA box.
+- Passkeys made on your phone (Hallow Keys for Android 1.5) arrive through the sync folder, after their key pair, site
+  name and id are checked; an older passkey for the same account goes to the Trash. Set up a phone now says to tap
+  Scan Secret Key on the phone (or paste it).
+- Reload the browser extension after updating (it's now 1.9.0).
+
 WHAT'S NEW IN 2.21 - PHONE EDITING WITH ONEDRIVE AND GOOGLE DRIVE
 - Their Android apps only let other apps open single files, so a phone that picked vault.hkvault couldn't send changes
   (they waited on the phone). Now each phone has one outbox file in your sync folder: Settings > Sync > Set up a phone

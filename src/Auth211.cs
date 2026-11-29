@@ -242,7 +242,8 @@ namespace HallowKeys
             sp.Children.Add(new TextBlock { Text = "In Hallow Authenticator on your phone: Settings > PC mirror > Turn on, and scan this. It's the key the phone seals the mirror with - don't photograph or share it.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
             sp.Children.Add(new Image { Source = QrImage(AuthLink.MirrorQr(vault.Data.AuthMirrorKey), 5), Width = 300, Height = 300, Stretch = Stretch.Uniform });
             var ok = new Button { Content = "Done", Style = St("Accent"), IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), MinWidth = 80 }; ok.Click += (s, e) => w.Close(); sp.Children.Add(ok);
-            w.ShowDialog();
+            Fit.Pin(w, sp, 1, 1);   // v2.18: fits the screen; Done always visible
+            Fit.ShowDialog(w);
         }
         // pick logins, copy or move, then the code + QR while waiting for the phone
         void SendCodesDialog()
@@ -275,14 +276,14 @@ namespace HallowKeys
                 var t = StartTransfer(pick, mv.IsChecked == true, out err);
                 if (t == null) { status.Text = err; status.Foreground = B("#F0BE5A"); return; }
                 // swap the list for the code
-                root.Children.Clear(); var sp = new StackPanel(); root.Children.Add(sp);
+                root.Children.Clear(); var sp = new StackPanel(); root.Children.Add(new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false });   // v2.18: scrolls on a small screen
                 sp.Children.Add(new TextBlock { Text = "On your phone, open Hallow Authenticator (Hallow Remote's Home > Authenticator): + > From Hallow Keys, then scan this or type the code.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
                 sp.Children.Add(new Image { Source = QrImage("HALLOWAUTH1:" + t.Code, 5), Width = 260, Height = 260, Stretch = Stretch.Uniform });
                 sp.Children.Add(new TextBox { Text = AuthLink.Grouped(t.Code), IsReadOnly = true, FontFamily = new FontFamily("Consolas"), FontSize = 17, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 6), Style = St("Field") });
                 var st = new TextBlock { Text = "Waiting for your phone... (" + pick.Count + " code" + (pick.Count == 1 ? "" : "s") + ", " + (t.Move ? "move" : "copy") + "; the code works once, for 10 minutes)", Foreground = Muted, TextWrapping = TextWrapping.Wrap };
                 sp.Children.Add(st);
                 sp.Children.Add(new TextBlock { Text = "End-to-end encrypted: Hallow Remote only passes on the sealed codes and never sees this code.", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
-                var done = new Button { Content = "Cancel", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), MinWidth = 90 }; done.Click += (s2, e2) => w.Close(); sp.Children.Add(done);
+                var done = new Button { Content = "Cancel", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), MinWidth = 90 }; done.Click += (s2, e2) => w.Close(); DockPanel.SetDock(done, Dock.Bottom); root.Children.Insert(0, done);   // pinned under it
                 t.Changed = tt =>
                 {
                     done.Content = "Close";
@@ -292,7 +293,7 @@ namespace HallowKeys
                 };
             };
             w.Closed += (s, e) => { if (xfer != null && xfer.State == "waiting") StopTransfer(true); };
-            w.ShowDialog();
+            Fit.ShowDialog(w);   // v2.18: no taller than the screen (the list scrolls, the buttons stay)
         }
         // the item page: a 2FA key that went to the phone
         void OnPhoneRow(StackPanel sp, Item it)

@@ -9,6 +9,13 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.18 - RECOVERY AND OTHER DIALOGS ALWAYS FIT THE SCREEN
+- The Emergency Kit / recovery sheet pop-up - and every other dialog in Keys - is never bigger than your screen
+  (the monitor it opens on, without the taskbar, at that screen's scaling) and opens centred on it. The title and
+  the buttons (Print, I've saved it, OK, Cancel...) always stay visible; anything that doesn't fit scrolls.
+- The Emergency Kit pop-up is more compact (the Secret Key and recovery code in one block; the whole kit, as it
+  prints, one click away), so it fits a 1080p screen at 100-150% without scrolling. The printed kit is unchanged.
+
 WHAT'S NEW IN 2.17 - A CLEANER, CALMER LOOK
 - A cleaner, calmer look matching Hallow Hub: a quieter sidebar (tools you use now and then are under More tools;
   Settings and Lock now stay at the bottom), simpler tabs and list rows, quieter buttons, themed radio buttons and

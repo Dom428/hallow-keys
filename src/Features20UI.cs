@@ -349,22 +349,50 @@ namespace HallowKeys
             bool kit = secretKey != null;
             var w = new Window { Title = kit ? "Hallow Keys - Emergency Kit" : "Hallow Keys - recovery sheet", Width = 600, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = IsVisible ? this : null,
                 Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Text"), FontFamily = FontFamily }; Look.Track(w);
-            var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
+            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 16) };   // v2.18: tighter, so it fits a 1080p screen at 150% without scrolling
             string head = why == "new" ? "Your vault is ready. Print your Emergency Kit." : why == "upgrade" ? "Upgraded. Print your new Emergency Kit." : why == "rotated" ? "You have a new Secret Key. Print your new Emergency Kit." : why == "show" ? "Your Emergency Kit" : kit ? "Your new recovery code - print your Emergency Kit" : "Your new recovery sheet";
             if (!kit && why == "new") head = "Your vault is ready. Print your recovery sheet.";
-            sp.Children.Add(new TextBlock { Text = head, FontSize = 17, FontWeight = FontWeights.SemiBold });
+            sp.Children.Add(new TextBlock { Text = head, FontSize = 17, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new TextBlock { Text = kit ? (code != null ? "The recovery code is shown only now. Print this sheet (or write it down) and keep it somewhere safe and offline - not on this PC. You need the Secret Key to add another PC, and the recovery code if you ever forget your master password." : "Print this sheet (or write the Secret Key down) and keep it somewhere safe and offline. Your existing recovery code (on your earlier sheet) still works.")
-                : "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 12) });
-            sp.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Child = KitVisual(code, secretKey, S.SyncFolder) });
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+                : "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
+            KitScreen(sp, code, secretKey, () => KitVisual(code, secretKey, S.SyncFolder));   // v2.18: compact on the screen; the print is unchanged
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
             var print = new Button { Content = "Print", Style = St("Accent"), Margin = new Thickness(0, 0, 8, 0) };
             print.Click += (s, e) => { var pd = new PrintDialog(); if (pd.ShowDialog() == true) { var v = KitVisual(code, secretKey, S.SyncFolder); v.Measure(new Size(pd.PrintableAreaWidth, double.PositiveInfinity)); v.Arrange(new Rect(new Point(40, 40), v.DesiredSize)); pd.PrintVisual(v, kit ? "Hallow Keys Emergency Kit" : "Hallow Keys recovery sheet"); if (vault != null) { MarkKit(); if (code != null) MarkRecovery("kit"); } } };   // v2.14: printed = the checklist's step 3 (and 1 when the code is on it)
             var done = new Button { Content = "I've saved it", Style = St("Btn") }; done.Click += (s, e) => w.Close();
             row.Children.Add(print); row.Children.Add(done); sp.Children.Add(row);
-            w.Content = sp;
+            w.Content = sp; Fit.Pin(w, sp, 1, 1);   // v2.18: the title and the buttons stay put; on a small screen the rest scrolls
             if (Snap.On) { Snap.Save(w, snapDir + "\\" + (kit ? (code != null ? "emergency-kit.png" : "emergency-kit-" + why + ".png") : "recovery.png"), 600, 0); return; }
             if (TestNoShow) { TestLog("emergency kit shown: " + why + (code != null ? " with recovery code" : "") + (kit ? " with Secret Key" : "")); return; }
-            w.ShowDialog();
+            Fit.ShowDialog(w);
+        }
+        // v2.18: on the screen the codes sit in one compact block; the whole sheet - exactly what prints - is one click away
+        void KitScreen(StackPanel sp, string code, string secretKey, Func<FrameworkElement> whole)
+        {
+            bool kit = secretKey != null;
+            var block = new StackPanel();
+            Action<string, string, bool> field = (label, value, mono) =>
+            {
+                block.Children.Add(new TextBlock { Text = label.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, block.Children.Count == 0 ? 0 : 10, 0, 2) });
+                block.Children.Add(new TextBox { Text = value, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = (Brush)FindResource("Text"), Padding = new Thickness(0), TextWrapping = TextWrapping.Wrap,
+                    FontFamily = mono ? new FontFamily("Consolas") : FontFamily, FontSize = mono ? 17 : 12, FontWeight = mono ? FontWeights.Bold : FontWeights.Normal });
+            };
+            if (kit) field("Secret Key", secretKey, true);
+            if (code != null) field("Recovery code", code, true);
+            else if (kit) field("Recovery code", "On your earlier recovery sheet - or make a new one in Settings > Recovery sheet.", false);
+            block.Children.Add(new TextBlock { Text = "Made " + DateTime.Now.ToString("d MMMM yyyy") + " on " + Environment.MachineName + (kit ? " - a newer kit replaces this one" : ""), Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(16, 12, 16, 12), Child = block });
+            sp.Children.Add(new TextBlock { Text = kit ? "The printed kit also has your sync folder, spaces to note where you keep things, and step-by-step ways back in: a new PC, a forgotten master password, someone you trust." : "The printed sheet also says how to use the code.", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 2) });
+            var paper = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed, BorderBrush = Look.IsLight ? (Brush)FindResource("Line") : null, BorderThickness = new Thickness(Look.IsLight ? 1 : 0) };   // the paper's edge shows on a light window
+            string showText = kit ? "Show the whole kit, as it prints" : "Show the sheet, as it prints";
+            var show = new Button { Content = showText, Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-8, 0, 0, 0), Tag = "fit-whole" };
+            show.Click += (s, e) =>
+            {
+                if (paper.Child == null) paper.Child = new Viewbox { Child = whole(), Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };   // the printed width, shrunk to the window if needed
+                bool open = paper.Visibility != Visibility.Visible; paper.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+                show.Content = open ? (kit ? "Hide the whole kit" : "Hide the sheet") : showText;
+            };
+            sp.Children.Add(show); sp.Children.Add(paper);
         }
         static FrameworkElement KitVisual(string code, string secretKey, string folder)
         {

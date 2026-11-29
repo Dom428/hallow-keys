@@ -300,20 +300,19 @@ namespace HallowKeys
         void ShowRecoverySheetOld(string code, bool first)
         {
             var w = new Window { Title = "Hallow Keys - recovery sheet", Width = 560, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = IsVisible ? this : null,
-                Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Text"), FontFamily = FontFamily };
-            var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
-            sp.Children.Add(new TextBlock { Text = first ? "Your vault is ready. Print your recovery sheet." : "Your new recovery sheet", FontSize = 17, FontWeight = FontWeights.SemiBold });
-            sp.Children.Add(new TextBlock { Text = "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 12) });
-            var sheet = RecoverySheetVisual(code);
-            sp.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Child = sheet });
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+                Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Text"), FontFamily = FontFamily }; Look.Track(w);
+            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 16) };
+            sp.Children.Add(new TextBlock { Text = first ? "Your vault is ready. Print your recovery sheet." : "Your new recovery sheet", FontSize = 17, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Text = "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
+            KitScreen(sp, code, null, () => RecoverySheetVisual(code));   // v2.18: the code in a compact block; the sheet as it prints one click away
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
             var print = new Button { Content = "Print", Style = St("Accent"), Margin = new Thickness(0, 0, 8, 0) };
             print.Click += (s, e) => { var pd = new PrintDialog(); if (pd.ShowDialog() == true) { var v = RecoverySheetVisual(code); v.Measure(new Size(pd.PrintableAreaWidth, double.PositiveInfinity)); v.Arrange(new Rect(new Point(40, 40), v.DesiredSize)); pd.PrintVisual(v, "Hallow Keys recovery sheet"); } };
             var done = new Button { Content = "I've saved it", Style = St("Btn") }; done.Click += (s, e) => w.Close();
             row.Children.Add(print); row.Children.Add(done); sp.Children.Add(row);
-            w.Content = sp;
+            w.Content = sp; Fit.Pin(w, sp, 1, 1);   // v2.18: fits the screen, the buttons always visible
             if (Snap.On) { Snap.Save(w, snapDir + "\\recovery.png", 560, 0); return; }
-            w.ShowDialog();
+            Fit.ShowDialog(w);
             code = null;
         }
         public static string snapDir;
@@ -338,8 +337,14 @@ namespace HallowKeys
             var w = new Window { Title = title, Width = 420, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = owner != null && owner.IsVisible ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
                 Owner = owner != null && owner.IsVisible ? owner : null, Background = (Brush)Application.Current.FindResource("Bg"), Foreground = (Brush)Application.Current.FindResource("Text"), FontFamily = new FontFamily("Segoe UI"), FontSize = 12.5 };
             sp = new StackPanel { Margin = new Thickness(22, 18, 22, 18) }; w.Content = sp;
-            sp.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+            sp.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
             return w;
+        }
+        // v2.18: the title and OK / Cancel stay on the screen; on a small screen the rest scrolls
+        static bool? Open(Window w)
+        {
+            var sp = w.Content as StackPanel; if (sp != null) Fit.Pin(w, sp, 1, 1);
+            return Fit.ShowDialog(w);
         }
         static StackPanel Buttons(Window w, Func<bool> ok)
         {
@@ -356,7 +361,7 @@ namespace HallowKeys
             var tb = new TextBox { Style = (Style)Application.Current.FindResource("Field"), FontFamily = new FontFamily("Consolas") }; sp.Children.Add(tb);
             sp.Children.Add(Buttons(w, () => tb.Text.Trim().Length > 0));
             w.Loaded += (s, e) => tb.Focus();
-            return w.ShowDialog() == true ? tb.Text.Trim() : null;
+            return Open(w) == true ? tb.Text.Trim() : null;
         }
         static byte[] Utf8(PasswordBox pb)
         {
@@ -375,7 +380,7 @@ namespace HallowKeys
             if (tick != null) { cb = new CheckBox { Content = new TextBlock { Text = tick, TextWrapping = TextWrapping.Wrap }, IsChecked = false, Style = (Style)Application.Current.FindResource("Switch"), Margin = new Thickness(0, 10, 0, 0) }; sp.Children.Add(cb); }
             sp.Children.Add(Buttons(w, () => pb.SecurePassword.Length > 0));
             w.Loaded += (s, e) => pb.Focus();
-            var r = w.ShowDialog() == true ? Utf8(pb) : null; pb.Clear(); ticked = r != null && cb != null && cb.IsChecked == true; return r;
+            var r = Open(w) == true ? Utf8(pb) : null; pb.Clear(); ticked = r != null && cb != null && cb.IsChecked == true; return r;
         }
         public static byte[] NewPassword(Window owner, string title)
         {
@@ -392,7 +397,7 @@ namespace HallowKeys
                 return true;
             }));
             w.Loaded += (s, e) => p1.Focus();
-            var r = w.ShowDialog() == true ? Utf8(p1) : null; p1.Clear(); p2.Clear(); return r;
+            var r = Open(w) == true ? Utf8(p1) : null; p1.Clear(); p2.Clear(); return r;
         }
     }
 }

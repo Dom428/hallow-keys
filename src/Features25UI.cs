@@ -44,6 +44,7 @@ namespace HallowKeys
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
             ok = new Button { Content = "Save the package", Style = St("Accent"), Margin = new Thickness(0, 0, 8, 0) }; var cancel = new Button { Content = "Cancel", Style = St("Btn") }; cancel.Click += (s, e) => w.Close();
             btns.Children.Add(ok); btns.Children.Add(cancel); sp.Children.Add(btns);
+            Fit.Pin(w, sp, 1, 1);   // v2.18: fits the screen (a long list of vaults scrolls); the buttons always visible
             return w;
         }
         void MakeEmergency()
@@ -66,7 +67,7 @@ namespace HallowKeys
                 }) { IsBackground = true }.Start();
             };
             if (Snap.On) { Snap.Save(w, Path.Combine(snapDir, "v25-emergency-dialog.png"), 560, 0); return; }
-            w.ShowDialog();
+            Fit.ShowDialog(w);
         }
         void OpenEmergency()
         {

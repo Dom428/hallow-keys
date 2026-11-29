@@ -101,7 +101,7 @@ namespace HallowKeys
             }
             list.SelectedIndex = 0; sp.Children.Add(list);
             sp.Children.Add(new TextBlock { Text = "Enter types it - Esc cancels", Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 8, 0, 0) });
-            w.Content = sp;
+            w.Content = sp; Fit.Pin(w, sp, 1, 1, false);   // v2.18: fits the screen (the list scrolls by itself)
             bool done = false;
             Action<Item> pick = it =>
             {
@@ -117,7 +117,7 @@ namespace HallowKeys
             list.MouseDoubleClick += (s, e) => { if (list.SelectedItem != null) pick((Item)((ListBoxItem)list.SelectedItem).Tag); };
             w.Deactivated += (s, e) => { if (!done) { done = true; w.Close(); } };
             w.Loaded += (s, e) => { w.Activate(); list.Focus(); var c = list.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem; if (c != null) c.Focus(); };
-            w.Show();
+            Fit.Show(w);
         }
 
         // ---- Settings card

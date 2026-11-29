@@ -196,7 +196,7 @@ namespace HallowKeys
             var allow = (Button)w.Tag; var cb = (CheckBox)((StackPanel)allow.Parent).Tag;
             allow.Click += (s, e) => { answer = true; w.Close(); };
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) }; timer.Tick += (s, e) => { timer.Stop(); w.Close(); }; timer.Start();
-            w.ShowDialog(); timer.Stop();
+            Fit.ShowDialog(w); timer.Stop();
             remember = cb != null && cb.IsChecked == true;
             return answer == true;
         }
@@ -220,6 +220,7 @@ namespace HallowKeys
 
             row.Children.Add(deny); row.Children.Add(allow); row.Tag = cb; sp.Children.Add(row);
             w.Content = sp; w.Tag = allow;
+            Fit.Pin(w, sp, 1, offerRemember ? 2 : 1);   // v2.18: fits the screen; the answer buttons always visible
             return w;
         }
 

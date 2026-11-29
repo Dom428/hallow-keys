@@ -487,9 +487,10 @@ namespace HallowKeys
             };
             cancel.Click += (s, e) => w.Close();
             btns.Children.Add(ok); btns.Children.Add(cancel); sp.Children.Add(btns);
+            Fit.Pin(w, sp, 1, 1);   // v2.18: fits the screen; Check and Cancel always visible
             w.Loaded += (s, e) => { if (boxes.Count > 0) boxes[0].Focus(); else whole.Focus(); };
             if (Snap.On) { Snap.Save(w, Path.Combine(snapDir, four ? "v214-recovery-check-4.png" : "v214-recovery-check.png"), 470, 0); return; }
-            w.ShowDialog();
+            Fit.ShowDialog(w);
         }
 
         // ---- automatic backups (also on Import and export)

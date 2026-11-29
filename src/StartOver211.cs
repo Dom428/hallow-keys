@@ -73,8 +73,9 @@ namespace HallowKeys
             go.Click += (s, e) => { var r = StartOverNow(tb.Text); if (r.StartsWith("ok")) w.Close(); else msg.Text = r.Substring(6); };
             cancel.Click += (s, e) => w.Close();
             row.Children.Add(go); row.Children.Add(cancel); sp.Children.Add(row);
+            Fit.Pin(w, sp, 1, 1);   // v2.18: fits the screen; the buttons always visible
             w.Loaded += (s, e) => tb.Focus();
-            w.ShowDialog();
+            Fit.ShowDialog(w);
         }
     }
 }

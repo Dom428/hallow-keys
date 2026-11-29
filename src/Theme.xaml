@@ -102,7 +102,7 @@
     <Style x:Key="Btn" TargetType="ButtonBase">
         <Setter Property="Foreground" Value="#ECE8F4"/>
         <Setter Property="Background" Value="#2A2333"/>
-        <Setter Property="BorderBrush" Value="#3A3248"/>
+        <Setter Property="BorderBrush" Value="#2E2639"/>
         <Setter Property="Padding" Value="12,6"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontSize" Value="12"/>
@@ -122,7 +122,7 @@
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.07"/><Setter TargetName="b" Property="BorderBrush" Value="#55496A"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.07"/></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.14"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
                         <Trigger Property="Tag" Value="icon"><Setter TargetName="cp" Property="Visibility" Value="Collapsed"/><Setter TargetName="ic" Property="Margin" Value="0"/></Trigger>
@@ -134,10 +134,61 @@
     </Style>
     <!-- Mute button: red while muted (the IsChecked trigger above). -->
     <Style x:Key="Toggle" TargetType="ToggleButton" BasedOn="{StaticResource Btn}"/>
+    <!-- v2.17: the one filled accent action per screen - no outline -->
     <Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource Btn}">
         <Setter Property="Background" Value="#F07820"/>
-        <Setter Property="BorderBrush" Value="#F59A50"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="Foreground" Value="#1A0E04"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <!-- v2.17 (from Hallow Hub 2.28): a ghost button - no fill or line, a soft veil under the mouse (secondary actions) -->
+    <Style x:Key="Ghost" TargetType="ButtonBase">
+        <Setter Property="Foreground" Value="#CFC8DC"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8"/>
+                        <Border x:Name="hl" Background="#FFFFFF" Opacity="0" CornerRadius="8"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}">
+                            <Path x:Name="ic" Data="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconConv}}"
+                                  Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconVis}}"
+                                  Margin="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IconGap}}"
+                                  Fill="{TemplateBinding Foreground}" Stretch="Uniform" Width="13" Height="13" VerticalAlignment="Center"/>
+                            <ContentPresenter x:Name="cp" VerticalAlignment="Center"
+                                  Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource LabelVis}}"/>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.08"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.14"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+                        <Trigger Property="Tag" Value="icon"><Setter TargetName="cp" Property="Visibility" Value="Collapsed"/><Setter TargetName="ic" Property="Margin" Value="0"/></Trigger>
+                        <Trigger Property="ToggleButton.IsChecked" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.12"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- v2.17: quiet filter pills (the types inside Other, tags) - transparent, a soft fill when on (PillOn, or a checked toggle) -->
+    <Style x:Key="Pill" TargetType="ButtonBase" BasedOn="{StaticResource Btn}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#CFC8DC"/>
+        <Setter Property="Padding" Value="12,5"/>
+        <Style.Resources>
+            <SolidColorBrush x:Key="CheckedBg" Color="#3A2F4A"/>
+            <SolidColorBrush x:Key="CheckedLine" Color="#3A2F4A"/>
+        </Style.Resources>
+    </Style>
+    <Style x:Key="PillOn" TargetType="ButtonBase" BasedOn="{StaticResource Pill}">
+        <Setter Property="Background" Value="#3A2F4A"/>
+        <Setter Property="Foreground" Value="#ECE8F4"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <!-- On/off switch: green = on, grey = off -->
@@ -236,7 +287,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="b" Background="#211B2A" BorderBrush="#3A3248" BorderThickness="1" CornerRadius="10" Padding="34,0,10,0" Height="34">
+                    <Border x:Name="b" Background="#211B2A" BorderBrush="#2E2639" BorderThickness="1" CornerRadius="10" Padding="34,0,10,0" Height="36">
                         <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -303,6 +354,50 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
                     <Border Background="#241E2E" BorderBrush="#3A3248" BorderThickness="1" CornerRadius="8" Padding="10,6"><ContentPresenter/></Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- v2.17: themed choices - every RadioButton and plain CheckBox (Instant login, Move or copy, SSH keys...) in the app's own colours -->
+    <Style TargetType="RadioButton">
+        <Setter Property="Foreground" Value="#ECE8F4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <DockPanel Background="Transparent">
+                        <Grid DockPanel.Dock="Left" Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0">
+                            <Ellipse x:Name="ring" Stroke="#7F7890" StrokeThickness="1.5" Fill="Transparent"/>
+                            <Ellipse x:Name="dot" Width="8" Height="8" Fill="#F07820" Visibility="Collapsed"/>
+                        </Grid>
+                        <ContentPresenter Margin="10,1,0,0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ring" Property="Stroke" Value="#CFC8DC"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="ring" Property="Stroke" Value="#F07820"/><Setter TargetName="dot" Property="Visibility" Value="Visible"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="#ECE8F4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <DockPanel Background="Transparent">
+                        <Border x:Name="box" DockPanel.Dock="Left" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5" BorderBrush="#7F7890" Background="Transparent" VerticalAlignment="Top" Margin="0,1,0,0">
+                            <Path x:Name="mark" Data="M3.5,8.5 L7,12 L13.5,5" Stroke="#1A0E04" StrokeThickness="2" Visibility="Collapsed"/>
+                        </Border>
+                        <ContentPresenter Margin="10,1,0,0" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#CFC8DC"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="Background" Value="#F07820"/><Setter TargetName="box" Property="BorderBrush" Value="#F07820"/><Setter TargetName="mark" Property="Visibility" Value="Visible"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -384,20 +479,23 @@
         </Setter>
     </Style>
     <!-- v2.1: category tabs over the list, and the list's column headings -->
+    <!-- v2.17 (from Hallow Hub 2.28): semibold text tabs, a rounded accent underline on the open one, no line under the row -->
     <Style x:Key="Tab" TargetType="Button">
         <Setter Property="Foreground" Value="#8F88A0"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Padding" Value="2,6,2,7"/>
-        <Setter Property="Margin" Value="0,0,18,0"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="2,7,2,10"/>
+        <Setter Property="Margin" Value="0,0,20,0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid Background="Transparent">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        <Border x:Name="u" Height="3" VerticalAlignment="Bottom" CornerRadius="1.5" Background="Transparent"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
-                        <Trigger Property="Tag" Value="on"><Setter TargetName="b" Property="BorderBrush" Value="#F07820"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
+                        <Trigger Property="Tag" Value="on"><Setter TargetName="u" Property="Background" Value="#F07820"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -422,12 +520,12 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- v2.1: thin dark scroll bars everywhere -->
+    <!-- v2.1: thin dark scroll bars everywhere - v2.17: slimmer, as in Hallow Hub (a 4 px thumb, wider room to grab) -->
     <Style x:Key="ScrollThumb" TargetType="Thumb">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="t" CornerRadius="4" Background="#3A3248" Margin="2"/>
+                    <Border x:Name="t" CornerRadius="2" Background="#3A3248"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t" Property="Background" Value="#58566A"/></Trigger>
                         <Trigger Property="IsDragging" Value="True"><Setter TargetName="t" Property="Background" Value="#8F88A0"/></Trigger>
@@ -448,7 +546,7 @@
                 <ControlTemplate TargetType="ScrollBar">
                     <Track x:Name="PART_Track" IsDirectionReversed="True">
                         <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
-                        <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}"/></Track.Thumb>
+                        <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}" Margin="3,2,3,2"/></Track.Thumb>
                         <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
                     </Track>
                 </ControlTemplate>
@@ -465,7 +563,7 @@
                         <ControlTemplate TargetType="ScrollBar">
                             <Track x:Name="PART_Track" IsDirectionReversed="False">
                                 <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageLeftCommand"/></Track.DecreaseRepeatButton>
-                                <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}"/></Track.Thumb>
+                                <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}" Margin="2,3,2,3"/></Track.Thumb>
                                 <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageRightCommand"/></Track.IncreaseRepeatButton>
                             </Track>
                         </ControlTemplate>

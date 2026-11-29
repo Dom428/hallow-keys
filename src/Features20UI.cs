@@ -352,7 +352,7 @@ namespace HallowKeys
             var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
             string head = why == "new" ? "Your vault is ready. Print your Emergency Kit." : why == "upgrade" ? "Upgraded. Print your new Emergency Kit." : why == "rotated" ? "You have a new Secret Key. Print your new Emergency Kit." : why == "show" ? "Your Emergency Kit" : kit ? "Your new recovery code - print your Emergency Kit" : "Your new recovery sheet";
             if (!kit && why == "new") head = "Your vault is ready. Print your recovery sheet.";
-            sp.Children.Add(new TextBlock { Text = head, FontSize = 17, FontWeight = FontWeights.Bold });
+            sp.Children.Add(new TextBlock { Text = head, FontSize = 17, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(new TextBlock { Text = kit ? (code != null ? "The recovery code is shown only now. Print this sheet (or write it down) and keep it somewhere safe and offline - not on this PC. You need the Secret Key to add another PC, and the recovery code if you ever forget your master password." : "Print this sheet (or write the Secret Key down) and keep it somewhere safe and offline. Your existing recovery code (on your earlier sheet) still works.")
                 : "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 12) });
             sp.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Child = KitVisual(code, secretKey, S.SyncFolder) });
@@ -416,10 +416,10 @@ namespace HallowKeys
         // ---- a new PC: open the vault that's already in a sync folder
         void ShowAddDevice()
         {
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(30, 26, 30, 26), Width = 500, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(30, 26, 30, 26), Width = 500, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var sp = new StackPanel(); card.Child = sp;
             sp.Children.Add(TitleRow(26));
-            sp.Children.Add(new TextBlock { Text = "Open your synced vault", FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 16, 0, 4) });
+            sp.Children.Add(new TextBlock { Text = "Open your synced vault", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "Use the vault you already have on another PC. Pick the folder it syncs through (OneDrive, Google Drive, Dropbox, a NAS, Syncthing...), then type your master password and your Secret Key from your Emergency Kit.", Foreground = Muted, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new TextBlock { Text = "Sync folder", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 6) });
             var fr = new DockPanel();

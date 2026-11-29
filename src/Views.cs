@@ -34,39 +34,50 @@ namespace HallowKeys
             VaultSwitcher(top);  // v2.1
             TravelBanner(top);   // v2.1
             DockPanel.SetDock(top, Dock.Top); side.Children.Add(top);
-            var bottom = new StackPanel { Margin = new Thickness(12, 0, 12, 14) };
+            // v2.17: Settings and Lock now stay at the bottom, always in view
+            var bottom = new StackPanel { Margin = new Thickness(8, 6, 8, 12) };
             bottom.Children.Add(SyncSidebar());   // v2.0: "Synced 2 min ago"
-            var lockBtn = new Button { Content = "Lock now", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Stretch }; lockBtn.Click += (s, e) => Lock("Locked.");
-            bottom.Children.Add(lockBtn);
+            Func<string, string, string, int, Button> navMake = (id, icon, label, count) =>
+            {
+                var b = new Button { Style = St("Nav"), Tag = id == view ? "on" : null, Content = NavContent(icon, label, count, id == view) };
+                b.Click += (s, e) => { view = id; selected = null; editing = null; picked.Clear(); ShowMain(); };
+                return b;
+            };
+            var brow = new DockPanel();
+            var lockBtn = new Button { Content = "Lock now", Style = St("Ghost"), Padding = new Thickness(10, 7, 10, 7), ToolTip = "Lock Hallow Keys now" }; lockBtn.Click += (s, e) => Lock("Locked.");
+            DockPanel.SetDock(lockBtn, Dock.Right); brow.Children.Add(lockBtn);
+            var setB = navMake("settings", "gear", "Settings", -1); ((FrameworkElement)setB.Content).Width = double.NaN; brow.Children.Add(setB);
+            bottom.Children.Add(brow);
             DockPanel.SetDock(bottom, Dock.Bottom); side.Children.Add(bottom);
-            var nav = new StackPanel { Margin = new Thickness(8, 12, 8, 8) };
+            var nav = new StackPanel { Margin = new Thickness(8, 10, 8, 8) };
             var scope = Scope(); var items = scope.Items;
+            var moreBtns = new Dictionary<string, Button>(); var navCounts = new Dictionary<string, int>();
             Action<string, string, string, int> navBtn = (id, icon, label, count) =>
             {
-                var b = new Button { Style = St("Nav"), Tag = id == view ? "on" : null, Content = NavContent(icon, label, count) };
-                b.Click += (s, e) => { view = id; selected = null; editing = null; picked.Clear(); ShowMain(); };
-                nav.Children.Add(b);
+                var b = navMake(id, icon, label, count); navCounts[id] = count;
+                if (MoreTools.Contains(id)) moreBtns[id] = b;   // v2.17: rarely used tools fold into "More tools"
+                else nav.Children.Add(b);
             };
             navBtn("all", "vault", "Vault", items.Count);
             navBtn("fav", "star", "Favourites", items.Count(i => i.Favorite));
             navBtn("trash", "trash-can", "Trash", scope.Trash.Count);
             // folders, with a + to make one
-            var fh = new DockPanel { Margin = new Thickness(10, 12, 4, 2) };
-            var addF = new Button { Style = St("Nav"), Padding = new Thickness(6, 3, 6, 3), Content = Icons.Make("plus", 11, Muted), ToolTip = "New folder" };
+            var fh = new DockPanel { Margin = new Thickness(10, 14, 2, 2) };
+            var addF = new Button { Style = St("Ghost"), Padding = new Thickness(6, 3, 6, 3), Content = Icons.Make("plus", 11, Muted), ToolTip = "New folder" };
             addF.Click += (s, e) => NewFolder();
             DockPanel.SetDock(addF, Dock.Right); fh.Children.Add(addF);
-            fh.Children.Add(new TextBlock { Text = "FOLDERS", FontSize = 11, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center });
+            var fl = SideLabel("FOLDERS"); fl.Margin = new Thickness(0); fl.VerticalAlignment = VerticalAlignment.Center; fh.Children.Add(fl);
             nav.Children.Add(fh);
             foreach (var f in vault.Data.Folders.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase)) navBtn("folder:" + f, "folder", f, items.Count(i => i.Folder == f));
             if (vault.Data.Folders.Count == 0) nav.Children.Add(new TextBlock { Text = "None yet - + makes one.", FontSize = 11.5, Foreground = Muted, Margin = new Thickness(10, 0, 0, 4) });
             var tags = Organize.AllTags(scope);
             if (tags.Count > 0)
             {
-                nav.Children.Add(new TextBlock { Text = "TAGS", FontSize = 11, Foreground = Muted, Margin = new Thickness(10, 12, 0, 4) });
+                nav.Children.Add(SideLabel("TAGS"));
                 foreach (var t in tags) { var tag = t; navBtn("tag:" + tag, "tag", tag, items.Count(i => Organize.HasTag(i, tag))); }
             }
             SmartNav(nav, navBtn, scope);   // v2.15: Recently used, Missing website, Duplicates, Not in a folder
-            nav.Children.Add(new TextBlock { Text = "TOOLS", FontSize = 11, Foreground = Muted, Margin = new Thickness(10, 12, 0, 4) });
+            nav.Children.Add(SideLabel("TOOLS"));
             navBtn("generator", "dice", "Password Generator", -1);
             var watch = WatchReport();   // v1.7: everything Password Health checks
             navBtn("health", "heart-pulse", "Password Health", watch.Rows.Count(x => x.Points > 0));
@@ -75,7 +86,7 @@ namespace HallowKeys
             navBtn("sharing", "users", "Sharing", vault.Data.Shared == null ? -1 : vault.Data.Shared.Count);   // v2.4
             navBtn("transfer", "file-import", "Import and export", -1);
             ExtraNav(nav, navBtn);
-            navBtn("settings", "gear", "Settings", -1);
+            MoreToolsNav(nav, moreBtns, navCounts);   // v2.17
             side.Children.Add(new ScrollViewer { Content = nav, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             DockPanel.SetDock(side, Dock.Left); dock.Children.Add(side);
             // ---- toast line at the bottom
@@ -100,13 +111,62 @@ namespace HallowKeys
         partial void LeakedImpl(ref HashSet<string> ids);
         string lastSearch = "";
 
-        UIElement NavContent(string icon, string label, int count)
+        // v2.17: quiet rows - a muted icon (the text colour on the open one), the label, a small muted count
+        UIElement NavContent(string icon, string label, int count, bool on = false)
         {
             var d = new DockPanel { Width = 186 };
-            if (count >= 0) { var c = new TextBlock { Text = count.ToString(), Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
-            var ic = Icons.Make(icon, 14, (Brush)FindResource("Muted")); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);
-            d.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            if (count >= 0) { var c = new TextBlock { Text = count.ToString(), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
+            var ic = Icons.Make(icon, 14, on ? (Brush)FindResource("Text") : Muted); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);
+            d.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal });
             return d;
+        }
+        // v2.17: small uppercase section labels in the sidebar (FOLDERS, TAGS, SMART, TOOLS)
+        TextBlock SideLabel(string text) { return new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(10, 16, 0, 6) }; }
+        // v2.17: tools used now and then, folded under "More tools" (open while one of them is the open page)
+        static readonly string[] MoreTools = { "passkeys-windows", "sharing", "vaults", "browser", "transfer", "safety" };
+        bool moreToolsOpen;
+        void MoreToolsNav(StackPanel nav, Dictionary<string, Button> btns, Dictionary<string, int> counts)
+        {
+            if (btns.Count == 0) return;
+            bool open = moreToolsOpen || MoreTools.Contains(view);
+            int left; counts.TryGetValue("safety", out left);
+            var panel = new StackPanel { Visibility = open ? Visibility.Visible : Visibility.Collapsed };
+            foreach (var id in MoreTools) { Button b; if (btns.TryGetValue(id, out b)) panel.Children.Add(b); }
+            var head = new Button { Style = St("Nav"), ToolTip = "Passkeys on Windows, Sharing, Vaults and travel, Browser, Import and export, Don't lose access" };
+            Action fill = () =>
+            {
+                var d = new DockPanel { Width = 186 };
+                var caret = Icons.Make(panel.Visibility == Visibility.Visible ? "caret-up" : "caret-down", 10, Muted); caret.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(caret, Dock.Right); d.Children.Add(caret);
+                if (left > 0 && panel.Visibility != Visibility.Visible)   // the safety checklist isn't done: say so on the folded group too
+                {
+                    var warn = new Border { Background = B("#3A2E14"), CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 1, 7, 1), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Don't lose access: " + left + " of 3 safety steps left",
+                        Child = new TextBlock { Text = left + " to do", FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = B("#F0BE5A") } };
+                    DockPanel.SetDock(warn, Dock.Right); d.Children.Add(warn);
+                }
+                var ic = Icons.Make("ellipsis", 14, Muted); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);
+                d.Children.Add(new TextBlock { Text = "More tools", VerticalAlignment = VerticalAlignment.Center });
+                head.Content = d;
+            };
+            fill();
+            head.Click += (s, e) => { bool now = panel.Visibility != Visibility.Visible; panel.Visibility = now ? Visibility.Visible : Visibility.Collapsed; moreToolsOpen = now; fill(); };
+            nav.Children.Add(head); nav.Children.Add(panel);
+        }
+        // --snap (made-up data only): the main screen wide and at the narrowest window, the sidebar with More tools open, ticked rows
+        void SnapExtra217(MainWindow w)
+        {
+            Action<string, double, double> save = (n, wd, h) => Snap.Save(w, System.IO.Path.Combine(snapDir, n), wd, h);
+            w.editing = null; w.picked.Clear(); w.lastSearch = ""; w.view = "all"; w.tab = "all"; w.curVault = null;
+            w.selected = null; w.ShowMain(); save("v217-main-wide.png", 1280, 800);
+            w.selected = w.vault.Data.Items[0]; w.ShowMain(); save("v217-main-detail.png", 1280, 800);
+            w.selected = null; w.ShowMain(); save("v217-narrow.png", 980, 600);
+            w.selected = w.vault.Data.Items[0]; w.ShowMain(); save("v217-narrow-detail.png", 980, 600);
+            w.selected = null; w.moreToolsOpen = true; w.ShowMain(); save("v217-more-tools.png", 1060, 1100); w.moreToolsOpen = false;
+            w.picked.Add(w.vault.Data.Items[1].Id); w.picked.Add(w.vault.Data.Items[2].Id); w.ShowMain(); save("v217-ticked.png", 1280, 800); w.picked.Clear();
+            w.tab = "other"; w.ShowMain(); save("v217-tab-other.png", 1280, 800); w.tab = "all";
+            w.view = "organize"; w.ShowMain(); save("v217-organize.png", 1280, 900);
+            w.view = "generator"; w.ShowMain(); save("v217-generator.png", 1280, 800);
+            w.view = "safety"; w.ShowMain(); save("v217-safety.png", 1280, 1100);
+            w.view = "all"; w.ShowMain();
         }
         public void Toast(string text) { Toast(text, false); }
         public void Toast(string text, bool bad)
@@ -162,21 +222,21 @@ namespace HallowKeys
             var it = selected;
             var sp = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
             var head = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };   // v2.1: title, then the buttons under it (the panel is narrower now)
-            var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-            var fav = new Button { Content = it.Favorite ? "Unfavourite" : "Favourite", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) };
+            var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(-10, 10, 0, 0) };   // v2.17: quiet ghost buttons, their text lined up with the title
+            var fav = new Button { Content = it.Favorite ? "Unfavourite" : "Favourite", Style = St("Ghost"), Margin = new Thickness(0, 0, 2, 0) };
             fav.Click += (s, e) => { it.Favorite = !it.Favorite; it.Updated = DateTime.Now; SaveVault(null); FillList(); ShowDetail(); };
-            var ed = new Button { Content = "Edit", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) }; ed.Click += (s, e) => StartEdit(it, false);
-            var del = new Button { Content = "Delete", Style = St("Btn"), ToolTip = "Moves it to the trash - you can restore it for " + Organize.TrashDays + " days" };
+            var ed = new Button { Content = "Edit", Style = St("Ghost"), Margin = new Thickness(0, 0, 2, 0) }; ed.Click += (s, e) => StartEdit(it, false);
+            var del = new Button { Content = "Delete", Style = St("Ghost"), ToolTip = "Moves it to the trash - you can restore it for " + Organize.TrashDays + " days" };
             del.Click += (s, e) => { TrashItem(it); ShowMain(); };
             btns.Children.Add(fav); btns.Children.Add(ed); btns.Children.Add(del);
             var ht = new StackPanel();
             var trow = new DockPanel();
-            var close = new Button { Style = St("Nav"), Padding = new Thickness(7, 5, 7, 5), Content = Icons.Make("xmark", 13, Muted), ToolTip = "Close (Esc)", VerticalAlignment = VerticalAlignment.Top };
+            var close = new Button { Style = St("Ghost"), Padding = new Thickness(7, 5, 7, 5), Content = Icons.Make("xmark", 13, Muted), ToolTip = "Close (Esc)", VerticalAlignment = VerticalAlignment.Top };
             close.Click += (s, e) => { selected = null; FillList(); ShowDetail(); };
             DockPanel.SetDock(close, Dock.Right); trow.Children.Add(close);
             var tile = Tile(it, 40); tile.Margin = new Thickness(0, 0, 12, 0); trow.Children.Add(tile);
             var tt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            tt.Children.Add(new TextBlock { Text = it.Title, FontSize = 19, FontWeight = FontWeights.Bold, TextTrimming = TextTrimming.CharacterEllipsis });
+            tt.Children.Add(new TextBlock { Text = it.Title, FontSize = 18, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             tt.Children.Add(new TextBlock { Text = ItemTypes.Name(it.Type) + (it.Folder.Length > 0 ? "  -  " + it.Folder : "") + (Vaults.Several(vault.Data) ? "  -  " + Vaults.Of(vault.Data, it).Name + " vault" : ""), Foreground = Muted, TextTrimming = TextTrimming.CharacterEllipsis });
             trow.Children.Add(tt); ht.Children.Add(trow);
             if (it.Tags.Count > 0)
@@ -218,7 +278,7 @@ namespace HallowKeys
             if (it.Files.Count > 0)
             {
                 sp.Children.Add(new TextBlock { Text = "Files", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 12, 0, 4) });
-                foreach (var f in it.Files) { var file = f; var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) }; var sv = new Button { Content = "Save file", Style = St("Btn") }; sv.Click += (s, e) => SaveAttachment(file); DockPanel.SetDock(sv, Dock.Right); row.Children.Add(sv); row.Children.Add(new TextBlock { Text = f.Name + "  (" + Size(f.Data.Length) + ")", VerticalAlignment = VerticalAlignment.Center }); sp.Children.Add(row); }
+                foreach (var f in it.Files) { var file = f; var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) }; var sv = new Button { Content = "Save file", Style = St("Ghost") }; sv.Click += (s, e) => SaveAttachment(file); DockPanel.SetDock(sv, Dock.Right); row.Children.Add(sv); row.Children.Add(new TextBlock { Text = f.Name + "  (" + Size(f.Data.Length) + ")", VerticalAlignment = VerticalAlignment.Center }); sp.Children.Add(row); }
             }
             FieldHistorySection(sp, it);   // v1.6
             var used = Vaults.LastUsed(vault.Data, it.Id);   // v2.1
@@ -237,11 +297,11 @@ namespace HallowKeys
             var tb = new TextBlock { Text = secret ? new string('\u2022', Math.Min(16, Math.Max(8, value.Length))) : value, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontFamily = secret ? new FontFamily("Consolas") : FontFamily };
             if (secret)
             {
-                var show = new Button { Content = "Show", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) };
+                var show = new Button { Content = "Show", Style = St("Ghost"), Margin = new Thickness(0, 0, 6, 0) };
                 show.Click += (s, e) => { bool shown = (string)show.Content == "Hide"; tb.Text = shown ? new string('\u2022', Math.Min(16, Math.Max(8, value.Length))) : value; show.Content = shown ? "Show" : "Hide"; };
                 bs.Children.Add(show);
             }
-            var copy = new Button { Content = "Copy", Style = St("Btn") };
+            var copy = new Button { Content = "Copy", Style = St("Ghost") };
             copy.Click += (s, e) => { if (SafeClip.Copy(value)) Toast(label + " copied - the clipboard clears in " + SafeClip.ClearText + "."); };
             bs.Children.Add(copy);
             DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(tb);
@@ -252,8 +312,8 @@ namespace HallowKeys
             sp.Children.Add(new TextBlock { Text = label, Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 8, 0, 3) });
             var row = new DockPanel(); var u = Domain.Parse(url);
             var bs = new StackPanel { Orientation = Orientation.Horizontal };
-            if (u != null) { var open = new Button { Content = "Open", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) }; open.Click += (s, e) => { try { System.Diagnostics.Process.Start(u.AbsoluteUri); if (selected != null) MarkUsed(selected); } catch { } }; bs.Children.Add(open); }
-            var copy = new Button { Content = "Copy", Style = St("Btn") }; copy.Click += (s, e) => { Clipboard.SetText(url); Toast("Address copied."); }; bs.Children.Add(copy);
+            if (u != null) { var open = new Button { Content = "Open", Style = St("Ghost"), Margin = new Thickness(0, 0, 6, 0) }; open.Click += (s, e) => { try { System.Diagnostics.Process.Start(u.AbsoluteUri); if (selected != null) MarkUsed(selected); } catch { } }; bs.Children.Add(open); }
+            var copy = new Button { Content = "Copy", Style = St("Ghost") }; copy.Click += (s, e) => { Clipboard.SetText(url); Toast("Address copied."); }; bs.Children.Add(copy);
             DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(new TextBlock { Text = url, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
             sp.Children.Add(row);
         }
@@ -264,7 +324,7 @@ namespace HallowKeys
             var row = new DockPanel();
             var code = new TextBlock { FontSize = 20, FontWeight = FontWeights.SemiBold, FontFamily = new FontFamily("Consolas"), VerticalAlignment = VerticalAlignment.Center };
             var left = new TextBlock { Foreground = Muted, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            var copy = new Button { Content = "Copy", Style = St("Btn") };
+            var copy = new Button { Content = "Copy", Style = St("Ghost") };
             Action tick = () => { var now = Totp.Now(); var c = Totp.Code(spec, now); code.Text = c.Length == 6 ? c.Substring(0, 3) + " " + c.Substring(3) : c.Substring(0, 4) + " " + c.Substring(4); left.Text = (spec.Period - now % spec.Period) + " s"; };
             copy.Click += (s, e) => { if (SafeClip.Copy(Totp.Code(spec, Totp.Now()))) Toast("2FA code copied."); };
             DockPanel.SetDock(copy, Dock.Right); row.Children.Add(copy);
@@ -295,7 +355,7 @@ namespace HallowKeys
         UIElement Editor(Item e)
         {
             var sp = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = (isNew ? "New " : "Edit ") + (ItemTypes.Get(e.Type) != null ? ItemTypes.Get(e.Type).Lower : "item"), FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 8) });
+            sp.Children.Add(new TextBlock { Text = (isNew ? "New " : "Edit ") + (ItemTypes.Get(e.Type) != null ? ItemTypes.Get(e.Type).Lower : "item"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
             var fields = new List<Action>(); editorFields = fields;
             Func<string, string, Action<string>, TextBox> text = (label, val, set) =>
             {
@@ -308,8 +368,8 @@ namespace HallowKeys
                 text("Username or email", e.Username, v => e.Username = v);
                 sp.Children.Add(new TextBlock { Text = "Password", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 8, 0, 3) });
                 var prow = new DockPanel();
-                var gen = new Button { Content = "Generate", Style = St("Btn"), Margin = new Thickness(6, 0, 0, 0) };
-                var showP = new Button { Content = "Show", Style = St("Btn"), Margin = new Thickness(6, 0, 0, 0) };
+                var gen = new Button { Content = "Generate", Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) };
+                var showP = new Button { Content = "Show", Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) };
                 DockPanel.SetDock(gen, Dock.Right); DockPanel.SetDock(showP, Dock.Right); prow.Children.Add(gen); prow.Children.Add(showP);
                 var grid = new Grid();
                 var pb = new PasswordBox { Style = St("Pwd"), Password = e.Password }; var tb = new TextBox { Style = St("Field"), Text = e.Password, Visibility = Visibility.Collapsed, FontFamily = new FontFamily("Consolas") };
@@ -383,8 +443,8 @@ namespace HallowKeys
             fillFiles = () =>
             {
                 filesPanel.Children.Clear();
-                foreach (var f in e.Files.ToList()) { var file = f; var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) }; var rm = new Button { Content = "Remove", Style = St("Btn") }; rm.Click += (s, a) => { e.Files.Remove(file); fillFiles(); }; DockPanel.SetDock(rm, Dock.Right); row.Children.Add(rm); row.Children.Add(new TextBlock { Text = f.Name + "  (" + Size(f.Data.Length) + ")", VerticalAlignment = VerticalAlignment.Center }); filesPanel.Children.Add(row); }
-                var add = new Button { Content = "Add file", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+                foreach (var f in e.Files.ToList()) { var file = f; var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) }; var rm = new Button { Content = "Remove", Style = St("Ghost") }; rm.Click += (s, a) => { e.Files.Remove(file); fillFiles(); }; DockPanel.SetDock(rm, Dock.Right); row.Children.Add(rm); row.Children.Add(new TextBlock { Text = f.Name + "  (" + Size(f.Data.Length) + ")", VerticalAlignment = VerticalAlignment.Center }); filesPanel.Children.Add(row); }
+                var add = new Button { Content = "Add file", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
                 add.Click += (s, a) =>
                 {
                     var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Add a file to this item" }; if (dlg.ShowDialog(this) != true) return;
@@ -397,7 +457,7 @@ namespace HallowKeys
             // save / cancel
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 0) };
             var save = new Button { Content = "Save", Style = St("Accent"), MinWidth = 100, Margin = new Thickness(0, 0, 8, 0) };
-            var cancel = new Button { Content = "Cancel", Style = St("Btn") };
+            var cancel = new Button { Content = "Cancel", Style = St("Ghost") };
             save.Click += (s, a) =>
             {
                 foreach (var f in fields) f();

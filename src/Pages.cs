@@ -14,13 +14,14 @@ namespace HallowKeys
     {
         StackPanel Page(string title, string sub, out ScrollViewer sv)
         {
-            var sp = new StackPanel { Margin = new Thickness(26, 18, 26, 18), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
-            sp.Children.Add(new TextBlock { Text = title, FontSize = 20, FontWeight = FontWeights.Bold });
-            if (sub != null) sp.Children.Add(new TextBlock { Text = sub, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 12) });
+            // v2.17: a semibold 22 px title, 24 px page margins, cards 10 px apart
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20), MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
+            sp.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.SemiBold });
+            if (sub != null) sp.Children.Add(new TextBlock { Text = sub, Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 16) });
             sv = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             return sp;
         }
-        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 14), Margin = new Thickness(0, 0, 0, 10), Child = child }; }
+        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 10), Child = child }; }
         CheckBox Switch(string text, bool on, Action<bool> set)
         {
             var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = St("Switch"), Margin = new Thickness(0, 4, 0, 4) };
@@ -32,7 +33,7 @@ namespace HallowKeys
         {
             ScrollViewer sv; var sp = Page("Password Health", "Weak: easy to guess (rough estimate). Reused: the same password on more than one login. Old: not changed for over " + S.OldDays + " days." + HealthExtraText(), out sv);
             var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 12) };
-            Action<string, int, string> tile = (label, n, color) => { var t = new StackPanel(); t.Children.Add(new TextBlock { Text = n.ToString(), FontSize = 28, FontWeight = FontWeights.Bold, Foreground = n > 0 ? B(color) : B("#6ED28C") }); t.Children.Add(new TextBlock { Text = label, Foreground = Muted }); tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 8, 0), Child = t }); };
+            Action<string, int, string> tile = (label, n, color) => { var t = new StackPanel(); t.Children.Add(new TextBlock { Text = n.ToString(), FontSize = 28, FontWeight = FontWeights.Bold, Foreground = n > 0 ? B(color) : B("#6ED28C") }); t.Children.Add(new TextBlock { Text = label, Foreground = Muted }); tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 8, 0), Child = t }); };
             tile("Weak", r.Weak.Count, "#F0BE5A"); tile("Reused", r.Reused.Count, "#F0BE5A"); tile("Old", r.Old.Count, "#A98BE0"); tile("Leaked", r.Leaked.Count, "#FF6B6B");
             sp.Children.Add(tiles);
             HealthExtra(sp);
@@ -301,7 +302,7 @@ namespace HallowKeys
             var w = new Window { Title = "Hallow Keys - recovery sheet", Width = 560, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = IsVisible ? this : null,
                 Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Text"), FontFamily = FontFamily };
             var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
-            sp.Children.Add(new TextBlock { Text = first ? "Your vault is ready. Print your recovery sheet." : "Your new recovery sheet", FontSize = 17, FontWeight = FontWeights.Bold });
+            sp.Children.Add(new TextBlock { Text = first ? "Your vault is ready. Print your recovery sheet." : "Your new recovery sheet", FontSize = 17, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(new TextBlock { Text = "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 12) });
             var sheet = RecoverySheetVisual(code);
             sp.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Child = sheet });
@@ -337,7 +338,7 @@ namespace HallowKeys
             var w = new Window { Title = title, Width = 420, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = owner != null && owner.IsVisible ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
                 Owner = owner != null && owner.IsVisible ? owner : null, Background = (Brush)Application.Current.FindResource("Bg"), Foreground = (Brush)Application.Current.FindResource("Text"), FontFamily = new FontFamily("Segoe UI"), FontSize = 12.5 };
             sp = new StackPanel { Margin = new Thickness(22, 18, 22, 18) }; w.Content = sp;
-            sp.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 8) });
+            sp.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
             return w;
         }
         static StackPanel Buttons(Window w, Func<bool> ok)

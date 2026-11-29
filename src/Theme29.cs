@@ -26,6 +26,7 @@ namespace HallowKeys
             { "#5A5068", "#7F7890" },     // tick box border - v2.10: 3:1 on every row colour
             { "#6ED28C", Look.LGreen },   // switch on (a fill)
             { "#A98BE0", Look.LLilac },   // lilac
+            { "#CFC8DC", Look.LText },    // v2.17: ghost buttons and pills (soft text), radio / tick box hover
         };
 
         // colours set in code: status text has to read as text, so green and amber are darkened to 4.5:1 (the spec's values are under it)

@@ -97,7 +97,7 @@ namespace HallowKeys
             DockPanel.SetDock(create, Dock.Right); trow.Children.Add(create);
             LoadSort(); var sortB = SortButton(); DockPanel.SetDock(sortB, Dock.Right); trow.Children.Add(sortB);   // v2.15
             var tt = new StackPanel();
-            tt.Children.Add(new TextBlock { Text = ListTitle(), FontSize = 26, FontWeight = FontWeights.Bold, TextTrimming = TextTrimming.CharacterEllipsis });
+            tt.Children.Add(new TextBlock { Text = ListTitle(), FontSize = 24, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             var scope = Scope(); var basis = BaseItems().ToList();
             int nv = curVault == null && SeveralShown() ? VisibleVaults().Count : 0;
             tt.Children.Add(new TextBlock { Text = basis.Count + " item" + (basis.Count == 1 ? "" : "s") + (nv > 1 ? " in " + nv + " vaults" : "") + (Travel ? "  -  Travel Mode: only vaults safe for travel" : ""), Foreground = Travel ? B("#F0BE5A") : Muted });
@@ -118,7 +118,7 @@ namespace HallowKeys
                 b.Click += (s, e) => { tab = id; otherType = null; picked.Clear(); ShowMain(); };
                 tabs.Children.Add(b);
             }
-            var tabLine = new Border { BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(0, 0, 0, 1), Child = tabs, Margin = new Thickness(0, 0, 0, 8) };
+            var tabLine = new Border { Child = tabs, Margin = new Thickness(0, 0, 0, 10) };   // v2.17: no line under the tabs - the underline on the open one is enough
             DockPanel.SetDock(tabLine, Dock.Top); main.Children.Add(tabLine);
             if (tab == "other")   // the types inside Other, as chips
             {
@@ -126,7 +126,7 @@ namespace HallowKeys
                 foreach (var g in basis.Where(i => Vaults.InTab(i, "other")).GroupBy(i => i.Type).OrderBy(g => ItemTypes.Name(g.Key)))
                 {
                     var type = g.Key; var on = otherType == type;
-                    var ch = new Button { Content = (ItemTypes.Get(type) != null ? ItemTypes.Get(type).Plural : type) + "  " + g.Count(), Style = St(on ? "Accent" : "Btn"), Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 6, 6), FontSize = 11.5 };
+                    var ch = new Button { Content = (ItemTypes.Get(type) != null ? ItemTypes.Get(type).Plural : type) + "  " + g.Count(), Style = St(on ? "PillOn" : "Pill"), Padding = new Thickness(11, 4, 11, 4), Margin = new Thickness(0, 0, 4, 6), FontSize = 11.5 };   // v2.17: quiet pills
                     ch.Click += (s, e) => { otherType = on ? null : type; picked.Clear(); ShowMain(); };
                     chips.Children.Add(ch);
                 }
@@ -136,23 +136,40 @@ namespace HallowKeys
             bulkBar = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             bulkBox = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 6, 8, 6), Margin = new Thickness(0, 0, 0, 8), Child = bulkBar, Visibility = Visibility.Collapsed };
             DockPanel.SetDock(bulkBox, Dock.Top); main.Children.Add(bulkBox);
-            headerHost = new Border { BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(0, 0, 0, 1), Margin = new Thickness(0, 0, 0, 4) };
+            headerHost = new Border { Margin = new Thickness(0, 0, 0, 2) };   // v2.17: column headings without a line
             DockPanel.SetDock(headerHost, Dock.Top); main.Children.Add(headerHost);
             listPanel = new StackPanel();
             listScroll = new ScrollViewer { Content = listPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             main.Children.Add(listScroll);
             Grid.SetColumn(main, 0); grid.Children.Add(main);
-            detail = new Border { Margin = new Thickness(0, 14, 14, 0), Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Visibility = Visibility.Collapsed };
+            detail = new Border { Margin = new Thickness(0, 16, 16, 12), Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Visibility = Visibility.Collapsed };
             Grid.SetColumn(detail, 1); grid.Children.Add(detail);
+            // v2.17: narrow windows - a slimmer details panel, and Sort shows only its icon when the list is narrow
+            listGrid = grid; grid.SizeChanged += (s, e) => { if (detail != null && detail.Visibility == Visibility.Visible && detailCol != null) detailCol.Width = new GridLength(DetailWidth()); };
+            var sortText = ((StackPanel)sortB.Content).Children[1]; var sortIcon = (FrameworkElement)((StackPanel)sortB.Content).Children[0];
+            main.SizeChanged += (s, e) => { bool tight = main.ActualWidth < 560; sortText.Visibility = tight ? Visibility.Collapsed : Visibility.Visible; sortIcon.Margin = new Thickness(0, 0, tight ? 0 : 7, 0); };
             dock.Children.Add(grid);
             FillList(); ShowDetail();
+        }
+        // v2.17: a card's buttons sit on the right, and go under its text when the card is narrow (details panel open, small window)
+        void FoldButtons(FrameworkElement card, DockPanel d, FrameworkElement btns, double indent = 30, double min = 640)
+        {
+            card.SizeChanged += (s, e) =>
+            {
+                bool narrow = card.ActualWidth > 0 && card.ActualWidth < min; var want = narrow ? Dock.Bottom : Dock.Right;
+                if (DockPanel.GetDock(btns) == want) return;
+                DockPanel.SetDock(btns, want); btns.Margin = narrow ? new Thickness(indent, 10, 0, 0) : new Thickness(10, 0, 0, 0);
+                btns.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            };
         }
         void ShowDetailPanel(bool on)
         {
             if (detail == null) return;
             detail.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-            if (detailCol != null) detailCol.Width = new GridLength(on ? 420 : 0);
+            if (detailCol != null) detailCol.Width = new GridLength(on ? DetailWidth() : 0);
         }
+        Grid listGrid;
+        double DetailWidth() { var w = listGrid != null ? listGrid.ActualWidth : 0; return w > 0 && w < 880 ? 360 : 420; }
 
         // the scope with the sidebar's choice (Vault, Favourites, a folder, a tag), before the tab and the search
         IEnumerable<Item> BaseItems()
@@ -189,7 +206,7 @@ namespace HallowKeys
         void FillList()
         {
             if (listPanel == null || vault == null) return;
-            listPanel.Children.Clear(); rowById.Clear();
+            listPanel.Children.Clear(); rowById.Clear(); rowTicks.Clear();
             usageMap = Vaults.UsageMap(vault.Data);
             bool narrow = DetailOpen(), showVault = curVault == null && SeveralShown() && !narrow;
             var list = Filtered().ToList(); lastList = list;
@@ -231,11 +248,14 @@ namespace HallowKeys
         UIElement Row(Item it, bool narrow, bool showVault)
         {
             var item = it;
-            var b = new Button { Style = St("Nav"), Tag = selected == it ? "on" : null, Padding = new Thickness(4, 5, 8, 5), HorizontalContentAlignment = HorizontalAlignment.Stretch, Focusable = false };
+            var b = new Button { Style = St("Nav"), Tag = selected == it ? "on" : null, Padding = new Thickness(4, 6, 8, 6), HorizontalContentAlignment = HorizontalAlignment.Stretch, Focusable = false };
             var g = Columns(narrow);
             var tick = new CheckBox { Style = St("Tick"), IsChecked = picked.Contains(it.Id), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick to move, tag or delete several items at once" };
-            tick.Click += (s, e) => { if (tick.IsChecked == true) picked.Add(item.Id); else picked.Remove(item.Id); pickAnchor = item.Id; FillBulkBar(); RefreshHeader(); };
+            tick.Click += (s, e) => { if (tick.IsChecked == true) picked.Add(item.Id); else picked.Remove(item.Id); pickAnchor = item.Id; FillBulkBar(); RefreshHeader(); ShowTicks(); };
             g.Children.Add(tick);
+            // v2.17: the tick box shows under the mouse, and on every row once something is ticked
+            rowTicks.Add(tick); tick.Opacity = picked.Count > 0 ? 1 : 0;
+            b.MouseEnter += (s, e) => tick.Opacity = 1; b.MouseLeave += (s, e) => tick.Opacity = picked.Count > 0 ? 1 : 0;
             var tc = new DockPanel { Margin = new Thickness(6, 0, 10, 0) };
             var tile = Tile(it, 30); tile.Margin = new Thickness(0, 0, 12, 0); tc.Children.Add(tile);
             if (it.Favorite) { var st = Icons.Make("star", 11, B("#F0BE5A")); st.VerticalAlignment = VerticalAlignment.Center; st.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(st, Dock.Right); tc.Children.Add(st); }
@@ -267,6 +287,8 @@ namespace HallowKeys
             return b;
         }
         void RefreshHeader() { if (headerHost != null) headerHost.Child = HeaderRow(DetailOpen(), lastList); }
+        readonly List<CheckBox> rowTicks = new List<CheckBox>();
+        void ShowTicks() { foreach (var t in rowTicks) if (!t.IsMouseOver) t.Opacity = picked.Count > 0 ? 1 : 0; }
         void RowClick(Item it)
         {
             var mods = Keyboard.Modifiers;

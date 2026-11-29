@@ -45,9 +45,9 @@ namespace HallowKeys
         Button SortButton()
         {
             var c = new StackPanel { Orientation = Orientation.Horizontal };
-            var ic = Icons.Make("sort", 11, (Brush)FindResource("Text")); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 7, 0); c.Children.Add(ic);
+            var ic = Icons.Make("sort", 11, Muted); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 7, 0); c.Children.Add(ic);
             c.Children.Add(new TextBlock { Text = "Sort: " + Tidy.SortName(sortCol) });
-            var b = new Button { Style = St("Btn"), Content = c, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(11, 6, 12, 6), ToolTip = "How the list is sorted (remembered)" };
+            var b = new Button { Style = St("Ghost"), Content = c, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(11, 6, 12, 6), ToolTip = "How the list is sorted (remembered)" };
             b.Click += (s, e) =>
             {
                 var m = new ContextMenu();
@@ -67,7 +67,7 @@ namespace HallowKeys
         {
             var counts = Tidy.SmartCounts(scope, Vaults.UsageMap(vault.Data), DateTime.Now);
             if (counts.Values.All(n => n == 0) && !view.StartsWith("smart:")) return;
-            nav.Children.Add(new TextBlock { Text = "SMART", FontSize = 11, Foreground = Muted, Margin = new Thickness(10, 12, 0, 4) });
+            nav.Children.Add(SideLabel("SMART"));   // v2.17
             var icons = new Dictionary<string, string> { { "recent", "clock-rotate-left" }, { "noweb", "link" }, { "dupes", "clone" }, { "nofolder", "folder-open" } };
             foreach (var v in Tidy.SmartViews) if (counts[v] > 0 || view == "smart:" + v) navBtn("smart:" + v, icons[v], Tidy.SmartName(v), counts[v]);
         }
@@ -104,12 +104,13 @@ namespace HallowKeys
                 second = "Not now"; go2 = () => { S.OrganizeCardUntil = DateTime.Now.AddDays(14).ToString("o"); S.Save(); ShowMain(); };
             }
             if (text == null) return;
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 12) };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
             var d = new DockPanel(); card.Child = d;
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-            if (button != null) { var b1 = new Button { Content = button, Style = St("Accent") }; b1.Click += (s, e) => go(); btns.Children.Add(b1); }
-            if (second != null) { var b2 = new Button { Content = second, Style = St("Btn"), Margin = new Thickness(8, 0, 0, 0) }; b2.Click += (s, e) => go2(); btns.Children.Add(b2); }
+            if (button != null) { var b1 = new Button { Content = button, Style = St("Btn") }; b1.Click += (s, e) => go(); btns.Children.Add(b1); }   // v2.17: Create item is the one accent here
+            if (second != null) { var b2 = new Button { Content = second, Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) }; b2.Click += (s, e) => go2(); btns.Children.Add(b2); }
             DockPanel.SetDock(btns, Dock.Right); d.Children.Add(btns);
+            FoldButtons(card, d, btns);   // v2.17: the buttons go under the text when the card is narrow
             var ic = Icons.Make("wand-magic-sparkles", 18, B(Program.AccentHex)); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             if (view == "all") tx.Children.Add(new TextBlock { Text = "Tidy up your vault", FontWeight = FontWeights.SemiBold });

@@ -58,7 +58,7 @@ namespace HallowKeys
                 var t = new StackPanel();
                 t.Children.Add(new TextBlock { Text = known ? n.ToString() : "-", FontSize = 24, FontWeight = FontWeights.Bold, Foreground = !known ? Muted : n > 0 ? B(c) : B("#6ED28C") });
                 t.Children.Add(new TextBlock { Text = label, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-                tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 8, 8), Child = t });
+                tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 8, 8), Child = t });
             };
             tile("Leaked", r.Basic.Leaked.Count, "#FF6B6B", true); tile("Breached sites", r.Breached.Count, "#FF6B6B", r.HaveBreaches); tile("Reused", r.Basic.Reused.Distinct().Count(), "#F0BE5A", true); tile("Weak", r.Basic.Weak.Count, "#F0BE5A", true);
             tile("2FA available", r.TwoFa.Count, "#A98BE0", r.HaveTwoFa); tile("Unsecured (http)", r.Http.Count, "#F0BE5A", true); tile("Old (" + S.OldDays + "+ days)", r.Basic.Old.Count, "#A98BE0", true); tile("Expired / expiring", r.Expired.Count + r.Expiring.Count, "#F0BE5A", true);
@@ -91,8 +91,8 @@ namespace HallowKeys
                 line.Children.Add(new TextBlock { Text = i.Text, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
                 box.Children.Add(line);
             }
-            var bs = new WrapPanel { Margin = new Thickness(25, 8, 0, 0) };
-            Func<string, string, Action, Button> btn = (label, tip, act) => { var b = new Button { Content = label, Style = St("Btn"), Margin = new Thickness(0, 0, 6, 4), ToolTip = tip }; b.Click += (s, e) => act(); bs.Children.Add(b); return b; };
+            var bs = new WrapPanel { Margin = new Thickness(15, 6, 0, 0) };   // v2.17: ghost buttons, their text lined up with the issues
+            Func<string, string, Action, Button> btn = (label, tip, act) => { var b = new Button { Content = label, Style = St("Ghost"), Margin = new Thickness(0, 0, 2, 2), ToolTip = tip }; b.Click += (s, e) => act(); bs.Children.Add(b); return b; };
             var kinds = new HashSet<string>(row.Issues.Select(i => i.Kind));
             if (it.Type == "login" && kinds.Overlaps(new[] { "leaked", "breached", "reused", "weak", "old" }))
             {

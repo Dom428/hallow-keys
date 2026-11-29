@@ -325,13 +325,15 @@ namespace HallowKeys
             if (vault == null) return;
             var st = SafetyNow();
             if (st.Done || st.Snoozed || !string.IsNullOrEmpty(lastSearch)) return;
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 12), BorderBrush = B("#F0BE5A"), BorderThickness = new Thickness(1) };
+            // v2.17: an amber-tinted card instead of an outline - still the most visible thing on the page
+            var card = new Border { Background = B("#3A2E14"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
             var d = new DockPanel(); card.Child = d;
-            var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            var open = new Button { Content = "Finish setting up", Style = St("Accent"), Margin = new Thickness(8, 0, 0, 0) }; open.Click += (s, e) => { view = "safety"; selected = null; editing = null; ShowMain(); };
-            var later = new Button { Content = "Remind me in 7 days", Style = St("Btn"), Margin = new Thickness(8, 0, 0, 0) }; later.Click += (s, e) => { S.SafetySnoozeUntil = DateTime.Now.AddDays(7).ToString("o"); S.Save(); ShowMain(); };
+            var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+            var open = new Button { Content = "Finish setting up", Style = St("Accent") }; open.Click += (s, e) => { view = "safety"; selected = null; editing = null; ShowMain(); };
+            var later = new Button { Content = "Remind me in 7 days", Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) }; later.Click += (s, e) => { S.SafetySnoozeUntil = DateTime.Now.AddDays(7).ToString("o"); S.Save(); ShowMain(); };
             btns.Children.Add(open); btns.Children.Add(later);
             DockPanel.SetDock(btns, Dock.Right); d.Children.Add(btns);
+            FoldButtons(card, d, btns, 0);
             var tx = new StackPanel();
             var h = new StackPanel { Orientation = Orientation.Horizontal };
             var ic = Icons.Make("shield-halved", 15, B("#F0BE5A")); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; h.Children.Add(ic);
@@ -444,7 +446,7 @@ namespace HallowKeys
             var rc = vault.Data.RecoveryCheck; bool four = rc != null && rc.RecTime == vault.RecoveryTime && fourTries < 5;
             var w = new Window { Title = "Hallow Keys - check your recovery code", Width = 470, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = IsVisible ? this : null, Background = (Brush)FindResource("Bg"), Foreground = (Brush)FindResource("Text"), FontFamily = new FontFamily("Segoe UI") }; Look.Track(w);
             var sp = new StackPanel { Margin = new Thickness(22, 18, 22, 18) }; w.Content = sp;
-            sp.Children.Add(new TextBlock { Text = "Find your recovery code", FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = "Find your recovery code", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
             sp.Children.Add(new TextBlock { Text = four ? "On your printed Emergency Kit (or wherever you wrote it down). Type characters " + rc.Positions + " of it - count letters and digits only, not the dashes." : "This code was made before Hallow Keys 2.14, so type the whole code (dashes don't matter). It's checked against your vault and never stored.", TextWrapping = TextWrapping.Wrap, Foreground = Muted, Margin = new Thickness(0, 0, 0, 10) });
             var boxes = new List<TextBox>(); PasswordBox whole = null;
             if (four)

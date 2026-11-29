@@ -9,6 +9,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.17 - A CLEANER, CALMER LOOK
+- A cleaner, calmer look matching Hallow Hub: a quieter sidebar (tools you use now and then are under More tools;
+  Settings and Lock now stay at the bottom), simpler tabs and list rows, quieter buttons, themed radio buttons and
+  tick boxes, slimmer scroll bars - in light and dark mode.
+- The Don't lose access card is still the first thing you see. Nothing about encryption, sync or autofill changed.
+
 WHAT'S NEW IN 2.16 - MORE CONTROL OVER AUTOFILL, CLIPBOARD AND UNLOCK
 - Settings > Locking: clear copied passwords after 10 s, 20 s (default), 1 minute or 5 minutes.
 - Autofill and autosave (sidebar): turn filling of logins, 2FA codes, cards and contact info on or off (contact info

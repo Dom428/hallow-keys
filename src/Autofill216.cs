@@ -132,12 +132,13 @@ namespace HallowKeys
             il.Children.Add(Switch("Instant login", S.InstantLogin, v => { S.InstantLogin = v; if (!v) S.InstantLoginAll = false; S.Save(); ShowMain(); }));
             if (S.InstantLogin)
             {
-                var only = new RadioButton { Content = "Only for logins where I allow it (Edit a login > Instant login on this site)", IsChecked = !S.InstantLoginAll, Margin = new Thickness(26, 4, 0, 2), Foreground = (Brush)FindResource("Text") };
-                var all = new RadioButton { Content = "On all sites", IsChecked = S.InstantLoginAll, Margin = new Thickness(26, 2, 0, 2), Foreground = (Brush)FindResource("Text") };
+                // v2.17: themed radio buttons (Theme.xaml), lined up under the switch's text
+                var only = new RadioButton { Content = "Only for logins where I allow it (Edit a login > Instant login on this site)", IsChecked = !S.InstantLoginAll, Margin = new Thickness(52, 6, 0, 4) };
+                var all = new RadioButton { Content = "On all sites", IsChecked = S.InstantLoginAll, Margin = new Thickness(52, 4, 0, 4) };
                 only.Checked += (s, e) => { S.InstantLoginAll = false; S.Save(); }; all.Checked += (s, e) => { S.InstantLoginAll = true; S.Save(); };
                 il.Children.Add(only); il.Children.Add(all);
                 var n = vault == null ? 0 : vault.Data.Items.Count(i => i.InstantLogin);
-                il.Children.Add(new TextBlock { Text = n + " login" + (n == 1 ? "" : "s") + " allowed one by one.", Foreground = Muted, Margin = new Thickness(26, 2, 0, 0) });
+                il.Children.Add(new TextBlock { Text = n + " login" + (n == 1 ? "" : "s") + " allowed one by one.", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(80, 2, 0, 0) });
             }
             sp.Children.Add(Card(il));
             var sv2 = new StackPanel();
@@ -162,7 +163,7 @@ namespace HallowKeys
         // the per-login switch in the editor
         void InstantEditor(StackPanel sp, Item e, List<Action> fields)
         {
-            var cb = new CheckBox { Content = "Instant login on this site - fill and sign in with one click" + (S.InstantLogin ? "" : " (turn on Instant login in Autofill and autosave)"), IsChecked = e.InstantLogin, Margin = new Thickness(0, 10, 0, 0), Foreground = (Brush)FindResource("Text") };
+            var cb = new CheckBox { Content = new TextBlock { Text = "Instant login on this site - fill and sign in with one click" + (S.InstantLogin ? "" : " (turn on Instant login in Autofill and autosave)"), TextWrapping = TextWrapping.Wrap }, IsChecked = e.InstantLogin, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0) };   // v2.17: a switch, like Favourite
             sp.Children.Add(cb); fields.Add(() => e.InstantLogin = cb.IsChecked == true);
         }
         // two-step unlock (Settings > Windows Hello)
@@ -239,6 +240,7 @@ namespace HallowKeys
             var l = new MainWindow(false, true); l.snapVaultExists = true; l.ShowLock(); l.twoStepState = "recovery";
             l.lockStatus.Text = "Two-step unlock is on, but Windows Hello isn't available on this PC right now. Type your recovery code to confirm it's you (then you can turn two-step unlock off in Settings).";
             Snap.Save(l, System.IO.Path.Combine(snapDir, "v216-twostep-lock.png"), 1060, 700);
+            SnapExtra217(w);   // v2.17: the calmer look - wide, narrowest window, More tools open, ticked rows
         }
     }
 }

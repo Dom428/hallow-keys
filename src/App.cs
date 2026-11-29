@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.16.0.0")]
-[assembly: AssemblyFileVersion("2.16.0.0")]
+[assembly: AssemblyVersion("2.17.0.0")]
+[assembly: AssemblyFileVersion("2.17.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.16";
+        public const string Version = "2.17";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -145,7 +145,7 @@ namespace HallowKeys
         void ShowLock(string message)
         {
             var exists = snapVaultExists ?? System.IO.File.Exists(KeysSettings.VaultPath);
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(30, 26, 30, 26), Width = 440, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(30, 26, 30, 26), Width = 440, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var sp = new StackPanel(); card.Child = sp;
             sp.Children.Add(TitleRow(26));
             lockStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), Foreground = B("#F0BE5A") };
@@ -165,17 +165,17 @@ namespace HallowKeys
                 btns.Children.Add(unlock);
                 if (S.UseHello && Hello.Enabled && !S.HelloTwoStep) { var hb = new Button { Content = "Windows Hello", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0) }; hb.Click += (s, e) => UnlockHello(); btns.Children.Add(hb); }
                 sp.Children.Add(btns);
-                var rec = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Foreground = Muted, Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Text = "Forgot it? Use your recovery code" };
+                var rec = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Text = "Forgot it? Use your recovery code" }; QuietLink(rec);
                 rec.MouseLeftButtonUp += (s, e) => UnlockRecovery();
                 sp.Children.Add(rec);
-                var over = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Foreground = Muted, Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Text = "Lost both? Start over" };   // v2.11
+                var over = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Text = "Lost both? Start over" }; QuietLink(over);   // v2.11
                 over.MouseLeftButtonUp += (s, e) => StartOverDialog();
                 sp.Children.Add(over);
                 Loaded += (s, e) => pb.Focus(); Dispatcher.BeginInvoke(new Action(() => pb.Focus()), DispatcherPriority.Input);
             }
             else
             {
-                sp.Children.Add(new TextBlock { Text = "Create your vault", FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 16, 0, 4) });
+                sp.Children.Add(new TextBlock { Text = "Create your vault", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 4) });
                 sp.Children.Add(new TextBlock { Text = "Pick a master password you'll remember - a few random words work well. It's never stored, and nobody can reset it for you. You'll also get an Emergency Kit to print: your Secret Key (for adding another PC) and a recovery code.", Foreground = Muted, TextWrapping = TextWrapping.Wrap });
                 sp.Children.Add(new TextBlock { Text = "Master password", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 6) });
                 var p1 = new PasswordBox { Style = St("Pwd") }; sp.Children.Add(p1);
@@ -186,13 +186,20 @@ namespace HallowKeys
                 var create = new Button { Content = "Create vault", Style = St("Accent"), IsDefault = true, Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
                 create.Click += (s, e) => CreateVault(p1, p2);
                 sp.Children.Add(create);
-                var join = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Foreground = Muted, Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Text = "Already use Hallow Keys on another PC? Open a synced vault" };   // v2.0
+                var join = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Text = "Already use Hallow Keys on another PC? Open a synced vault" }; QuietLink(join);   // v2.0
                 join.MouseLeftButtonUp += (s, e) => ShowAddDevice();
                 sp.Children.Add(join);
             }
             sp.Children.Add(lockStatus);
             if (message != null) { lockStatus.Text = message; lockStatus.Foreground = Muted; }
             root.Child = new Grid { Children = { card } };
+        }
+        // v2.17: a quiet text link on the lock screen - muted, underlined under the mouse
+        void QuietLink(TextBlock t)
+        {
+            t.Foreground = Muted; t.Cursor = Cursors.Hand;
+            t.MouseEnter += (s, e) => { t.TextDecorations = TextDecorations.Underline; t.Foreground = (Brush)FindResource("Text"); };
+            t.MouseLeave += (s, e) => { t.TextDecorations = null; t.Foreground = Muted; };
         }
         public StackPanel TitleRow(double size)
         {

@@ -57,6 +57,8 @@ namespace HallowKeys
             }
             catch { return null; }
         }
+        // v2.18.1: a version as people read it - "2.18.1" for a patch release, "2.18" otherwise (ToString(3) throws when Build is -1)
+        public static string Show(Version v) { return v == null ? "" : v.Build > 0 ? v.ToString(3) : v.ToString(2); }
         public static bool IsNewer(GhRelease r) { return r != null && r.Zip != null && r.Version > new Version(Current.Major, Current.Minor, Math.Max(0, Current.Build)); }
 
         // Downloads the release zip, checks its SHA-256 against GitHub's, unpacks it and runs its installer
@@ -64,7 +66,7 @@ namespace HallowKeys
         public static string Install(GhRelease r)
         {
             var a = r.Zip; if (a == null) return "That release has no zip.";
-            if (string.IsNullOrEmpty(a.Digest) || !a.Digest.StartsWith("sha256:") || a.Digest.Length != 71) return "GitHub didn't give a checksum for the download, so it wasn't installed.";
+            if (string.IsNullOrEmpty(a.Digest) || !a.Digest.StartsWith("sha256:") || a.Digest.Length != 71) return "The update server didn't give a checksum for the download, so it wasn't installed.";
             var dir = Path.Combine(Path.GetTempPath(), KeysSettings.TestDir != null ? "HallowKeysUpdateTest" : "HallowKeysUpdate");
             try
             {
@@ -74,16 +76,16 @@ namespace HallowKeys
                 using (var wc = Client()) wc.DownloadFile(a.Url, zip);
                 string hash;
                 using (var f = File.OpenRead(zip)) using (var sha = SHA256.Create()) hash = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
-                if (hash != a.Digest.Substring(7).ToLowerInvariant()) return "The download didn't match GitHub's checksum, so it wasn't installed.";
+                if (hash != a.Digest.Substring(7).ToLowerInvariant()) return "The download didn't match its published checksum, so it wasn't installed.";
                 var x = Path.Combine(dir, "files");
                 ZipFile.ExtractToDirectory(zip, x);
                 var script = Directory.GetFiles(x, "Install.ps1", SearchOption.AllDirectories).FirstOrDefault();
                 if (script == null) return "The update is missing its installer.";
-                if (KeysSettings.TestDir != null) return "TEST: checked and unpacked v" + r.Version.ToString(2) + " - the installer wasn't run.";
+                if (KeysSettings.TestDir != null) return "TEST: checked and unpacked v" + Show(r.Version) + " - the installer wasn't run.";
                 Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + script + "\"") { UseShellExecute = false, CreateNoWindow = true });
                 return null;
             }
-            catch (Exception e) { return "Update failed: " + e.Message; }
+            catch (Exception e) { return "The update couldn't be installed. Details: " + e.Message; }
         }
     }
 }

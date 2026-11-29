@@ -9,6 +9,11 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.18.1 - HALLOW'S OWN WORDING AND A GUARD FOR YOUR REAL VAULT
+- Cleaner wording: Hallow's own names on everyday screens; what powers it is under Settings > About
+- Version numbers show in full (2.18.1)
+- Safety: test builds can never open your real vault - only the installed Hallow Keys uses your vault folder
+
 WHAT'S NEW IN 2.18 - RECOVERY AND OTHER DIALOGS ALWAYS FIT THE SCREEN
 - The Emergency Kit / recovery sheet pop-up - and every other dialog in Keys - is never bigger than your screen
   (the monitor it opens on, without the taskbar, at that screen's scaling) and opens centred on it. The title and

@@ -16,7 +16,7 @@ namespace HallowKeys
         {
             var box = new StackPanel();
             box.Children.Add(new TextBlock { Text = "Check for leaked passwords", FontWeight = FontWeights.SemiBold, FontSize = 14 });
-            box.Children.Add(new TextBlock { Text = "Asks Have I Been Pwned whether your passwords appear in known data breaches. Only the first 5 characters of each password's SHA-1 hash leave this PC - never a password, a username or a site - and the answer is matched here. " +
+            box.Children.Add(new TextBlock { Text = "Asks a public leaked-password service (named in Settings > About) whether your passwords appear in known data breaches. Only the first 5 characters of each password's SHA-1 hash leave this PC - never a password, a username or a site - and the answer is matched here. " +
                 (S.LastLeakCheck.Length > 0 ? "Last checked " + S.LastLeakCheck + "." : "Not checked yet."), Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8) });
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             var b = new Button { Content = "Check for leaked passwords", Style = St("Accent"), Margin = new Thickness(0, 0, 12, 0) };

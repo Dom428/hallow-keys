@@ -29,7 +29,7 @@ namespace HallowKeys
             var side = new DockPanel { Width = 240, Background = (Brush)FindResource("Panel") };
             var top = new StackPanel { Margin = new Thickness(16, 16, 12, 0) };
             top.Children.Add(TitleRow(20));
-            if (pending != null) { var ub = new Button { Content = "Update to v" + pending.Version.ToString(2), Style = St("Accent"), Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left }; ub.Click += (s, e) => InstallUpdate(); top.Children.Add(ub); }
+            if (pending != null) { var ub = new Button { Content = "Update to v" + Updater.Show(pending.Version), Style = St("Accent"), Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left }; ub.Click += (s, e) => InstallUpdate(); top.Children.Add(ub); }
             UpgradeOffer(top);   // v2.0: a 1.x vault is offered Argon2id + a Secret Key
             VaultSwitcher(top);  // v2.1
             TravelBanner(top);   // v2.1

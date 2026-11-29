@@ -246,10 +246,39 @@ namespace HallowKeys
             var upd = new Button { Content = "Check for updates", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0) }; upd.Click += (s, e) => CheckForUpdate(true);
             var fold = new Button { Content = "Copy folder path", Style = St("Btn") }; fold.Click += (s, e) => { Clipboard.SetText(KeysSettings.Dir); Toast("Copied: " + KeysSettings.Dir); };
             ar.Children.Add(upd); ar.Children.Add(fold); ap.Children.Add(ar);
-            ap.Children.Add(new TextBlock { Text = "Your vault on this PC: " + KeysSettings.VaultPath + " (the previous save is next to it as .bak, older versions in the versions folder)" + (S.SyncOn && S.SyncFolder.Length > 0 ? "; synced through " + SyncFolder.MainPath(S.SyncFolder) : "") + ". Hallow Keys " + Program.Version + " - icons: Font Awesome Free (CC BY 4.0).", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
+            ap.Children.Add(new TextBlock { Text = "Your vault on this PC: " + KeysSettings.VaultPath + " (the previous save is next to it as .bak, older versions in the versions folder)" + (S.SyncOn && S.SyncFolder.Length > 0 ? "; synced through " + SyncFolder.MainPath(S.SyncFolder) : "") + ".", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
             sp.Children.Add(Card(ap));
+            sp.Children.Add(Card(AboutBox()));   // v2.18.1
             return sv;
         }
+        // v2.18.1: the one place that names everything Hallow Keys is built on (everyday screens use Hallow's own words)
+        StackPanel AboutBox()
+        {
+            var ab = new StackPanel();
+            ab.Children.Add(new TextBlock { Text = "About", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 4) });
+            ab.Children.Add(new TextBlock { Text = "Hallow Keys v" + Program.Version, FontSize = 12.5, Margin = new Thickness(0, 0, 0, 12) });
+            ab.Children.Add(new TextBlock { Text = "WHAT POWERS HALLOW KEYS", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 0, 6) });
+            foreach (var l in PoweredBy)
+            {
+                var d = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
+                var dot = new TextBlock { Text = "•", Width = 14, Foreground = Muted, FontSize = 12 }; DockPanel.SetDock(dot, Dock.Left); d.Children.Add(dot);
+                d.Children.Add(new TextBlock { Text = l, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                ab.Children.Add(d);
+            }
+            ab.Children.Add(new TextBlock { Text = "Hallow Keys talks only to those services, and only for the features you use. Nothing from your vault is sent to them - the leak check sends just the first 5 characters of each password's hash.", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
+            return ab;
+        }
+        public static readonly string[] PoweredBy = {
+            "Updates: GitHub releases (github.com/Dom428/hallow-keys); each download is checked against its published SHA-256 before it's installed.",
+            "Leaked-password check: Have I Been Pwned's Pwned Passwords (api.pwnedpasswords.com) - only the first 5 characters of each password's SHA-1 hash leave this PC.",
+            "Breached sites: Have I Been Pwned's public breach list (haveibeenpwned.com). Sites that offer 2FA: 2fa.directory's public list.",
+            "Encryption: AES-256-GCM, PBKDF2 and random numbers from Windows' own cryptography (CNG); Argon2id, BLAKE2b and Ed25519 written for Hallow Keys and checked against their RFC test vectors.",
+            "Unlock, passkeys and SSH: Windows Hello; passkey and SSH keys made with Windows' cryptography; the SSH agent serves Windows' OpenSSH.",
+            "Browser autofill: the Hallow Keys extension for Chrome, Edge, Brave and Firefox, through the browsers' native messaging.",
+            "Sync and shared vaults: your own cloud or network folder (OneDrive, Google Drive, Dropbox, a NAS, Syncthing...) - no Hallow server.",
+            "Phone copy, 2FA codes on your phone and share links: Hallow Remote and Hallow Authenticator, over your private network (Tailscale) or your home network.",
+            "Site icons (only if you turn them on): fetched straight from each login's own site. QR codes are made on this PC.",
+            "Icons and the built-in logos: Font Awesome Free 6.7.2 by Fonticons, Inc. (CC BY 4.0; licence in FontAwesome-LICENSE.txt). The logos are trademarks of their owners." };
         void SettingsExtra(StackPanel ap) { SettingsExtraImpl(ap); }
         partial void SettingsExtraImpl(StackPanel ap);
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";

@@ -105,7 +105,7 @@ namespace HallowKeys
                 });
             }
             if (kinds.Contains("2fa"))
-                btn("Add 2FA", "Opens the site's own instructions for turning on 2FA (from 2fa.directory) and this login's editor - paste the setup key or otpauth:// link into its 2FA box", () =>
+                btn("Add 2FA", "Opens the site's own instructions for turning on 2FA (from the public 2FA list) and this login's editor - paste the setup key or otpauth:// link into its 2FA box", () =>
                 {
                     var doc = row.TwoFa != null ? row.TwoFa.Doc : ""; var u = Domain.Parse(doc);
                     if (u != null && u.Scheme == "https") try { System.Diagnostics.Process.Start(u.AbsoluteUri); } catch { }
@@ -127,7 +127,7 @@ namespace HallowKeys
         {
             var box = new StackPanel();
             box.Children.Add(new TextBlock { Text = "Breached sites and 2FA lists", FontWeight = FontWeights.SemiBold, FontSize = 14 });
-            box.Children.Add(new TextBlock { Text = "Downloads two public lists in full - Have I Been Pwned's list of breached sites and 2fa.directory's list of sites that offer 2FA codes - and checks your logins against them here, on this PC. Nothing about your logins (no site, username or password, not even a hash) is sent.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 6) });
+            box.Children.Add(new TextBlock { Text = "Downloads two public lists in full - a list of breached sites and a list of sites that offer 2FA codes (both named in Settings > About) - and checks your logins against them here, on this PC. Nothing about your logins (no site, username or password, not even a hash) is sent.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 6) });
             Func<string, string> when = p => { var t = Watchtower.CachedOn(p); return t == null ? "not downloaded" : "from " + t.Value.ToString("d MMM yyyy"); };
             box.Children.Add(new TextBlock { Text = "Breached sites: " + (Snap.On ? "from " + DateTime.Now.ToString("d MMM yyyy") : when(Watchtower.BreachCache)) + "   -   2FA list: " + (Snap.On ? "from " + DateTime.Now.ToString("d MMM yyyy") : when(Watchtower.TwoFaCache)), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 8) });
             var row = new StackPanel { Orientation = Orientation.Horizontal };

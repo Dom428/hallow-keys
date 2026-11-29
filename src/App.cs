@@ -20,18 +20,24 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.17.0.0")]
-[assembly: AssemblyFileVersion("2.17.0.0")]
+[assembly: AssemblyVersion("2.18.1.0")]
+[assembly: AssemblyFileVersion("2.18.1.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.18";
+        public const string Version = "2.18.1";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
         {
+            // v2.18.1: test builds never touch the real vault - a run without its test folder (or not from the installed app's folder) stops here
+            bool background = args.Contains("--native-host") || args.Any(a => a.StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase)) || args.Contains(NativeHost.FirefoxId) || (args.Length >= 2 && args[0].EndsWith(".json", StringComparison.OrdinalIgnoreCase)) || CliClient.IsCli(args) || args.Contains("--cmd");
+            int snapAt = Array.IndexOf(args, "--snap");
+            KeysGuard.SnapMode = !background && snapAt >= 0 && snapAt + 1 < args.Length;   // only a real snapshot run (a bare --snap is a normal start)
+            var refused = KeysGuard.Error;
+            if (refused != null) return KeysGuard.Refuse(refused, background);
             // v1.1: started by a browser as the native messaging host (no window, nothing else)
             if (args.Contains("--native-host") || args.Any(a => a.StartsWith("chrome-extension://", StringComparison.OrdinalIgnoreCase)) || args.Contains(NativeHost.FirefoxId) || (args.Length >= 2 && args[0].EndsWith(".json", StringComparison.OrdinalIgnoreCase))) return NativeHost.Run(args);   // v1.5: Firefox passes the manifest path, then the add-on ID
             if (CliClient.IsCli(args)) return CliClient.Run(args, true);   // v2.6: --get / --env / --run (asks the running app)
@@ -439,17 +445,17 @@ namespace HallowKeys
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     S.LastUpdateCheck = DateTime.Now.ToString("o"); S.Save();
-                    if (r == null) { if (manual) Toast("Couldn't reach GitHub - try again later."); return; }
+                    if (r == null) { if (manual) Toast("Couldn't reach the update server - try again later."); return; }
                     if (!Updater.IsNewer(r)) { if (manual) Toast("You have the newest version (v" + Program.Version + ")."); return; }
                     pending = r; if (vault != null) ShowMain();
-                    if (!IsVisible) Notify("Hallow Keys", "Version " + r.Version.ToString(2) + " is out - open Hallow Keys to update.");
+                    if (!IsVisible) Notify("Hallow Keys", "Version " + Updater.Show(r.Version) + " is out - open Hallow Keys to update.");
                 }));
             }) { IsBackground = true }.Start();
         }
         void InstallUpdate()
         {
             if (pending == null) return;
-            if (MessageBox.Show(this, "Install Hallow Keys v" + pending.Version.ToString(2) + " now?\n\nIt downloads from GitHub, checks the file against GitHub's checksum, and reopens by itself. Your vault isn't touched.", "Update Hallow Keys", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, "Install Hallow Keys v" + Updater.Show(pending.Version) + " now?\n\nIt downloads from Hallow's release page, checks the file against its published checksum, and reopens by itself. Your vault isn't touched.", "Update Hallow Keys", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             var r = pending;
             new Thread(() => { var err = Updater.Install(r); Dispatcher.BeginInvoke(new Action(() => { if (err != null) Toast(err); else Toast("Installing the update - Hallow Keys reopens in a few seconds."); })); }) { IsBackground = true }.Start();
         }

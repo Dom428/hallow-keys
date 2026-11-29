@@ -39,8 +39,20 @@ namespace HallowKeys
             if (gui) { var h = GetStdHandle(-11); if (h == IntPtr.Zero || h == new IntPtr(-1)) AttachConsole(-1); }
             Out = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
             Err = new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true };
+            var test = TestRunWithoutFolder();   // v2.18.1: a test run that forgot its test folder never talks to the real Hallow Keys
+            if (test != null) return Fail(Other, test + " is set but HALLOW_KEYS_TESTDIR isn't - refusing to ask the real Hallow Keys. Set HALLOW_KEYS_TESTDIR to the test folder.");
             try { return Go(args); }
             catch (Exception e) { Err.WriteLine("hk: " + e.Message); return Other; }
+        }
+        public static string TestRunWithoutFolder()
+        {
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HALLOW_KEYS_TESTDIR"))) return null;
+            foreach (System.Collections.DictionaryEntry e in Environment.GetEnvironmentVariables())
+            {
+                var n = (e.Key ?? "").ToString().ToUpperInvariant();
+                if (n != "HALLOW_KEYS_TESTDIR" && (n.StartsWith("HALLOW_KEYS_TEST") || n == "HALLOW_KEYS_CRASHTEST" || n == "HALLOW_KEYS_HELLO_STUB" || n == "HALLOW_KEYS_API" || n == "HALLOW_KEYS_REGROOT") && !string.IsNullOrEmpty((e.Value ?? "").ToString())) return n;
+            }
+            return null;
         }
         static int Fail(int code, string msg) { Err.WriteLine("hk: " + msg); return code; }
         const string Help = "usage: hk --get \"<item>\" [--field <field>] | hk --env <template> [--out <new file>] | hk --run [--env <template>] -- <command> [args]";

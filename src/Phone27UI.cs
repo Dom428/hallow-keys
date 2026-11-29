@@ -79,7 +79,7 @@ namespace HallowKeys
             if (st == null) { Toast("Hallow Remote isn't running on this PC (it serves the link).", true); return; }
             object https; if (!st.TryGetValue("https", out https) || !(https is bool) || !(bool)https) { Toast("Hallow Remote needs HTTPS for a share link (Remote > Turn on HTTPS).", true); return; }
             var pass = Generator.Passphrase(6, "-", false, false);
-            var hours = Ask.Text(this, "Share \"" + it.Title + "\" as a link", "Hallow Remote serves the encrypted item ONCE at a random https link; it's opened in a browser with this passphrase (Argon2id + AES-256-GCM, worked out on that device):\n\n    " + pass + "\n\nSend the link and the passphrase by DIFFERENT routes. The link only works where your PC can be reached (your Tailscale network, or your home network in Remote's home mode), and only until it's opened once or runs out.\n\nHow many hours should the link work?", "Hours (1-168)");
+            var hours = Ask.Text(this, "Share \"" + it.Title + "\" as a link", "Hallow Remote serves the encrypted item ONCE at a random https link; it's opened in a browser with this passphrase (Argon2id + AES-256-GCM, worked out on that device):\n\n    " + pass + "\n\nSend the link and the passphrase by DIFFERENT routes. The link only works where your PC can be reached (your private network, or your home network in Remote's home mode), and only until it's opened once or runs out.\n\nHow many hours should the link work?", "Hours (1-168)");
             if (hours == null) return; int n; if (!int.TryParse(hours.Trim(), out n) || n < 1 || n > 168) { Toast("Pick 1 to 168 hours.", true); return; }
             byte[] file;
             try { file = ItemShare.Make(it, pass, DateTime.UtcNow.AddHours(n), vault.Data.MemberName ?? Environment.UserName); } catch (Exception ex) { Toast(ex.Message, true); return; }
@@ -102,6 +102,16 @@ namespace HallowKeys
                 new PhoneLogEntry { When = DateTime.Now.AddMinutes(-3), Text = "changed \"Steam\"" },
                 new PhoneLogEntry { When = DateTime.Now.AddMinutes(-5), Text = "added \"Gym locker\"", Snapshot = "vault-made-up.hkvault" } };
             w.view = "settings"; w.ShowMain(); Snap.Save(w, Path.Combine(snapDir, "v27-settings.png"), 1280, 4000);
+            // v2.18.1: Settings > About ("What powers Hallow Keys") on its own, normal and narrow
+            var keep = w.Content;
+            foreach (var width in new[] { 820, 480 })
+            {
+                w.Content = new Border { Padding = new Thickness(16), Child = w.Card(w.AboutBox()) };
+                Snap.Save(w, Path.Combine(snapDir, "v2181-about-" + width + ".png"), width, 0);
+            }
+            w.Content = keep;   // the window's own root again (ShowMain fills it)
+            w.view = "health"; w.ShowMain(); Snap.Save(w, Path.Combine(snapDir, "v2181-health-full.png"), 1060, 0);   // the leak check and the public lists cards
+            w.view = "settings"; w.ShowMain();
         }
     }
 }

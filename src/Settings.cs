@@ -83,7 +83,9 @@ namespace HallowKeys
 
         // HALLOW_KEYS_TESTDIR (developer tests only): everything lives in that folder instead, so tests never touch the real vault
         public static string TestDir { get { var t = Environment.GetEnvironmentVariable("HALLOW_KEYS_TESTDIR"); return string.IsNullOrEmpty(t) ? null : t; } }
-        public static string Dir { get { return TestDir != null ? Path.Combine(TestDir, "HallowKeys") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HallowKeys"); } }
+        // v2.18.1: the guard decides (Guard2181.cs) - the real folder only for the installed app without test variables; a test folder may
+        // never be or sit inside the real one; anything else throws a KeysGuardException with a clear message instead of using the real vault
+        public static string Dir { get { return KeysGuard.Dir; } }
         public static string VaultPath { get { return Path.Combine(Dir, "vault.hkvault"); } }
         static string FilePath { get { return Path.Combine(Dir, "settings.json"); } }
         public static bool Frozen;

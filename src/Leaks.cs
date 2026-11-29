@@ -41,7 +41,7 @@ namespace HallowKeys
                     req.UserAgent = "HallowKeys"; req.Headers["Add-Padding"] = "true"; req.Timeout = 15000;
                     using (var r = req.GetResponse()) using (var rd = new StreamReader(r.GetResponseStream())) body = rd.ReadToEnd();
                 }
-                catch (Exception e) { error = "Couldn't reach Have I Been Pwned: " + e.Message; return null; }
+                catch (Exception e) { error = "Couldn't reach the leaked-password service. Details: " + e.Message; return null; }
                 var found = new HashSet<string>();
                 foreach (var line in body.Split('\n'))
                 {

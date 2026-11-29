@@ -9,6 +9,14 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.21 - PHONE EDITING WITH ONEDRIVE AND GOOGLE DRIVE
+- Their Android apps only let other apps open single files, so a phone that picked vault.hkvault couldn't send changes
+  (they waited on the phone). Now each phone has one outbox file in your sync folder: Settings > Sync > Set up a phone
+  makes "Hallow Keys phone outbox.hkoutbox" next to vault.hkvault, and on the phone (Hallow Keys for Android 1.4) you
+  tap Pick the outbox file and choose it - once.
+- Hallow Keys on your PC applies the changes in it exactly as before (checked, in order, each once, a snapshot first)
+  and never changes or deletes the phone's outbox. Half-synced files wait; anything that doesn't check out is set aside.
+- Settings > Sync lists each phone and how its changes arrive, and outbox files waiting for a phone.
 WHAT'S NEW IN 2.20 - EDIT FROM YOUR PHONE, THROUGH YOUR SYNC FOLDER
 - With Hallow Keys for Android 1.3: add logins, notes, cards and contact info on the phone, change any field it shows,
   move items to the Trash and back, and save logins from other apps and websites.

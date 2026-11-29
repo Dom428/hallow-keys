@@ -2,6 +2,8 @@
 //  - Settings > Sync: "Changes from your phone" (on by default - see below), when the last one was applied and from which phone, how many
 //    were set aside (quarantined) - quietly, with a link to the folder - and Set up a phone
 //  - Set up a phone: after your master password, your Secret Key as a QR code and as text (never the master password), with the steps
+//  - 2.21: each phone and how its changes arrive (its outbox file - PhoneOutbox221.cs - or phone-changes); Set up a phone makes an outbox
+//    file waiting for the next phone and names it in a fifth step
 //  - an item changed on the phone says so in its details ("Changed 29 Nov 2026 from Pixel 8"); every change is in Activity
 // Why on by default: a change record only opens with a key made from your vault's own data key, so nobody with just your cloud folder can
 // make, change, replay or re-order one; anyone who has the data key could rewrite the vault file itself anyway, so "off" adds no safety -
@@ -35,7 +37,7 @@ namespace HallowKeys
         {
             var b = new StackPanel { Margin = new Thickness(0, 10, 0, 2) };
             b.Children.Add(new TextBlock { Text = "CHANGES FROM YOUR PHONE", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 0, 4) });
-            b.Children.Add(new TextBlock { Text = "Hallow Keys for Android (1.3+) can add, change and move items to the trash. It never rewrites your vault: each change is a sealed file in the sync folder that only your vault's key can make. This PC checks every one, applies it with the same rules as your other PCs and keeps a snapshot first.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+            b.Children.Add(new TextBlock { Text = "Hallow Keys for Android (1.3+) can add, change and move items to the trash. It never rewrites your vault: each change is sealed in the sync folder (in phone-changes, or in the phone's own outbox file) and only your vault's key can make one. This PC checks every one, applies it with the same rules as your other PCs and keeps a snapshot first.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
             b.Children.Add(Switch("Apply changes from your phone", S.PhoneChanges, v => { S.PhoneChanges = v; S.Save(); PhoneChanges.On = v; Toast(v ? "Changes from your phone are applied when this PC syncs." : "Changes from your phone wait in the sync folder until you turn this on again."); if (v) SyncSoon(500); ShowMain(); }));
             var phones = vault == null || vault.Data.PhoneDevices == null ? new List<PhoneDevice>() : vault.Data.PhoneDevices.Where(x => x.Applied > 0 || x.Seq > 0).OrderByDescending(x => x.Applied).ToList();
             string line;
@@ -46,6 +48,7 @@ namespace HallowKeys
                 line = (p.Applied > 0 ? "Last applied " + Ago(when) + " from " + p.Name : "From " + p.Name) + "  -  " + p.Count + " change" + (p.Count == 1 ? "" : "s") + " in all" + (phones.Count > 1 ? "  -  " + phones.Count + " phones" : "");
             }
             b.Children.Add(new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2) });
+            PhoneOutboxLines(b, phones);   // v2.21
             var refused = phones.Sum(x => x.Rejected == null ? 0 : x.Rejected.Count);
             int q = Snap.On ? snapQuarantined : PhoneChanges.QuarantinedCount();
             if (q > 0 || refused > 0)
@@ -67,6 +70,32 @@ namespace HallowKeys
             box.Children.Add(b);
         }
         int snapQuarantined;
+        List<PhoneOutbox.Status> snapOutboxes;   // --snap: made-up outbox files (the real folder is never read for pictures)
+
+        // v2.21: each phone and how its changes arrive (its outbox file, or the phone-changes folder), and outbox files waiting for a phone -
+        // from what the last sync round found (the window never reads the sync folder itself)
+        void PhoneOutboxLines(StackPanel b, List<PhoneDevice> phones)
+        {
+            var boxes = Snap.On ? (snapOutboxes ?? new List<PhoneOutbox.Status>()) : PhoneOutbox.Last ?? new List<PhoneOutbox.Status>();
+            var rows = new List<Tuple<string, bool>>();   // text, warn
+            var devs = phones.Select(p => p.Id).Concat(boxes.Where(x => x.State == "ok").Select(x => x.Dev)).Distinct().ToList();
+            foreach (var dev in devs)
+            {
+                var p = phones.FirstOrDefault(x => x.Id == dev);
+                var name = p != null ? p.Name : "A new phone";
+                var mine = boxes.Where(x => x.State == "ok" && x.Dev == dev).ToList();
+                if (mine.Count == 0) { rows.Add(Tuple.Create(name + "  -  sends changes through the phone-changes folder", false)); continue; }
+                var main = mine.OrderByDescending(x => x.At).First();
+                var seq = p == null ? 0 : p.Seq;
+                var waiting = mine.SelectMany(x => x.Seqs).Where(s => s > seq).Distinct().Count();
+                var at = main.At > 0 ? Ago(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(main.At).ToLocalTime()) : "";
+                rows.Add(Tuple.Create(name + "  -  outbox " + main.File + (at.Length > 0 ? ", written " + at : "") + "  -  " + (waiting == 0 ? "nothing waiting" : waiting + " change" + (waiting == 1 ? "" : "s") + " waiting for this PC") + (mine.Count > 1 ? "  -  " + (mine.Count - 1) + " cloud copy also read" : ""), false));
+            }
+            foreach (var x in boxes.Where(x => x.State != "ok"))
+                rows.Add(Tuple.Create(x.File + "  -  " + (x.State == "waiting" ? "waiting for a phone to pick it" : x.State == "incomplete" ? "still syncing - read again next time" : x.State == "other vault" ? "belongs to a different vault (left alone)" : "isn't a Hallow Keys outbox (left alone)"), x.State == "incomplete" || x.State == "bad"));
+            foreach (var r in rows)
+                b.Children.Add(new TextBlock { Text = r.Item1, Foreground = r.Item2 ? B("#F0BE5A") : Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 1, 0, 1) });
+        }
 
         void ShowPhoneSetupAfterPassword()
         {
@@ -96,10 +125,16 @@ namespace HallowKeys
             grid.Children.Add(qr);
             var steps = new StackPanel(); Grid.SetColumn(steps, 1);
             Action<string, string> step = (n, t) => { var tb = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 7), FontSize = 12.5 }; tb.Inlines.Add(new System.Windows.Documents.Run(n + "  ") { FontWeight = FontWeights.SemiBold, Foreground = B(Program.AccentHex) }); tb.Inlines.Add(new System.Windows.Documents.Run(t)); steps.Children.Add(tb); };
-            step("1", "Install Hallow Keys for Android (HallowKeys-1.3.apk) and your cloud service's app (" + SyncFolder.Provider(S.SyncFolder) + ").");
-            step("2", "Open it, tap Choose your sync folder and pick the folder this PC syncs to.");
+            // v2.21: an outbox file waiting for a phone, for cloud apps that only let the phone pick single files (made now if there's none)
+            string outbox = null;
+            if (Snap.On) outbox = snapName != null ? PhoneOutbox.NameFor(1) : null;
+            else if (S.SyncOn && vault != null) { try { outbox = PhoneOutbox.EnsureFree(S.SyncFolder, vault.VaultId); } catch { } TestLog("phone setup outbox: " + (outbox ?? "none")); }
+            step("1", "Install Hallow Keys for Android (HallowKeys-1.4.apk) and your cloud service's app (" + SyncFolder.Provider(S.SyncFolder) + ").");
+            step("2", "Open it, tap Choose your sync folder and pick the folder this PC syncs to. If your cloud app only shows files (OneDrive, Google Drive), tap Or pick the vault file itself and choose vault.hkvault.");
             step("3", "Point your phone's camera at this code and copy the text, then tap Paste in Hallow Keys - or type the Secret Key below.");
             step("4", "Type your master password on the phone. It is never shown here or put in the code.");
+            step("5", outbox != null ? "Picked the vault file? Then tap Pick the outbox file on the phone and choose \"" + outbox + "\" - it's next to vault.hkvault. Your phone's changes reach this PC through it."
+                : "To send changes from the phone, turn on sync first (Settings > Sync) - this PC then makes the phone's outbox file in the sync folder.");
             grid.Children.Add(steps);
             sp.Children.Add(grid);
             var block = new StackPanel();
@@ -143,6 +178,37 @@ namespace HallowKeys
             w.vault.Data.PhoneDevices = null; w.snapQuarantined = 0;
             ShowPhoneSetup(fakeSk, "v220-phone-setup.png");
             ShowPhoneSetup(fakeSk, "v220-phone-setup-narrow.png");
+            w.vault = keepVault; w.S.SyncOn = keepOn; w.S.SyncFolder = keepFolder; w.syncState = keepState; w.lastSyncOk = keepOk;
+            w.view = "settings"; w.ShowMain();
+        }
+
+        // v2.21: Settings > Sync with phones sending through outbox files (and one waiting, one still syncing), and Set up a phone with the outbox step
+        void Snap221(MainWindow w)
+        {
+            var fakeSk = SecretKey.Format(new byte[] { 1, 35, 69, 103, 137, 171, 205, 239, 254, 220, 186, 152, 118, 84, 50, 16 });   // made up
+            var keepOn = w.S.SyncOn; var keepFolder = w.S.SyncFolder; var keepVault = w.vault; var keepState = w.syncState; var keepOk = w.lastSyncOk;
+            w.S.SyncOn = true; w.S.SyncFolder = @"C:\Users\you\OneDrive\Hallow Keys"; w.syncState = "synced"; w.lastSyncOk = DateTime.Now.AddMinutes(-1);
+            w.vault = Vault.Pretend(keepVault.Data, true);
+            string d1 = "0f1e2d3c4b5a69788796a5b4c3d2e1f0", d2 = "a1b2c3d4e5f60718293a4b5c6d7e8f90";
+            Func<double, long> ms = min => (long)(DateTime.UtcNow.AddMinutes(min) - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+            foreach (var width in new[] { 1060, 980 })
+            {
+                var sfx = width < 1000 ? "-narrow" : "";
+                w.vault.Data.PhoneDevices = new List<PhoneDevice> { new PhoneDevice { Id = d1, Name = "Pixel 8", Seq = 14, Count = 14, Applied = DateTime.UtcNow.AddMinutes(-2).Ticks },
+                    new PhoneDevice { Id = d2, Name = "Galaxy A54", Seq = 3, Count = 3, Applied = DateTime.UtcNow.AddDays(-1).Ticks } };
+                w.snapOutboxes = new List<PhoneOutbox.Status> {
+                    new PhoneOutbox.Status { File = PhoneOutbox.NameFor(1), Dev = d1, State = "ok", At = ms(-3), Records = 2, Seqs = new List<long> { 14, 15 } },
+                    new PhoneOutbox.Status { File = "Hallow Keys phone outbox (1).hkoutbox", Dev = d1, State = "ok", At = ms(-40), Records = 1, Seqs = new List<long> { 14 } },
+                    new PhoneOutbox.Status { File = PhoneOutbox.NameFor(2), State = "waiting", At = ms(-60) },
+                    new PhoneOutbox.Status { File = PhoneOutbox.NameFor(3), State = "incomplete" } };
+                w.snapQuarantined = 0; w.view = "settings"; w.ShowMain(); Snap.Save(w, Path.Combine(snapDir, "v221-settings-phones" + sfx + ".png"), width, 1100);
+                // one phone, all its changes applied, the phone-changes folder (2.20) for the other
+                w.snapOutboxes = new List<PhoneOutbox.Status> { new PhoneOutbox.Status { File = PhoneOutbox.NameFor(1), Dev = d1, State = "ok", At = ms(-1), Records = 0 } };
+                w.ShowMain(); Snap.Save(w, Path.Combine(snapDir, "v221-settings-phones-done" + sfx + ".png"), width, 1100);
+            }
+            w.vault.Data.PhoneDevices = null; w.snapOutboxes = null;
+            ShowPhoneSetup(fakeSk, "v221-phone-setup.png");
+            ShowPhoneSetup(fakeSk, "v221-phone-setup-narrow.png");
             w.vault = keepVault; w.S.SyncOn = keepOn; w.S.SyncFolder = keepFolder; w.syncState = keepState; w.lastSyncOk = keepOk;
             w.view = "settings"; w.ShowMain();
         }

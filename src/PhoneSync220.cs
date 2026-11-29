@@ -20,6 +20,9 @@
 // already applied next time). Anything that doesn't open, is for another vault or phone, is too big or isn't valid is moved to this PC's
 // phone-quarantine folder, never applied, and counted quietly in Settings > Sync. The PC writes a sealed receipt back for the phone
 // (receipt.hkreceipt: the last applied number, what was refused and why, what was skipped) so the phone can show it and resend.
+// 2.21: the same records can also arrive inside a phone's outbox file (PhoneOutbox221.cs - for cloud apps that only let the phone open single
+// files). They are gathered with phone-changes per phone, the same number is used once, and the outbox file itself is never changed: a bad
+// record in it is copied (once) to phone-quarantine instead of moved.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -71,6 +74,8 @@ namespace HallowKeys
             public string Vault = "", Dev = "", Name = "", Op = "", Id = "", Base = "", Type = "", File = "";
             public long Seq, Ts;
             public Dictionary<string, object> Item;
+            public byte[] Raw;            // v2.21: the record's bytes (a record from an outbox file is set aside as a copy - the phone owns the file)
+            public bool InOutbox, Damaged;
             public DateTime When { get { return new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(Ts); } }
         }
         public class Refused : Exception { public bool Authentic; public long Seq; public Refused(string m, bool authentic, long seq) : base(m) { Authentic = authentic; Seq = seq; } }
@@ -240,26 +245,45 @@ namespace HallowKeys
             public HashSet<string> Phones = new HashSet<string>();
             public string Error;
         }
+        // v2.21: where a phone's records come from - a file in phone-changes\<phone>\ (2.20), or one record inside an outbox file
+        class Src { public string File = ""; public byte[] Bytes; public bool Outbox; }
         public static Result Apply(Vault v, string syncFolder, byte[] dataKey, DateTime nowUtc)
         {
             var res = new Result();
-            var root = Path.Combine(syncFolder ?? "", FolderName);
-            if (!On || string.IsNullOrEmpty(syncFolder) || !Directory.Exists(root)) return res;
+            if (!On || string.IsNullOrEmpty(syncFolder) || !Directory.Exists(syncFolder)) return res;
+            var root = Path.Combine(syncFolder, FolderName);
             var vaultHex = Hex(v.VaultId); var key = Key(dataKey, v.VaultId);
             try
             {
-                string[] dirs; try { dirs = Directory.GetDirectories(root); } catch { return res; }
-                foreach (var dir in dirs.OrderBy(x => x, StringComparer.Ordinal).Take(MaxPhones))
+                var byPhone = new SortedDictionary<string, List<Src>>(StringComparer.Ordinal);
+                // 2.20: phone-changes\<phone>\*.hkchange
+                string[] dirs = new string[0]; try { if (Directory.Exists(root)) dirs = Directory.GetDirectories(root); } catch { }
+                foreach (var dir in dirs.OrderBy(x => x, StringComparer.Ordinal))
                 {
                     var dev = Path.GetFileName(dir);
                     if (!IsHex32(dev)) continue;   // not a phone's folder: left alone
-                    try { ApplyPhone(v, dir, dev, key, vaultHex, nowUtc, res); }
+                    try
+                    {
+                        var files = Directory.GetFiles(dir, "*" + Ext).Where(f => Path.GetFileName(f).EndsWith(Ext, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.Ordinal).Take(MaxFilesPerPhone);
+                        foreach (var f in files) Phone(byPhone, dev).Add(new Src { File = f });
+                    }
+                    catch { }
+                }
+                // 2.21: every outbox file (and its cloud conflict copies) - its records are grouped by the phone that claimed it
+                var boxes = PhoneOutbox.Read(syncFolder, vaultHex);
+                PhoneOutbox.Last = boxes.Select(t => t.Item1).ToList();
+                foreach (var t in boxes.Where(t => t.Item2 != null))
+                    foreach (var rec in t.Item2.Records) Phone(byPhone, t.Item2.Dev).Add(new Src { File = t.Item1.File, Bytes = rec, Outbox = true });
+                foreach (var kv in byPhone.Take(MaxPhones))
+                {
+                    try { ApplyPhone(v, kv.Key, kv.Value, key, vaultHex, nowUtc, res); }
                     catch (Exception e) { res.Error = e.Message; }
                 }
             }
             finally { Gcm.Wipe(key); }
             return res;
         }
+        static List<Src> Phone(SortedDictionary<string, List<Src>> m, string dev) { List<Src> l; if (!m.TryGetValue(dev, out l)) m[dev] = l = new List<Src>(); return l; }
         static PhoneDevice DeviceOf(VaultData d, string dev)
         {
             if (d.PhoneDevices == null) d.PhoneDevices = new List<PhoneDevice>();
@@ -267,31 +291,34 @@ namespace HallowKeys
             if (p == null) { p = new PhoneDevice { Id = dev, Name = "your phone" }; d.PhoneDevices.Add(p); }
             return p;
         }
-        static void ApplyPhone(Vault v, string dir, string dev, byte[] key, string vaultHex, DateTime nowUtc, Result res)
+        static void ApplyPhone(Vault v, string dev, List<Src> srcs, byte[] key, string vaultHex, DateTime nowUtc, Result res)
         {
-            var files = new List<string>();
-            try { files = Directory.GetFiles(dir, "*" + Ext).Where(f => Path.GetFileName(f).EndsWith(Ext, StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.Ordinal).Take(MaxFilesPerPhone).ToList(); } catch { return; }
-            if (files.Count == 0) return;
+            if (srcs.Count == 0) return;
             var recs = new List<Record>();
-            foreach (var f in files)
+            foreach (var s in srcs)
             {
-                byte[] b = null;
+                byte[] b = s.Bytes;
                 try
                 {
-                    var len = new FileInfo(f).Length;
-                    if (len > MaxBytes || len == 0) throw new Refused(len == 0 ? "empty" : "too big", false, 0);
-                    try { b = File.ReadAllBytes(f); } catch (IOException) { continue; }   // still being written by the cloud client: next round
-                    var r = Open(b, key, vaultHex, dev); r.File = f; recs.Add(r);
+                    if (!s.Outbox)
+                    {
+                        var len = new FileInfo(s.File).Length;
+                        if (len > MaxBytes || len == 0) throw new Refused(len == 0 ? "empty" : "too big", false, 0);
+                        try { b = File.ReadAllBytes(s.File); } catch (IOException) { continue; }   // still being written by the cloud client: next round
+                    }
+                    var r = Open(b, key, vaultHex, dev); r.File = s.File; r.Raw = b; r.InOutbox = s.Outbox; recs.Add(r);
                 }
                 catch (Refused e)
                 {
                     // opened with the key but damaged inside: it still uses up its number (refused, and the phone is told)
-                    if (e.Authentic) recs.Add(new Record { Dev = dev, Seq = e.Seq, Id = "damaged", File = "", Name = "your phone" });
-                    Quarantine(f, dev, e.Message); res.Quarantined++;
+                    if (e.Authentic) recs.Add(new Record { Dev = dev, Seq = e.Seq, Id = "damaged", File = s.File, Raw = b, InOutbox = s.Outbox, Damaged = true, Name = "your phone" });
+                    if (Quarantine(s.File, b, s.Outbox, dev, e.Message)) res.Quarantined++;
                 }
             }
             if (recs.Count == 0) return;
             var phone = DeviceOf(v.Data, dev);
+            // v2.21: the same number from two places (an outbox and its conflict copy, or an outbox and phone-changes) is one change: a good one wins
+            recs = recs.GroupBy(x => x.Seq).Select(g => g.FirstOrDefault(x => !x.Damaged) ?? g.First()).ToList();
             foreach (var r in recs.OrderBy(x => x.Seq))
             {
                 if (r.Seq <= phone.Seq) continue;                     // already applied (here or on another PC): deleted after the next write
@@ -306,7 +333,7 @@ namespace HallowKeys
                 }
                 var state = ApplyOne(v, r, phone, nowUtc, res);
                 if (state == "wait") { res.Waiting++; break; }
-                phone.Seq = r.Seq; if (r.File.Length > 0) phone.Name = r.Name; res.Changed = true;
+                phone.Seq = r.Seq; if (!r.Damaged) phone.Name = r.Name; res.Changed = true;
                 if (!res.Names.Contains(r.Name)) res.Names.Add(r.Name);
                 res.Phones.Add(dev);
             }
@@ -337,8 +364,8 @@ namespace HallowKeys
         static string ApplyOne(Vault v, Record r, PhoneDevice phone, DateTime nowUtc, Result res)
         {
             var d = v.Data;
-            if (r.File.Length == 0) { Refuse(d, phone, r.Seq, "The change is damaged."); res.Refused++; return "refused"; }
-            if (r.When > nowUtc.AddDays(1)) { Refuse(d, phone, r.Seq, "The phone's clock is wrong (the change is dated in the future)."); res.Refused++; Quarantine(r.File, r.Dev, "dated in the future"); res.Quarantined++; return "refused"; }
+            if (r.Damaged) { Refuse(d, phone, r.Seq, "The change is damaged."); res.Refused++; return "refused"; }
+            if (r.When > nowUtc.AddDays(1)) { Refuse(d, phone, r.Seq, "The phone's clock is wrong (the change is dated in the future)."); res.Refused++; if (Quarantine(r.File, r.Raw, r.InOutbox, r.Dev, "dated in the future")) res.Quarantined++; return "refused"; }
             if (r.When > nowUtc.AddMinutes(10)) return "wait";
             var cur = d.Items.Concat(d.Trash).FirstOrDefault(i => i.Id == r.Id);
             var tomb = d.Tombstones.FirstOrDefault(t => t.Id == r.Id);
@@ -354,7 +381,7 @@ namespace HallowKeys
                 if ((c == -1 || c == 2) && !WaitedLongEnough(r.Dev + "|" + r.Seq, nowUtc)) return "wait";   // the phone saw a newer copy than this PC has: let sync catch up first
             }
             var err = Check(r, d, cur);
-            if (err != null) { Refuse(d, phone, r.Seq, err); res.Refused++; Quarantine(r.File, r.Dev, "refused: " + err); res.Quarantined++; return "refused"; }
+            if (err != null) { Refuse(d, phone, r.Seq, err); res.Refused++; if (Quarantine(r.File, r.Raw, r.InOutbox, r.Dev, "refused: " + err)) res.Quarantined++; return "refused"; }
             var p = PhoneVersion(r, cur, d);
             var title = p != null ? p.Title : cur != null ? cur.Title : "?";
             if (p != null)
@@ -370,6 +397,27 @@ namespace HallowKeys
             return "ok";
         }
         static void Delete(string f) { try { File.Delete(f); } catch { } }
+        // a file from phone-changes is moved aside; a record inside an outbox is COPIED aside, once (the phone owns the file; it stays there and
+        // is never applied - its number is used up or waited for). True when something new was set aside.
+        static bool Quarantine(string f, byte[] raw, bool outbox, string dev, string why)
+        {
+            if (!outbox) { Quarantine(f, dev, why); return true; }
+            try
+            {
+                if (raw == null) return false;
+                var hash = PhoneOutbox.ShaHex(raw);
+                Directory.CreateDirectory(QuarantineDir);
+                var seenFile = Path.Combine(QuarantineDir, "outbox-seen.txt");
+                var seen = File.Exists(seenFile) ? File.ReadAllLines(seenFile) : new string[0];
+                if (seen.Contains(hash)) return false;
+                var name = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + "-" + (dev.Length >= 8 ? dev.Substring(0, 8) : "unknown") + "-outbox-" + hash.Substring(0, 12) + Ext;
+                File.WriteAllBytes(Path.Combine(QuarantineDir, name), raw.Length > MaxBytes ? raw.Take(MaxBytes).ToArray() : raw);
+                File.AppendAllText(seenFile, hash + "\r\n");
+                File.AppendAllText(Path.Combine(QuarantineDir, "quarantine.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + name + "  (a copy - from " + Path.GetFileName(f) + ")  " + why + "\r\n");
+                return true;
+            }
+            catch { return false; }
+        }
         static void Quarantine(string f, string dev, string why)
         {
             try

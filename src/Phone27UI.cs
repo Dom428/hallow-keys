@@ -114,6 +114,7 @@ namespace HallowKeys
             w.view = "settings"; w.ShowMain();
             Snap219(w);   // v2.19
             Snap220(w);   // v2.20
+            Snap221(w);   // v2.21
         }
     }
 }

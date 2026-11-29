@@ -193,6 +193,7 @@ namespace HallowKeys
             Vaults.Merge(local.Data, remote.Data);                 // v2.1: the vault list (each vault's latest change wins)
             Vaults.MergeUsage(local.Data, remote.Data, ids);       // v2.1: last used (the latest time of each item)
             GenHistory.Merge(local.Data, remote.Data, GenHistory.KeepNow);   // v2.19: the generator history (by id; deletions and Clear history stick)
+            PhoneChanges.Merge(local.Data, remote.Data);                     // v2.20: phones' last applied changes (the highest number) and the Activity lines
             if (local.Data.PhoneKey == null && remote.Data.PhoneKey != null && remote.Data.PhoneSalt != null) { local.Data.PhoneKey = (byte[])remote.Data.PhoneKey.Clone(); local.Data.PhoneSalt = (byte[])remote.Data.PhoneSalt.Clone(); local.Data.PhoneIterations = remote.Data.PhoneIterations; }
             // v2.4: one member identity per vault (if two PCs each made one before syncing, the same one wins on both), shared vaults joined on any PC
             if (remote.Data.MemberKey != null && remote.Data.MemberPub != null && (local.Data.MemberPub == null || string.CompareOrdinal(Passkeys.B64u(remote.Data.MemberPub), Passkeys.B64u(local.Data.MemberPub)) < 0))
@@ -270,6 +271,7 @@ namespace HallowKeys
             sb.Append('|').Append(Vaults.Digest(d));   // v2.1
             if (d.GenHistory != null || d.GenGone != null || d.GenClearedAt.HasValue)   // v2.19 (nothing added for vaults without a generator history)
                 sb.Append("|g").Append(string.Join(",", (d.GenHistory ?? new List<GenEntry>()).Select(e => e.Id + ":" + e.Changed.Ticks).OrderBy(x => x, StringComparer.Ordinal))).Append('|').Append(d.GenGone == null ? 0 : d.GenGone.Count).Append('|').Append(d.GenClearedAt.HasValue ? d.GenClearedAt.Value.Ticks : 0);
+            sb.Append(PhoneChanges.Digest(d));   // v2.20 (nothing added for vaults no phone has changed)
             return sb.ToString();
         }
     }
@@ -352,6 +354,7 @@ namespace HallowKeys
         public int ConflictFiles;
         public bool Wrote;
         public DateTime When = DateTime.Now;
+        public PhoneChanges.Result Phone = new PhoneChanges.Result();   // v2.20: what came from the phone this round
     }
     public static class SyncFolder
     {
@@ -441,19 +444,25 @@ namespace HallowKeys
                         var rep = SyncMerge.Merge(v, r, dev, devName); r.Dispose();
                         round.Add(rep); mergedFiles.Add(cf); remoteBehind = true;
                     }
+                    // v2.20: changes from the phone (phone-changes\<phone>\*.hkchange), checked and applied on top of what the folder holds
+                    var ph = PhoneChanges.Apply(v, folder, key, DateTime.UtcNow);
+                    res.Phone.Applied += ph.Applied; res.Phone.Conflicts += ph.Conflicts; res.Phone.Refused += ph.Refused; res.Phone.Waiting += ph.Waiting; res.Phone.Skipped += ph.Skipped; res.Phone.Quarantined += ph.Quarantined;
+                    foreach (var n in ph.Names) if (!res.Phone.Names.Contains(n)) res.Phone.Names.Add(n);
+                    if (ph.Changed) { res.Phone.Changed = true; round.LocalChanged = true; remoteBehind = true; }
                     if (round.LocalChanged)
                     {
-                        if (round.Removed > 0 || round.Updated > 0 || round.Conflicts > 0) Versions.MaybeKeep(v.Path, true);
+                        if (round.Removed > 0 || round.Updated > 0 || round.Conflicts > 0 || ph.Applied > 0) Versions.MaybeKeep(v.Path, true);   // a snapshot before them: Restore an older version undoes them
                         v.Save();
                     }
                     res.Merge.Add(round); res.ConflictFiles += mergedFiles.Count;
-                    if (!remoteBehind) { res.State = "synced"; return res; }
+                    if (!remoteBehind) { res.State = "synced"; PhoneChanges.Finish(v, folder, key); return res; }
                     var now2 = FileStamp(main);
                     if (seen != null && (now2 == null || now2.Item1 != seen.Item1 || now2.Item2 != seen.Item2)) continue;   // changed while we merged: merge again
                     if (seen == null && now2 != null) continue;
                     if (!WriteShared(main, v.Serialize(), dev)) { res.State = "waiting"; res.Message = "Waiting for " + prov + " (it's holding the vault file - trying again soon)"; return res; }
                     res.Wrote = true;
                     foreach (var cf in mergedFiles) Archive(cf);
+                    PhoneChanges.Finish(v, folder, key);   // v2.20: only now (a vault containing them is in the folder) do the applied records go
                     res.State = "synced"; return res;
                 }
                 res.State = "waiting"; res.Message = "Waiting for " + prov + " (the vault keeps changing - trying again soon)"; return res;

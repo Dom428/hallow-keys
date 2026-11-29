@@ -9,6 +9,16 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.20 - EDIT FROM YOUR PHONE, THROUGH YOUR SYNC FOLDER
+- With Hallow Keys for Android 1.3: add logins, notes, cards and contact info on the phone, change any field it shows,
+  move items to the Trash and back, and save logins from other apps and websites.
+- The phone never rewrites your vault. Each change is a small sealed file in your sync folder that only your vault's
+  key can make; Hallow Keys on your PC checks it, applies it with the same rules as between your PCs (both versions
+  kept if it changed on the PC too), keeps a snapshot first, and lists it in Activity ("from Pixel 8").
+- Settings > Sync > Changes from your phone: on by default; shows the last change applied and, quietly, anything set
+  aside because it didn't check out.
+- Settings > Sync > Set up a phone: your Secret Key as a QR code (after your master password) - never the master password.
+
 WHAT'S NEW IN 2.19 - STRONGER MASTER PASSWORDS, READABLE PASSWORDS, GENERATOR HISTORY
 - New master passwords need 12+ characters with letters, a number and a symbol (a live checklist shows what's missing).
   Existing vaults keep working; a weaker master password gets one quiet reminder card (Not now = 7 days).

@@ -68,6 +68,7 @@ namespace HallowKeys
         {
             if (vault == null || !S.SyncOn || string.IsNullOrEmpty(S.SyncFolder)) return;
             if (syncBusy || vaultBusy) { syncAgain = true; if (vaultBusy) SyncSoon(2000); return; }
+            PhoneChanges.On = S.PhoneChanges;   // v2.20
             syncBusy = true; syncAgain = false;
             byte[] bytes, key; var folder = S.SyncFolder; var path = vault.Path; int seq = saveSeq; var live = vault;
             try { bytes = vault.Serialize(); key = vault.DataKeyCopy(); }
@@ -99,6 +100,7 @@ namespace HallowKeys
                         if (res.State == "synced") { lastSyncOk = DateTime.Now; S.LastSync = DateTime.Now.ToString("o"); S.Save(); }
                         TestLog("sync: " + res.State + " in " + res.Merge.Added + " up " + res.Merge.Updated + " del " + res.Merge.Removed + " conflicts " + res.Merge.Conflicts + " files " + res.ConflictFiles + " wrote " + res.Wrote);
                         SetSync(res.State, res.Message);
+                        AfterPhoneSync(res);   // v2.20
                         if (res.Merge.Conflicts > 0) Toast("Conflict merged: " + res.Merge.Conflicts + " item" + (res.Merge.Conflicts == 1 ? "" : "s") + " changed on two PCs at once - both versions are kept (look for \"conflict copy\").");
                     }
                     finally { if (shadow != null) shadow.Dispose(); if (syncAgain && vault != null) SyncSoon(1000); }
@@ -196,6 +198,7 @@ namespace HallowKeys
                 var line = new TextBlock { Text = SyncText(), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = syncState == "synced" ? B("#6ED28C") : syncState == "off" ? Muted : B("#F0BE5A") };
                 st.Children.Add(line); box.Children.Add(st);
             }
+            PhoneSyncBox(box);   // v2.20: changes from your phone, and Set up a phone
             box.Children.Add(new TextBlock { Text = "Add another PC: install Hallow Keys there and click \"Open a synced vault\" on its first screen. You need the folder, your master password and your Secret Key - it's on your Emergency Kit. Your recovery code opens the vault without the Secret Key.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 8) });
             var kr = new StackPanel { Orientation = Orientation.Horizontal };
             var kit = new Button { Content = "Emergency Kit", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0), IsEnabled = vault.UsesSecretKey, ToolTip = "Shows your Secret Key on a printable sheet (asks for your master password first)" };

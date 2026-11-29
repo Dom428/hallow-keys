@@ -282,7 +282,7 @@ namespace HallowKeys
             }
             FieldHistorySection(sp, it);   // v1.6
             var used = Vaults.LastUsed(vault.Data, it.Id);   // v2.1
-            sp.Children.Add(new TextBlock { Text = "Changed " + it.Updated.ToString("d MMM yyyy") + (it.Type == "login" && it.Password.Length > 0 ? "  -  password set " + it.PasswordChanged.ToString("d MMM yyyy") : "") + "  -  " + (used.HasValue ? "last used " + WhenText(used.Value) : "not used yet"), Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 16, 0, 0), TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(new TextBlock { Text = "Changed " + it.Updated.ToString("d MMM yyyy") + FromPhone(it) + (it.Type == "login" && it.Password.Length > 0 ? "  -  password set " + it.PasswordChanged.ToString("d MMM yyyy") : "") + "  -  " + (used.HasValue ? "last used " + WhenText(used.Value) : "not used yet"), Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 16, 0, 0), TextWrapping = TextWrapping.Wrap });
             DetailExtraButtons(sp, it);    // v1.6: Duplicate, Save as template
             detail.Child = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         }

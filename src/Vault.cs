@@ -121,6 +121,8 @@ namespace HallowKeys
         // v2.7: changes from the phone - the record ids already applied (48 hours, so a replay is refused) and what they did (the Activity list)
         [DataMember(EmitDefaultValue = false)] public List<string> PhoneSeen;
         [DataMember(EmitDefaultValue = false)] public List<PhoneLogEntry> PhoneLog;
+        // v2.20: phones that send changes through the sync folder (PhoneSync220.cs) - the last record applied from each, so none is applied twice
+        [DataMember(EmitDefaultValue = false)] public List<PhoneDevice> PhoneDevices;
         // v2.19: the generator history (GenHistory219.cs): what it made that you copied or used, deleted ids and the last Clear history (for sync)
         [DataMember(EmitDefaultValue = false)] public List<GenEntry> GenHistory;
         [DataMember(EmitDefaultValue = false)] public List<string> GenGone;

@@ -9,6 +9,13 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.19 - STRONGER MASTER PASSWORDS, READABLE PASSWORDS, GENERATOR HISTORY
+- New master passwords need 12+ characters with letters, a number and a symbol (a live checklist shows what's missing).
+  Existing vaults keep working; a weaker master password gets one quiet reminder card (Not now = 7 days).
+- Passwords shown in clear use a monospace font with digits and symbols in their own colours (0/O and 1/l/I can't be confused).
+- Generator > History: every generated password you copy or use, with where it went - masked, eye to show, copy, delete,
+  Clear history. Kept encrypted in your vault and synced; the last 100 by default.
+
 WHAT'S NEW IN 2.18.1 - HALLOW'S OWN WORDING AND A GUARD FOR YOUR REAL VAULT
 - Cleaner wording: Hallow's own names on everyday screens; what powers it is under Settings > About
 - Version numbers show in full (2.18.1)

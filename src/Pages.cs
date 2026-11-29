@@ -67,7 +67,17 @@ namespace HallowKeys
         UIElement GeneratorPage(Action<string> use)
         {
             ScrollViewer sv; var sp = Page("Password generator", "Made with Windows' cryptographic random numbers. Long and random is what counts.", out sv);
-            var output = new TextBox { Style = St("Field"), IsReadOnly = true, FontFamily = new FontFamily("Consolas"), FontSize = 15 };
+            // v2.19: History (beside the title) and the password drawn readable: monospace, digits and symbols in their own colours
+            if (use == null && vault != null)
+            {
+                var histBtn = new Button { Style = St("Btn"), ToolTip = "Passwords the generator made that you copied or used", VerticalAlignment = VerticalAlignment.Center };
+                var hb = new StackPanel { Orientation = Orientation.Horizontal }; hb.Children.Add(Icons.Make("clock-rotate-left", 13, (Brush)FindResource("Text")));
+                hb.Children.Add(new TextBlock { Text = "  History" + (vault.Data.GenHistory != null && vault.Data.GenHistory.Count > 0 ? " (" + vault.Data.GenHistory.Count + ")" : "") }); histBtn.Content = hb;
+                histBtn.Click += (s, e) => { genHistoryView = true; ShowMain(); };
+                var title = (TextBlock)sp.Children[0]; sp.Children.RemoveAt(0);
+                var trow = new DockPanel(); DockPanel.SetDock(histBtn, Dock.Right); trow.Children.Add(histBtn); trow.Children.Add(title); sp.Children.Insert(0, trow);
+            }
+            var output = new OutputBox();
             var bits = new TextBlock { Foreground = Muted, Margin = new Thickness(0, 4, 0, 10) };
             Action make = () =>
             {
@@ -79,10 +89,10 @@ namespace HallowKeys
             var row = new DockPanel();
             var bs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0) };
             var again = new Button { Content = "Generate", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) }; again.Click += (s, e) => make();
-            var copy = new Button { Content = "Copy", Style = St("Accent") }; copy.Click += (s, e) => { if (SafeClip.Copy(output.Text)) Toast("Copied - the clipboard clears in " + SafeClip.ClearText + "."); };
+            var copy = new Button { Content = "Copy", Style = St("Accent") }; copy.Click += (s, e) => { if (SafeClip.Copy(output.Text)) { GenRecord(output.Text, GenHistory.OnlyCopied); Toast("Copied - the clipboard clears in " + SafeClip.ClearText + ". It's in the generator history."); } };
             bs.Children.Add(again); bs.Children.Add(copy);
             if (use != null) { var u = new Button { Content = "Use this", Style = St("Accent"), Margin = new Thickness(6, 0, 0, 0) }; u.Click += (s, e) => use(output.Text); bs.Children.Add(u); }
-            DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(output);
+            DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(output.View);
             sp.Children.Add(row); sp.Children.Add(bits);
             var opts = new StackPanel();
             opts.Children.Add(Switch("Words (a passphrase) instead of characters", S.GenWords, v => { S.GenWords = v; S.Save(); make(); }));
@@ -313,7 +323,8 @@ namespace HallowKeys
                 {
                     IsEnabled = true; vaultBusy = false;
                     if (err != null) { Toast(err, true); return; }
-                    WriteStatus(); AfterSave(); saveSeq++; SyncSoon(500); Toast("Master password changed" + (S.SyncOn ? " - your other PCs take the change when they sync." : "."));
+                    masterWeak = false;   // v2.19: the new one passed the rule
+                    WriteStatus(); AfterSave(); saveSeq++; SyncSoon(500); ShowMain(); Toast("Master password changed" + (S.SyncOn ? " - your other PCs take the change when they sync." : "."));
                     if (fresh != null) { var t = SecretKey.Format(fresh); Gcm.Wipe(fresh); ShowEmergencyKit(null, t, "rotated"); }
                 }));
             }) { IsBackground = true }.Start();
@@ -411,20 +422,25 @@ namespace HallowKeys
             w.Loaded += (s, e) => pb.Focus();
             var r = Open(w) == true ? Utf8(pb) : null; pb.Clear(); ticked = r != null && cb != null && cb.IsChecked == true; return r;
         }
+        public static Window LastNewPassword;
         public static byte[] NewPassword(Window owner, string title)
         {
             StackPanel sp; var w = Shell(owner, title, out sp);
             sp.Children.Add(new TextBlock { Text = "New master password", Margin = new Thickness(0, 0, 0, 6) });
             var p1 = new PasswordBox { Style = (Style)Application.Current.FindResource("Pwd") }; sp.Children.Add(p1);
+            Button okBtn = null;
+            sp.Children.Add(MainWindow.MasterChecklist(p1, ok => { if (okBtn != null) okBtn.IsEnabled = ok; }));   // v2.19: the rule, live; OK stays off until it passes
             sp.Children.Add(new TextBlock { Text = "Type it again", Margin = new Thickness(0, 10, 0, 6) });
             var p2 = new PasswordBox { Style = (Style)Application.Current.FindResource("Pwd") }; sp.Children.Add(p2);
             var err = new TextBlock { Foreground = MainWindow.B("#F0BE5A"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap }; sp.Children.Add(err);
-            sp.Children.Add(Buttons(w, () =>
+            var row = Buttons(w, () =>
             {
-                if (p1.Password.Length < 8) { err.Text = "Use at least 8 characters."; return false; }
+                if (!MasterRule.Passes(p1.Password)) { err.Text = MasterRule.Rule; return false; }
                 if (p1.Password != p2.Password) { err.Text = "The two aren't the same."; return false; }
                 return true;
-            }));
+            });
+            okBtn = (Button)row.Children[0]; okBtn.IsEnabled = false; sp.Children.Add(row);
+            LastNewPassword = w;   // tests and --snap
             w.Loaded += (s, e) => p1.Focus();
             var r = Open(w) == true ? Utf8(p1) : null; p1.Clear(); p2.Clear(); return r;
         }

@@ -303,6 +303,7 @@ namespace HallowKeys
                         var ni = new Item { Type = "login", Title = host, Username = user, Password = pw, Urls = { u.Scheme + "://" + u.Authority } };
                         Vaults.Put(ni, NewVaultId()); v.Data.Items.Add(ni);
                     }
+                    GenHistory.MarkUsed(v.Data, pw, host + " - saved from " + (via ?? "Browser extension"), DateTime.Now);   // v2.19: a generated password that went into a login
                     saved(state == "new" ? "Saved a new login for " + host + "." : "Updated the password for " + host + ".");
                     return Json(new Dictionary<string, object> { { "ok", true }, { "state", state } });
                 }

@@ -192,6 +192,7 @@ namespace HallowKeys
             foreach (var e in remote.Data.ExpiryNotified) if (!local.Data.ExpiryNotified.Contains(e)) local.Data.ExpiryNotified.Add(e);
             Vaults.Merge(local.Data, remote.Data);                 // v2.1: the vault list (each vault's latest change wins)
             Vaults.MergeUsage(local.Data, remote.Data, ids);       // v2.1: last used (the latest time of each item)
+            GenHistory.Merge(local.Data, remote.Data, GenHistory.KeepNow);   // v2.19: the generator history (by id; deletions and Clear history stick)
             if (local.Data.PhoneKey == null && remote.Data.PhoneKey != null && remote.Data.PhoneSalt != null) { local.Data.PhoneKey = (byte[])remote.Data.PhoneKey.Clone(); local.Data.PhoneSalt = (byte[])remote.Data.PhoneSalt.Clone(); local.Data.PhoneIterations = remote.Data.PhoneIterations; }
             // v2.4: one member identity per vault (if two PCs each made one before syncing, the same one wins on both), shared vaults joined on any PC
             if (remote.Data.MemberKey != null && remote.Data.MemberPub != null && (local.Data.MemberPub == null || string.CompareOrdinal(Passkeys.B64u(remote.Data.MemberPub), Passkeys.B64u(local.Data.MemberPub)) < 0))
@@ -267,6 +268,8 @@ namespace HallowKeys
             sb.Append('|').Append(string.Join(",", d.LeakedIds.OrderBy(x => x, StringComparer.Ordinal)));
             sb.Append('|').Append(d.ExpiryNotified.Count).Append('|').Append(d.PhoneKey != null);
             sb.Append('|').Append(Vaults.Digest(d));   // v2.1
+            if (d.GenHistory != null || d.GenGone != null || d.GenClearedAt.HasValue)   // v2.19 (nothing added for vaults without a generator history)
+                sb.Append("|g").Append(string.Join(",", (d.GenHistory ?? new List<GenEntry>()).Select(e => e.Id + ":" + e.Changed.Ticks).OrderBy(x => x, StringComparer.Ordinal))).Append('|').Append(d.GenGone == null ? 0 : d.GenGone.Count).Append('|').Append(d.GenClearedAt.HasValue ? d.GenClearedAt.Value.Ticks : 0);
             return sb.ToString();
         }
     }

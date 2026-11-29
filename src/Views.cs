@@ -94,7 +94,7 @@ namespace HallowKeys
             DockPanel.SetDock(toast, Dock.Bottom); dock.Children.Add(toast);
             // ---- pages
             if (view == "health") dock.Children.Add(WatchPage());
-            else if (view == "generator") dock.Children.Add(GeneratorPage(null));
+            else if (view == "generator") dock.Children.Add(genHistoryView && vault != null ? GenHistoryPage() : GeneratorPage(null));   // v2.19: its History
             else if (view == "transfer") dock.Children.Add(TransferPage());
             else if (view == "settings") dock.Children.Add(SettingsPage());
             else if (view == "expiring") dock.Children.Add(ExpiringPage());
@@ -298,7 +298,7 @@ namespace HallowKeys
             if (secret)
             {
                 var show = new Button { Content = "Show", Style = St("Ghost"), Margin = new Thickness(0, 0, 6, 0) };
-                show.Click += (s, e) => { bool shown = (string)show.Content == "Hide"; tb.Text = shown ? new string('\u2022', Math.Min(16, Math.Max(8, value.Length))) : value; show.Content = shown ? "Show" : "Hide"; };
+                show.Click += (s, e) => { bool shown = (string)show.Content == "Hide"; if (shown) { tb.Inlines.Clear(); tb.Text = new string('\u2022', Math.Min(16, Math.Max(8, value.Length))); } else Readable.Fill(tb, value); show.Content = shown ? "Show" : "Hide"; };   // v2.19: shown readable
                 bs.Children.Add(show);
             }
             var copy = new Button { Content = "Copy", Style = St("Ghost") };
@@ -385,10 +385,11 @@ namespace HallowKeys
                 pb.PasswordChanged += (s, a) => { if (tb.Visibility != Visibility.Visible) { tb.Text = pb.Password; rate(pb.Password); } };
                 tb.TextChanged += (s, a) => { if (tb.Visibility == Visibility.Visible) { pb.Password = tb.Text; rate(tb.Text); } };
                 showP.Click += (s, a) => { bool vis = tb.Visibility == Visibility.Visible; tb.Visibility = vis ? Visibility.Collapsed : Visibility.Visible; pb.Visibility = vis ? Visibility.Visible : Visibility.Collapsed; showP.Content = vis ? "Show" : "Hide"; };
-                gen.Click += (s, a) => { var p = S.GenWords ? Generator.Passphrase(S.GenWordCount, "-", true, true) : Generator.Password(S.GenLength, S.GenLower, S.GenUpper, S.GenDigits, S.GenSymbols, S.GenAvoid); pb.Password = p; tb.Text = p; rate(p); };
+                string generated = null;   // v2.19
+                gen.Click += (s, a) => { var p = S.GenWords ? Generator.Passphrase(S.GenWordCount, "-", true, true) : Generator.Password(S.GenLength, S.GenLower, S.GenUpper, S.GenDigits, S.GenSymbols, S.GenAvoid); pb.Password = p; tb.Text = p; rate(p); generated = p; };
                 rate(e.Password);
-                if (pendingPassword != null) { var np0 = pendingPassword; pendingPassword = null; pb.Password = np0; tb.Text = np0; rate(np0); }   // v1.7: "New password" from Password Health
-                fields.Add(() => { var np = pb.Password; if (np != e.Password) { Organize.RecordOldPassword(e, e.Password, DateTime.Now); e.Password = np; e.PasswordChanged = DateTime.Now; } });
+                if (pendingPassword != null) { var np0 = pendingPassword; pendingPassword = null; pb.Password = np0; tb.Text = np0; rate(np0); generated = np0; }   // v1.7: "New password" from Password Health
+                fields.Add(() => { var np = pb.Password; if (np != e.Password) { Organize.RecordOldPassword(e, e.Password, DateTime.Now); e.Password = np; e.PasswordChanged = DateTime.Now; } if (generated != null && np == generated && vault != null) GenHistory.Record(vault.Data, np, UsedFor(e), GenHistory.Keep(S), DateTime.Now); });
                 UrlsEditor(sp, e, fields);   // v1.6: several websites, one box each
                 text("2FA (an otpauth:// link or the setup key)", e.Totp, v => e.Totp = v);
                 AppsEditor(sp, e, fields);   // v1.5

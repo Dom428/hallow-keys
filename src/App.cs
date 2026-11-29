@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.18.1.0")]
-[assembly: AssemblyFileVersion("2.18.1.0")]
+[assembly: AssemblyVersion("2.19.0.0")]
+[assembly: AssemblyFileVersion("2.19.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.18.1";
+        public const string Version = "2.19";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -185,11 +185,10 @@ namespace HallowKeys
                 sp.Children.Add(new TextBlock { Text = "Pick a master password you'll remember - a few random words work well. It's never stored, and nobody can reset it for you. You'll also get an Emergency Kit to print: your Secret Key (for adding another PC) and a recovery code.", Foreground = Muted, TextWrapping = TextWrapping.Wrap });
                 sp.Children.Add(new TextBlock { Text = "Master password", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 6) });
                 var p1 = new PasswordBox { Style = St("Pwd") }; sp.Children.Add(p1);
-                var meter = new TextBlock { Foreground = Muted, Margin = new Thickness(0, 4, 0, 0), FontSize = 11.5 }; sp.Children.Add(meter);
-                p1.PasswordChanged += (s, e) => { var bits = Health.Bits(p1.Password); meter.Text = p1.Password.Length == 0 ? "" : Health.Rating(bits) + " (about " + (int)bits + " bits)" + (bits < 60 ? " - longer is better" : ""); meter.Foreground = bits < 50 ? B("#F0BE5A") : B("#6ED28C"); };
+                var create = new Button { Content = "Create vault", Style = St("Accent"), IsDefault = true, Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, IsEnabled = false };
+                sp.Children.Add(MasterChecklist(p1, ok => create.IsEnabled = ok));   // v2.19: 12+ characters, a letter, a number, a symbol - Create stays off until then
                 sp.Children.Add(new TextBlock { Text = "Type it again", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) });
                 var p2 = new PasswordBox { Style = St("Pwd") }; sp.Children.Add(p2);
-                var create = new Button { Content = "Create vault", Style = St("Accent"), IsDefault = true, Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
                 create.Click += (s, e) => CreateVault(p1, p2);
                 sp.Children.Add(create);
                 var join = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Text = "Already use Hallow Keys on another PC? Open a synced vault" }; QuietLink(join);   // v2.0
@@ -237,6 +236,7 @@ namespace HallowKeys
                 if (sk == null) { lockStatus.Text = err; lockStatus.Foreground = B("#F0BE5A"); return; }
             }
             var pw = Bytes(pb); pb.Clear(); Busy("Unlocking...");
+            pendingWeak = !MasterRule.Passes(pw);   // v2.19: only whether it passes the rule (never the password or its length)
             RunKdf(() => { try { var v = OpenForUnlock(pw, sk); if (sk != null) SecretKey.Store(v.VaultId, sk); return v; } finally { Gcm.Wipe(sk); } }, pw, null, OpenedWithPassword);   // v2.16: two-step unlock
         }
         void UnlockHello()
@@ -269,7 +269,7 @@ namespace HallowKeys
         }
         void CreateVault(PasswordBox p1, PasswordBox p2)
         {
-            if (p1.Password.Length < 8) { lockStatus.Text = "Use at least 8 characters (longer is much better)."; lockStatus.Foreground = B("#F0BE5A"); return; }
+            if (!MasterRule.Passes(p1.Password)) { lockStatus.Text = MasterRule.Rule; lockStatus.Foreground = B("#F0BE5A"); return; }   // v2.19
             if (p1.Password != p2.Password) { lockStatus.Text = "The two passwords aren't the same."; lockStatus.Foreground = B("#F0BE5A"); return; }
             var pw = Bytes(p1); p1.Clear(); p2.Clear(); Busy("Creating your vault...");
             string code = null, skText = null;
@@ -293,8 +293,10 @@ namespace HallowKeys
                 }));
             }) { IsBackground = true }.Start();
         }
+        bool pendingWeak;
         void Unlocked(Vault v)
         {
+            masterWeak = pendingWeak; pendingWeak = false; GenHistory.KeepNow = GenHistory.Keep(S);   // v2.19
             vault = v; unlockedAt = DateTime.UtcNow; WriteStatus(); ShowMain(); OnUnlocked(); AfterUnlock13(); AfterUnlock16(); AfterUnlock17(); AfterUnlock20(); AfterUnlock21();
         }
         DateTime unlockedAt = DateTime.UtcNow;   // v2.14: when the vault was last unlocked (the idle auto-lock counts from here at the earliest)
@@ -306,6 +308,7 @@ namespace HallowKeys
             CountHealth(true);   // v2.8: the counts a locked Keys keeps reporting
             OnLocking(); StopSync(); Lock21(); Lock26();
             SafeClip.ClearIfOurs();
+            masterWeak = false; genHistoryView = false;   // v2.19
             vault.Dispose(); vault = null; selected = null; editing = null; showHistory = false; lastSearch = "";
             ShowLock(why); WriteStatus();
             GC.Collect();
@@ -370,7 +373,7 @@ namespace HallowKeys
                 case "open": ShowFromTray(); return "ok";
                 case "generate":
                     var p = S.GenWords ? Generator.Passphrase(S.GenWordCount, "-", true, true) : Generator.Password(S.GenLength, S.GenLower, S.GenUpper, S.GenDigits, S.GenSymbols, S.GenAvoid);
-                    SafeClip.Copy(p); Notify("Hallow Keys", "A new password is on the clipboard for " + SafeClip.ClearText + "."); return "ok";
+                    SafeClip.Copy(p); GenRecord(p, GenHistory.OnlyCopied); Notify("Hallow Keys", "A new password is on the clipboard for " + SafeClip.ClearText + "."); return "ok";
             }
             return "error unknown item";
         }

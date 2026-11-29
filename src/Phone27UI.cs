@@ -112,6 +112,7 @@ namespace HallowKeys
             w.Content = keep;   // the window's own root again (ShowMain fills it)
             w.view = "health"; w.ShowMain(); Snap.Save(w, Path.Combine(snapDir, "v2181-health-full.png"), 1060, 0);   // the leak check and the public lists cards
             w.view = "settings"; w.ShowMain();
+            Snap219(w);   // v2.19
         }
     }
 }

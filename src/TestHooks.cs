@@ -20,7 +20,7 @@ namespace HallowKeys
             if (string.IsNullOrEmpty(pw)) return;
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                var b = System.Text.Encoding.UTF8.GetBytes(pw);
+                var b = System.Text.Encoding.UTF8.GetBytes(pw); pendingWeak = !MasterRule.Passes(b);   // v2.19: like a typed unlock
                 try { OpenedWithPassword(Vault.Open(KeysSettings.VaultPath, b)); } catch (Exception e) { if (lockStatus != null) lockStatus.Text = e.Message; }
                 finally { Gcm.Wipe(b); }
                 if (vault != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_CRASHTEST") == "1")

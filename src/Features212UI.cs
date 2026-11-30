@@ -65,7 +65,8 @@ namespace HallowKeys
                 "In Hallow Keys' prompt click Use another device or the browser's own.",
                 "In Windows' window choose iPhone, iPad or Android device. A QR code appears.",
                 "Scan it with your phone's camera and confirm on the phone. Bluetooth must be on, on both the PC and the phone - it only checks they're close; the sign-in itself goes over the internet, encrypted." });
-            muted(s4, "Passkeys saved in Hallow Keys stay on your PCs (they sync between them); they aren't in the phone copy that Hallow Remote shows.");
+            muted(s4, "Passkeys saved in Hallow Keys sync between your PCs and reach Hallow Keys for Android with your vault; they aren't in the phone copy that Hallow Remote shows.");
+            PhonePasskeys224(section("mobile-screen", "On your phone - Hallow Keys for Android"));   // v2.24
 
             // 5. Hallow Browser
             var s5 = section("globe", "Hallow Browser");

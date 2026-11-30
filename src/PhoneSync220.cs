@@ -23,6 +23,10 @@
 // 2.21: the same records can also arrive inside a phone's outbox file (PhoneOutbox221.cs - for cloud apps that only let the phone open single
 // files). They are gathered with phone-changes per phone, the same number is used once, and the outbox file itself is never changed: a bad
 // record in it is copied (once) to phone-quarantine instead of moved.
+// 2.24 (with Hallow Keys for Android 1.8): "add" takes every kind of item the PC has except SSH keys and crypto wallets (the kind's own fields
+// as {id, key, value}); "add" and "edit" may carry fields of your own ({id, label, kind, value} - a new 32-hex id) and rename yours; a new op
+// "notsite" ({"on": true / false}) changes the vault's shared "Not a website" list (Phone224.cs). Older PCs refuse all of these with a
+// reason (an unknown kind, op or field) - nothing is half applied - and the phone checks the vault's Pcs list before it offers them.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -55,6 +59,8 @@ namespace HallowKeys
         public const string Purpose = "HallowKeys phone changes v1", Aad = "HallowKeysPhoneChange2", ReceiptAad = "HallowKeysPhoneReceipt1";
         public const int MaxBytes = 512 * 1024, MaxFilesPerPhone = 200, MaxPhones = 20;
         public static readonly string[] AddTypes = { "login", "note", "card", "identity" };
+        // v2.24: every kind the PC has, except passkeys (their own checked path), SSH keys and crypto wallets (still changed on the PC only)
+        public static readonly string[] AddTypes224 = ItemTypes.All.Select(t => t.Id).Where(t => t != "passkey" && t != "sshkey" && t != "wallet").ToArray();
         public static bool On = true;                                  // Settings > Sync > "Changes from your phone" (the window sets it)
         public static TimeSpan GapWait = TimeSpan.FromHours(1);        // how long a missing number (or an item this PC hasn't got yet) is waited for
         static readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = 4 * 1024 * 1024, RecursionLimit = 20 };
@@ -133,11 +139,16 @@ namespace HallowKeys
             if (!IsHex32(r.Id)) return "The change names no item.";
             if (r.Base.Length > 4000 || (r.Base.Length > 0 && VersionVector.Format(VersionVector.Parse(r.Base)) != r.Base)) return "The change's version is damaged.";
             if (r.Op == "trash" || r.Op == "restore") return r.Item == null || r.Item.Count == 0 ? null : "A move to or from the trash carries no fields.";
+            if (r.Op == "notsite")   // v2.24: "Not a website" / "Ask again" from the phone's Fix missing websites
+            {
+                if (r.Item == null || r.Item.Count != 1 || !r.Item.ContainsKey("on") || !(r.Item["on"] is bool)) return "A \"not a website\" change carries only on (true / false).";
+                return cur == null ? "That item isn't on your PCs (any more)." : null;
+            }
             if (r.Op != "add" && r.Op != "edit") return "Unknown change \"" + r.Op + "\".";
             var it = r.Item; if (it == null) return "The change has no item.";
             var type = r.Op == "add" ? r.Type : cur != null ? cur.Type : r.Type;
             if (r.Op == "add" && type == "passkey") return cur != null ? "That item is already in your vault." : CheckPasskey(it, d);   // v2.22
-            if (r.Op == "add" && !AddTypes.Contains(type)) return "The phone can add logins, secure notes, cards, contact info and passkeys.";
+            if (r.Op == "add" && !AddTypes224.Contains(type)) return type == "sshkey" || type == "wallet" ? "SSH keys and crypto wallets are added on the PC." : "The phone can't add that kind of item.";
             if (r.Op == "edit" && cur != null && r.Type.Length > 0 && r.Type != cur.Type) return "The phone can't change what kind of item it is.";
             if (cur != null && !Editable(cur)) return "Passkeys, SSH keys and crypto wallets can only be changed on the PC.";
             foreach (var k in it.Keys) if (!Keys.Contains(k)) return "Unknown field \"" + k + "\".";
@@ -173,21 +184,55 @@ namespace HallowKeys
             if (type != "identity" && (it.ContainsKey("name") || it.ContainsKey("email") || it.ContainsKey("phone") || it.ContainsKey("address") || it.ContainsKey("city") || it.ContainsKey("postCode") || it.ContainsKey("country"))) return "Contact fields on an item that isn't contact info.";
             if (it.ContainsKey("fields"))
             {
-                if (r.Op == "add") return "New items from the phone can't have their own fields yet.";
+                // 2.20: {id, value} changes a field the item has. v2.24: a field the item hasn't got yet - {id (new, 32 hex), key (a field of the
+                // item's kind, on a new item) or label + kind (your own field), value}; and {id, label} renames one of your own fields
                 var l = it["fields"] as ArrayList; if (l == null || l.Count > 100) return "The fields are damaged.";
+                var td = ItemTypes.Get(type); var newIds = new HashSet<string>(); var keys = new HashSet<string>();
+                if (cur != null && cur.Fields.Count + l.Count > 200) return "Too many fields.";
                 foreach (var o in l)
                 {
-                    var f = o as Dictionary<string, object>; if (f == null || f.Keys.Any(k => k != "id" && k != "value")) return "The fields are damaged.";
+                    var f = o as Dictionary<string, object>; if (f == null || f.Keys.Any(k => k != "id" && k != "value" && k != "label" && k != "kind" && k != "key")) return "The fields are damaged.";
+                    if (f.Values.Any(x => !(x is string))) return "The fields are damaged.";
                     var id = Str(f, "id"); var val = f.ContainsKey("value") ? f["value"] as string : null; if (val == null) return "A field has no value.";
-                    if (cur == null) return "A field the phone sent isn't on this item.";
-                    var cf = cur.Fields.FirstOrDefault(x => x.Id == id);
-                    if (cf == null || ItemTypes.IsSeed(cur, cf)) return "A field the phone sent isn't on this item.";
-                    var td = ItemTypes.Get(cur.Type); var def = td != null && td.Fields != null && cf.Key.Length > 0 ? td.Fields.FirstOrDefault(x => x.Key == cf.Key) : null;
-                    if (def != null && def.Computed) return "\"" + cf.Label + "\" is worked out by Hallow Keys.";
-                    bool multi = cf.Kind == "note" || cf.Kind == "secretnote";
-                    if (val.Length > (multi ? 100000 : 4000) || val.Any(c => c < 32 && !(multi && (c == '\n' || c == '\r' || c == '\t')))) return "\"" + cf.Label + "\" isn't valid.";
-                    if (cf.Kind == "totp" && val.Trim().Length > 0 && Totp.Parse(val) == null) return "\"" + cf.Label + "\" isn't a valid 2FA key.";
-                    if (cf.Kind == "url" && val.Trim().Length > 0 && Domain.Parse(val.Trim()) == null) return "\"" + cf.Label + "\" isn't a web address.";
+                    var cf = cur == null || r.Op == "add" ? null : cur.Fields.FirstOrDefault(x => x.Id == id);
+                    string kind, label;
+                    if (cf != null)
+                    {
+                        if (ItemTypes.IsSeed(cur, cf)) return "A field the phone sent isn't on this item.";
+                        var def = ItemTypes.Def(cur, cf);
+                        if (def != null && def.Computed) return "\"" + cf.Label + "\" is worked out by Hallow Keys.";
+                        if (f.ContainsKey("key") && Str(f, "key") != cf.Key) return "The phone can't change what a field is.";
+                        if (f.ContainsKey("kind") && Str(f, "kind") != cf.Kind) return "The phone can't change what kind of field \"" + cf.Label + "\" is.";
+                        if (f.ContainsKey("label") && Str(f, "label") != cf.Label && ItemTypes.IsBuiltIn(cur, cf)) return "\"" + cf.Label + "\" belongs to the item's kind - its name can't change.";
+                        kind = cf.Kind; label = f.ContainsKey("label") ? Str(f, "label") : cf.Label;
+                    }
+                    else
+                    {
+                        // a new field (v2.24): a fresh id, and either one of the kind's own fields (new items) or one of yours
+                        if (!f.ContainsKey("label") && !f.ContainsKey("key") && !f.ContainsKey("kind")) return "A field the phone sent isn't on this item.";   // 2.20's {id, value} for a field that isn't there
+                        if (!IsHex32(id)) return "A new field needs a new id.";
+                        if (!newIds.Add(id) || (cur != null && cur.Fields.Any(x => x.Id == id))) return "A new field needs a new id.";
+                        var key = Str(f, "key");
+                        if (key.Length > 0)
+                        {
+                            var def = r.Op == "add" && td != null && !td.Legacy ? td.Fields.FirstOrDefault(x => x.Key == key) : null;
+                            if (def == null || def.Computed) return "\"" + key + "\" isn't a field of a " + ItemTypes.Name(type).ToLowerInvariant() + ".";
+                            if (!keys.Add(key)) return "\"" + def.Label + "\" is there twice.";
+                            if (f.ContainsKey("kind") && Str(f, "kind") != def.Kind) return "The phone can't change what kind of field \"" + def.Label + "\" is.";
+                            kind = def.Kind; label = f.ContainsKey("label") ? Str(f, "label") : def.Label;
+                            if (label != def.Label) return "\"" + def.Label + "\" belongs to the item's kind - its name can't change.";
+                        }
+                        else
+                        {
+                            kind = Str(f, "kind"); label = Str(f, "label");
+                            if (!ItemTypes.Kinds.Contains(kind)) return "A new field needs a kind (text, hidden, web address, date, 2FA code, email or phone).";
+                        }
+                    }
+                    if ((cf == null || f.ContainsKey("label")) && (label.Trim().Length == 0 || label.Length > 100 || label.Any(c => c < 32))) return "A field needs a short name.";   // a new or renamed field (2.20's edits keep whatever name the field has)
+                    bool multi = kind == "note" || kind == "secretnote";
+                    if (val.Length > (multi ? 100000 : 4000) || val.Any(c => c < 32 && !(multi && (c == '\n' || c == '\r' || c == '\t')))) return "\"" + label + "\" isn't valid.";
+                    if (kind == "totp" && val.Trim().Length > 0 && Totp.Parse(val) == null) return "\"" + label + "\" isn't a valid 2FA key.";
+                    if (kind == "url" && val.Trim().Length > 0 && Domain.Parse(val.Trim()) == null) return "\"" + label + "\" isn't a web address.";
                 }
             }
             return null;
@@ -252,7 +297,8 @@ namespace HallowKeys
             if (r.Op == "add" || cur == null)
             {
                 if (r.Op == "trash" || r.Op == "restore") return null;
-                p = new Item { Id = r.Id, Type = cur != null ? cur.Type : (AddTypes.Contains(r.Type) || r.Type == "passkey" ? r.Type : "login"), Created = when, Updated = when, PasswordChanged = when };
+                p = new Item { Id = r.Id, Type = cur != null ? cur.Type : (AddTypes224.Contains(r.Type) || r.Type == "passkey" ? r.Type : "login"), Created = when, Updated = when, PasswordChanged = when };
+                if (r.Op == "add" && ItemTypes.IsNew(p.Type) && p.Type != "passkey") ItemTypes.Ensure(p);   // v2.24: the kind's own fields first (ids from the phone below)
             }
             else p = ItemTypes.Clone(cur, false);
             p.Id = r.Id;
@@ -278,7 +324,19 @@ namespace HallowKeys
                     foreach (Dictionary<string, object> f in (ArrayList)it["fields"])
                     {
                         var cf = p.Fields.FirstOrDefault(x => x.Id == Str(f, "id")); var val = (string)f["value"];
-                        if (cf == null || cf.Value == val) continue;
+                        if (cf == null && Str(f, "key").Length > 0)   // v2.24: one of the new item's own fields - it takes the phone's id
+                        {
+                            cf = p.Fields.FirstOrDefault(x => x.Key == Str(f, "key"));
+                            if (cf != null) { cf.Id = Str(f, "id"); cf.Value = val; }
+                            continue;
+                        }
+                        if (cf == null)   // v2.24: a field of your own, added on the phone (after the item's other fields)
+                        {
+                            p.Fields.Add(new CustomField { Id = Str(f, "id"), Label = Str(f, "label").Trim(), Kind = Str(f, "kind"), Value = val });
+                            continue;
+                        }
+                        if (f.ContainsKey("label") && !ItemTypes.IsBuiltIn(p, cf)) cf.Label = Str(f, "label").Trim();   // v2.24: your own field renamed
+                        if (cf.Value == val) continue;
                         if (ItemTypes.IsHidden(cf) && cf.Value.Length > 0) { cf.Old.Insert(0, cf.Value); cf.OldDates.Insert(0, when.ToString("o")); while (cf.Old.Count > 10) { cf.Old.RemoveAt(10); if (cf.OldDates.Count > 10) cf.OldDates.RemoveAt(10); } }
                         cf.Value = val;
                     }
@@ -428,13 +486,20 @@ namespace HallowKeys
                 if (!WaitedLongEnough(r.Dev + "|" + r.Seq, nowUtc)) return "wait";
                 Refuse(d, phone, r.Seq, "That item isn't on your PCs (any more)."); res.Refused++; return "refused";
             }
-            if (cur != null && r.Op != "add")
+            if (cur != null && r.Op != "add" && r.Op != "notsite")
             {
                 var c = VersionVector.Compare(cur.Sync == null ? "" : cur.Sync.Vv, r.Base);
                 if ((c == -1 || c == 2) && !WaitedLongEnough(r.Dev + "|" + r.Seq, nowUtc)) return "wait";   // the phone saw a newer copy than this PC has: let sync catch up first
             }
             var err = Check(r, d, cur);
             if (err != null) { Refuse(d, phone, r.Seq, err); res.Refused++; if (Quarantine(r.File, r.Raw, r.InOutbox, r.Dev, "refused: " + err)) res.Quarantined++; return "refused"; }
+            if (r.Op == "notsite")   // v2.24: the vault's "Not a website" list (newer than what the vault holds, or nothing changes)
+            {
+                var on = (bool)r.Item["on"];
+                if (Shared224.SetNotSite(d, r.Id, on, r.When.Ticks, r.Dev)) Log(d, r.When.ToLocalTime(), "from " + r.Name + ": " + (on ? "\"" + cur.Title + "\" isn't a website" : "ask again about a website for \"" + cur.Title + "\""));
+                res.Applied++; phone.Count++; phone.Applied = nowUtc.Ticks;
+                return "ok";
+            }
             var p = PhoneVersion(r, cur, d);
             var title = p != null ? p.Title : cur != null ? cur.Title : "?";
             if (p != null)

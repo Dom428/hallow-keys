@@ -2,7 +2,8 @@
 // Sites223.cs). Reached from a card on the Vault page ("12 logins have no website"), SMART > Missing website and Password Health.
 //  - each row: the best website already filled in and editable, how sure Hallow Keys is and why ("From the title", "From your notes"),
 //    other guesses one click away, Apply (ticked for sure and likely guesses), Skip, and "Not a website" (Wi-Fi, a game launcher's
-//    account...: remembered in settings, never asked again - "Ask again" at the bottom brings it back)
+//    account...: never asked again - "Ask again" at the bottom brings it back; 2.24: kept in the vault, shared with your other PCs and
+//    the phone - Phone224.cs / Phone224UI.cs - with this PC's settings list as a mirror)
 //  - Apply all: an encrypted snapshot of the vault first (Settings > Restore an older version), then one batch like Organize for me
 //    (Tidy.Apply / Tidy.Undo): Undo puts every login back as a new change, so sync carries it to your other PCs, and leaves alone a
 //    login you changed since
@@ -179,7 +180,8 @@ namespace HallowKeys
         void FixNotWebsitesSection(StackPanel sp)
         {
             var nots = NotWebsiteItems(); if (nots.Count == 0) return;
-            sp.Children.Add(new TextBlock { Text = "NOT WEBSITES (" + nots.Count + ")", Foreground = Muted, FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = "NOT WEBSITES (" + nots.Count + ")", Foreground = Muted, FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 2) });
+            sp.Children.Add(new TextBlock { Text = "Kept in your vault - your other PCs and Hallow Keys for Android won't ask about these either.", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });   // v2.24
             var wrap = new WrapPanel();
             foreach (var it in nots.Take(60))
             {
@@ -194,14 +196,14 @@ namespace HallowKeys
         }
         void FixNotWebsite(Item it)
         {
-            if (!S.HintsOff.Contains("site:" + it.Id)) { S.HintsOff.Add("site:" + it.Id); S.Save(); }
+            SetNotSite(it, true);   // v2.24: the vault's shared list (and this PC's settings)
             if (fixRows != null) fixRows.Remove(it.Id);
             Toast("\"" + it.Title + "\" isn't a website - Hallow Keys won't ask about it again.");
             ShowMain();
         }
         void FixAskAgain(Item it)
         {
-            S.HintsOff.RemoveAll(h => h == "site:" + it.Id); S.Save(); if (fixRows != null) fixRows.Remove(it.Id);
+            SetNotSite(it, false); if (fixRows != null) fixRows.Remove(it.Id);
             if (view == "fixsites") { PrepareFixRows(); ShowMain(); }
         }
         // what Apply all adds: the ticked rows shown, with a web address

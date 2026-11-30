@@ -150,14 +150,14 @@ namespace HallowKeys
             if (b != null)
                 sp.Children.Add(HintChip(Brands.Tile(b, 18), "Add the website " + b.Site + "?", "Add", "So it fills in your browser and shows its logo. Nothing changes unless you click Add.",
                     () => { AddSuggestedSite(it, b); },
-                    () => { S.HintsOff.Add("site:" + it.Id); S.Save(); ShowDetail(); }));
+                    () => { SetNotSite(it, true); ShowDetail(); }));   // v2.24: the vault's shared list (and the settings mirror)
             else if (!S.HintsOff.Contains("site:" + it.Id) && SiteSuggest.Missing(it))   // v2.23: a sure guess from the title, a website field or the notes
             {
                 var g = SiteSuggest.Best(it, SiteSuggest.MakeIndex(Scope().Items));
                 if (g != null && g.Score >= SiteSuggest.Sure)
                     sp.Children.Add(HintChip(Icons.Make("link", 14, B(Program.AccentHex)), "Add the website " + g.Host + "?", "Add", g.Why + ". So it fills in your browser. Nothing changes unless you click Add.",
                         () => { if (SiteSuggest.Missing(it)) { it.Urls.RemoveAll(u => u.Trim().Length == 0); it.Urls.Add(g.Url); it.Updated = DateTime.Now; SaveVault("Added " + g.Host + " to \"" + it.Title + "\"."); ShowMain(); } },
-                        () => { S.HintsOff.Add("site:" + it.Id); S.Save(); ShowDetail(); }));
+                        () => { SetNotSite(it, true); ShowDetail(); }));
             }
             var cat = FolderHint(it);
             if (cat != null)
@@ -384,7 +384,7 @@ namespace HallowKeys
                 case "orgtest-undo": { view = "organize"; ShowMain(); var r = UndoOrganize(); return r.StartsWith("nothing") ? "error " + r : "ok " + r; }
                 case "orgtest-sort": { var a = arg.Split(' '); SetSort(a[0] == "none" ? null : a[0], a.Length > 1 ? a[1] == "desc" : Tidy.DescFirst(a[0])); ShowMain(); return "ok"; }
                 case "orgtest-addsite": { var it = byTitle(arg); if (it == null) return "error no such item"; var b = S.HintsOff.Contains("site:" + it.Id) ? null : Brands.SuggestSite(it); if (b == null) return "error no suggestion"; return "ok " + AddSuggestedSite(it, b); }
-                case "orgtest-nosite": { var it = byTitle(arg); if (it == null) return "error no such item"; S.HintsOff.Add("site:" + it.Id); S.Save(); return "ok"; }
+                case "orgtest-nosite": { var it = byTitle(arg); if (it == null) return "error no such item"; SetNotSite(it, true); return "ok"; }
                 case "orgtest-newitem":
                     {
                         var it = new Item { Title = arg, Type = "login", Username = "made-up-user" }; Vaults.Put(it, Vaults.DefaultFor(vault.Data, curVault, Travel));

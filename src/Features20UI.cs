@@ -92,6 +92,7 @@ namespace HallowKeys
                                 var rep = SyncMerge.Merge(vault, shadow, Device.Id, Device.Name);
                                 if (rep.KeysAdopted || res.Merge.KeysAdopted) { var k = vault.CurrentSecretKey(); Gcm.Wipe(k); }
                                 if (saveSeq != seq || rep.RemoteBehind) { try { vault.Save(); } catch { } syncAgain = true; }   // edits made while it ran: saved, and another round sends them
+                                AfterSync224();   // v2.24: the settings' "not a website" list follows the vault's
                                 AfterSave(); WriteStatus(); RefreshAfterSync(res);
                             }
                             else if (saveSeq != seq) syncAgain = true;

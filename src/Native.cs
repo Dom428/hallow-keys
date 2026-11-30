@@ -201,6 +201,7 @@ namespace HallowKeys
         public Func<bool> HelloOn = () => false;
         // v2.16: Autofill and autosave - what may be filled and offered for saving (the app's settings; checked on every request)
         public Func<KeysSettings> Prefs = () => null;
+        public Action<Item, bool> NotSite = (i, on) => { };   // v2.24: "Not a website" for a login (the vault's shared list; the window saves it)
         public Action<string> Log = s => { };
         // v2.12: a passkey request from a related origin (Microsoft: login.live.com asking for login.microsoft.com) - the rpId's
         // /.well-known/webauthn is looked up here, off the window's thread; the window then only reads the remembered answer

@@ -360,6 +360,7 @@ namespace HallowKeys
             if (action == "never")
             {
                 if (prefs != null && !prefs.HintsOff.Contains("site:" + it.Id)) { prefs.HintsOff.Add("site:" + it.Id); prefs.Save(); }
+                NotSite(it, true);   // v2.24: and the vault's list, shared with your other PCs and the phone
                 return new Dictionary<string, object> { { "ok", true }, { "state", "never" } };
             }
             if (action != "add") return No("Unknown request");

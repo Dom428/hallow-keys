@@ -28,6 +28,7 @@ namespace HallowKeys
         static readonly ConcurrentDictionary<string, DateTime> known = new ConcurrentDictionary<string, DateTime>();   // "rpId|origin" -> until (allowed)
         static readonly ConcurrentDictionary<string, DateTime> refused = new ConcurrentDictionary<string, DateTime>();
         public static Action<string> Log = s => { };
+        public static Action<string, List<string>> Learned = (rp, origins) => { };   // v2.24: a site's list as fetched (pipe thread) - the window keeps it in the vault
         public static int Fetches;   // for the tests
 
         // the rpId may be used through related origins at all? (a real site name, not an IP or a public suffix)
@@ -96,6 +97,7 @@ namespace HallowKeys
             if (Allowed(rpId, origin)) return true;
             if (refused.TryGetValue(key, out until) && until > DateTime.UtcNow) { why = "refused a moment ago"; return false; }
             var body = Fetch(rpId, out why);
+            if (body != null) { var list = Shared224.Effective(body); if (list != null) try { Learned(rpId, list); } catch { } }   // v2.24: kept in the vault for the phone (the window decides)
             var ok = body != null && Listed(body, origin, out why);
             if (ok) known[key] = DateTime.UtcNow.AddMinutes(10); else refused[key] = DateTime.UtcNow.AddMinutes(1);
             Log("passkey: related origins " + (ok ? "allowed" : "refused (" + why + ")"));   // never the site names

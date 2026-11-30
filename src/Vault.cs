@@ -127,6 +127,11 @@ namespace HallowKeys
         [DataMember(EmitDefaultValue = false)] public List<GenEntry> GenHistory;
         [DataMember(EmitDefaultValue = false)] public List<string> GenGone;
         [DataMember(EmitDefaultValue = false)] public DateTime? GenClearedAt;           // v2.1: when each item was last filled, copied or opened (merged by the latest time, never part of an item's revision)
+        // v2.24 (Phone224.cs): lists the PCs and the phone share - logins that aren't websites, the related-origin lists the PC learned for
+        // passkeys, and which Hallow Keys each PC runs (so the phone knows what the PCs accept). Older versions keep them as unknown data.
+        [DataMember(EmitDefaultValue = false)] public List<NotSiteMark> NotSites;
+        [DataMember(EmitDefaultValue = false)] public List<RelatedSite> RelatedOrigins;
+        [DataMember(EmitDefaultValue = false)] public List<PcInfo> Pcs;
         [OnDeserialized] void Fix(StreamingContext c) { if (Tombstones == null) Tombstones = new List<Tombstone>(); if (Items == null) Items = new List<Item>(); if (Folders == null) Folders = new List<string>(); if (LeakedIds == null) LeakedIds = new List<string>(); if (Trash == null) Trash = new List<Item>(); if (Templates == null) Templates = new List<ItemTemplate>(); if (ExpiryNotified == null) ExpiryNotified = new List<string>(); }
     }
 

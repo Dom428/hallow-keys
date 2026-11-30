@@ -15,6 +15,7 @@ namespace HallowKeys
             native.Visible = i => IsShown(i); native.Used = MarkUsedId; native.NewVaultId = () => vault == null ? null : Vaults.DefaultFor(vault.Data, curVault, Travel);   // v2.1
             native.HelloOn = () => S.UseHello && Hello.Enabled; native.Prefs = () => S;   // v2.16: Autofill and autosave
             native.Log = s => TestLog(s); RelatedOrigins.Log = s => TestLog(s);   // v2.3, v2.12
+            native.NotSite = (i, on) => SetNotSite(i, on);   // v2.24: "Never for this login" goes into the vault's shared list
             native.Start();
         }
         partial void OnQuit() { if (native != null) native.Stop(); }

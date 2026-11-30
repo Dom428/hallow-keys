@@ -9,6 +9,17 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.24 - YOUR PHONE DOES MORE (WITH HALLOW KEYS FOR ANDROID 1.8)
+- Passkeys made on your phone: Hallow Keys for Android saves the passkeys sites and apps ask for, and this PC checks
+  each one (the site, the ids, the key pair) before it joins your vault - then your browsers here can use it too.
+- Wi-Fi networks, passports, bank accounts and the other kinds (not SSH keys or crypto wallets) can be added on the
+  phone, and your own fields can be added to any item there.
+- "Not a website" (Fix missing websites) is kept in the vault: your PCs and your phone share one list. This PC's old
+  list moves in at the next unlock.
+- Sites that share one passkey across their domains: the lists this PC checked are kept in the vault so the phone (no
+  internet) can use them too - Passkeys on Windows > On your phone.
+- Older Hallow Keys (2.23 and before) still open the vault as it is and refuse the phone's new changes with a reason.
+
 WHAT'S NEW IN 2.23 - FIX MISSING WEBSITES
 - Logins with only a name (for example from a NordPass import) don't fill in your browser. "Fix missing websites"
   lists them all with a website already filled in, how sure Hallow Keys is (Sure / Likely / Not sure) and why

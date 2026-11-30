@@ -3,6 +3,8 @@
 // fill a card's security code with the card).
 // v1.9 (Hallow Keys 2.22): "Scan QR code on this page" - Hallow Keys reads the site's 2FA setup QR code from a picture of this tab and,
 // after you pick the login here, keeps the key in it; this popup only shows titles, usernames and the current code (and can Fill it).
+// v1.10 (Hallow Keys 2.23): learn as you go - "Add example.com to <title>?" for a login without a website that this https page looks like,
+// or that you just signed in with: Add / Not now / Never for this login. Nothing changes without your click; Hallow Keys checks it again.
 'use strict';
 const $ = id => document.getElementById(id);
 function send(m) { return new Promise(r => chrome.runtime.sendMessage(m, r)); }
@@ -15,7 +17,9 @@ function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.cla
   settings();
   // a login waiting to be saved
   const p = await send({ type: 'popup-pending', tabId: tab.id });
-  if (p) {
+  let learnShown = false;
+  if (p && p.nosite) { learnBox(tab, p.nosite, p); learnShown = true; }   // v1.10: you signed in with a login that has no website
+  else if (p) {
     const box = el('div', 'save');
     box.appendChild(el('div', null, (p.state === 'update' ? 'Update the password for ' : p.signup ? 'Save your new login for ' : 'Save a login for ') + p.host + '?'));
     box.appendChild(el('small', null, p.username || '(no username)'));
@@ -31,6 +35,7 @@ function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.cla
   if (!r || r.running === false) { list.appendChild(el('div', 'msg', (r && r.msg) || 'Hallow Keys isn\'t running.')); const b = el('button', 'btn go', 'Open Hallow Keys'); b.style.margin = '0 14px 12px'; b.onclick = () => send({ type: 'popup-open' }); list.appendChild(b); return; }
   if (r.locked) { list.appendChild(el('div', 'msg', 'Hallow Keys is locked.')); const b = el('button', 'btn go', 'Unlock it'); b.style.margin = '0 14px 12px'; b.onclick = () => { send({ type: 'popup-open' }); window.close(); }; list.appendChild(b); return; }
   if (!r.ok) { list.appendChild(el('div', 'msg', r.msg || 'Something went wrong.')); return; }
+  if (r.nosite && !learnShown && https) learnBox(tab, r.nosite, null);   // v1.10: a login without a website that looks like this page
   const say = t => { const m = el('div', 'msg', t); list.prepend(m); };
   const items = r.remembered ? r.items.slice().sort((a, b) => (b.id === r.remembered) - (a.id === r.remembered)) : r.items;
   if (!items.length) list.appendChild(el('div', 'msg', 'No logins for this site.'));
@@ -149,4 +154,29 @@ function scanDone(tab, s) {
   left.textContent = 'New code in ' + n + ' s'; setTimeout(tick, 1000);
   const row = buttons(box, [['Fill it', 'go', async () => { const f = await send({ type: 'popup-totp', tabId: tab.id, id: s.id }); if (f && f.ok) window.close(); else left.textContent = (f && f.msg) || 'No 2FA code box found on this page - type the code instead.'; }], ['Done', '', scanClose]]);
   row.firstChild.title = 'Fill the code into this page\'s 2FA box';
+}
+
+// ---- v1.10 learn as you go: "Add example.com to <title>?" (pending = from a sign-in on this tab, with what was waiting to be saved)
+function learnBox(tab, ns, pending) {
+  const box = $('learn'); box.className = 'scan'; box.replaceChildren();
+  const act = action => send({ type: 'popup-add-website', tabId: tab.id, id: ns.id, action: action, pending: !!pending });
+  box.appendChild(el('div', 't', 'Add ' + ns.site + ' to ' + ns.title + '?'));
+  box.appendChild(el('div', 's', (ns.username ? ns.username + ' · ' : '') + (pending ? 'You signed in with this login\'s password. It has no website yet, so Hallow Keys can\'t fill it here.' : 'This login has no website yet, so it doesn\'t fill here.' + (ns.why ? ' ' + ns.why + '.' : ''))));
+  const row = buttons(box, [
+    ['Add', 'go', async () => {
+      const r = await act('add');
+      box.replaceChildren();
+      if (!r || !r.ok) { box.appendChild(el('div', 't', r && r.locked ? 'Hallow Keys is locked' : 'Not added')); box.appendChild(el('div', 's', (r && r.msg) || 'Couldn\'t add it - is Hallow Keys unlocked?')); buttons(box, [['Close', '', () => { box.className = ''; box.replaceChildren(); }]]); return; }
+      box.appendChild(el('div', 't', 'Added ' + r.site + ' to ' + r.title));
+      box.appendChild(el('div', 's', 'It fills on this site from now on.'));
+      buttons(box, [['Fill it', 'go', async () => { const f = await send({ type: 'popup-fill', tabId: tab.id, id: r.id }); if (f && f.ok) window.close(); else box.lastChild.previousSibling.textContent = (f && f.msg) || 'No login form found on this page.'; }], ['Done', '', () => { box.className = ''; box.replaceChildren(); }]]);
+    }],
+    ['Not now', '', async () => { await act('later'); box.className = ''; box.replaceChildren(); }]]);
+  row.firstChild.title = 'Saves ' + ns.site + ' as this login\'s website (in Hallow Keys)';
+  const never = el('button', 'link', 'Never for this login'); never.onclick = async () => { await act('never'); box.replaceChildren(el('div', 's', 'Hallow Keys won\'t ask about ' + ns.title + ' again.')); }; const links = el('div', 'links'); links.appendChild(never); box.appendChild(links);
+  if (pending && (pending.state === 'new' || pending.state === 'update')) {
+    const other = el('button', 'link', 'Save as a new login instead');
+    other.onclick = async () => { const r = await send({ type: 'popup-save', tabId: tab.id, save: true }); box.replaceChildren(el('div', 's', r && r.ok ? 'Saved in Hallow Keys.' : (r && r.msg) || 'Couldn\'t save - is Hallow Keys unlocked?')); };
+    links.appendChild(other);
+  }
 }

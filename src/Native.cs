@@ -228,6 +228,9 @@ namespace HallowKeys
             if (type == "status") return Json(new Dictionary<string, object> { { "ok", true }, { "running", true }, { "locked", v == null } });
             if (type.StartsWith("passkey-")) return Json(Passkeys.Answer(type, m, v, shown, Visible, Used, NewVaultId, saved, via));   // v2.3 (checks the page and rpId before "locked")
             if (type == "totp-scan" || type == "totp-scan-save" || type == "totp-scan-cancel") return Json(Scan222(type, m, v, shown, scanTexts, via));   // v2.22: Scan QR code on this page (checks https and the switches before "locked")
+            if (type == "add-website") return Json(AddWebsite223(m, v, shown));   // v2.23: learn as you go (checks https, the top page and the switches before "locked")
+            if (type == "generate") return Json(Generate223(v));   // v2.23: one password with your generator settings (unlocked only; history only if saved into a login)
+            if (type == "prefs") return Json(Prefs223(v));   // v2.23: the Autofill and autosave switches, booleans only
             if (v == null) return Json(new Dictionary<string, object> { { "ok", false }, { "running", true }, { "locked", true }, { "msg", "Hallow Keys is locked" } });
             var url = S(m, "url");
             if (Domain.Parse(url) == null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "Not a web page" } });
@@ -268,7 +271,9 @@ namespace HallowKeys
                     bool codesOn = Autofill.Off(Prefs(), "totp") == null;
                     var list = shown.Where(matches).OrderByDescending(i => i.Urls.Any(u => Domain.HostOf(u) == host)).ThenBy(i => i.Title)
                         .Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "totp", codesOn && Totp.Parse(i.Totp) != null } }).Take(30).ToList();
-                    return Json(new Dictionary<string, object> { { "ok", true }, { "items", list } });
+                    var mr = new Dictionary<string, object> { { "ok", true }, { "items", list } };
+                    if (B(m, "learn")) { var ns = NoSiteForPage(shown, url); if (ns != null) mr["nosite"] = ns; }   // v2.23: a login without a website that looks like this page (asked for by the popup only)
+                    return Json(mr);
                 case "fill":
                 {
                     if (Autofill.Off(Prefs(), "login") != null) return Json(new Dictionary<string, object> { { "ok", false }, { "off", true }, { "msg", Autofill.Off(Prefs(), "login") } });   // v2.16
@@ -297,8 +302,10 @@ namespace HallowKeys
                     if (pw.Length == 0 || pw.Length > 1000 || user.Length > 500) return Json(new Dictionary<string, object> { { "ok", false } });
                     var same = shown.FirstOrDefault(i => matches(i) && string.Equals(i.Username, user, StringComparison.OrdinalIgnoreCase));
                     var state = same == null ? "new" : same.Password == pw ? "same" : "update";
-                    if ((state == "new" && Autofill.Off(Prefs(), "save-new") != null) || (state == "update" && Autofill.Off(Prefs(), "save-update") != null)) return Json(new Dictionary<string, object> { { "ok", true }, { "state", "off" } });   // v2.16: Autosave
-                    if (type == "save-check") return Json(new Dictionary<string, object> { { "ok", true }, { "state", state } });
+                    var learn = type == "save-check" && state == "new" && B(m, "learn") ? NoSiteForSignIn(shown, url, user, pw) : null;   // v2.23: you signed in with a login that has no website
+                    if ((state == "new" && Autofill.Off(Prefs(), "save-new") != null) || (state == "update" && Autofill.Off(Prefs(), "save-update") != null))
+                        return Json(learn != null ? new Dictionary<string, object> { { "ok", true }, { "state", "off" }, { "nosite", learn } } : new Dictionary<string, object> { { "ok", true }, { "state", "off" } });   // v2.16: Autosave
+                    if (type == "save-check") return Json(learn != null ? new Dictionary<string, object> { { "ok", true }, { "state", state }, { "nosite", learn } } : new Dictionary<string, object> { { "ok", true }, { "state", state } });
                     if (state == "same") return Json(new Dictionary<string, object> { { "ok", true }, { "state", state } });
                     if (same != null) { Organize.RecordOldPassword(same, same.Password, DateTime.Now); same.Password = pw; same.PasswordChanged = same.Updated = DateTime.Now; }
                     else
@@ -307,6 +314,7 @@ namespace HallowKeys
                         var ni = new Item { Type = "login", Title = host, Username = user, Password = pw, Urls = { u.Scheme + "://" + u.Authority } };
                         Vaults.Put(ni, NewVaultId()); v.Data.Items.Add(ni);
                     }
+                    if (TakeGenerated(pw)) GenHistory.Record(v.Data, pw, host + " - saved from " + (via ?? "Browser extension"), GenHistory.KeepNow, DateTime.Now);   // v2.23: one "generate" handed out, now in a login
                     GenHistory.MarkUsed(v.Data, pw, host + " - saved from " + (via ?? "Browser extension"), DateTime.Now);   // v2.19: a generated password that went into a login
                     saved(state == "new" ? "Saved a new login for " + host + "." : "Updated the password for " + host + ".");
                     return Json(new Dictionary<string, object> { { "ok", true }, { "state", state } });

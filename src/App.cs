@@ -27,7 +27,7 @@ namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.22";
+        public const string Version = "2.23";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)

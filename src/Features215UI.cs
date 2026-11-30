@@ -77,7 +77,7 @@ namespace HallowKeys
         void OrganizeBanner(DockPanel main)
         {
             if (vault == null || !string.IsNullOrEmpty(lastSearch)) return;
-            string text = null, button = null; Action go = null; string second = null; Action go2 = null;
+            string text = null, button = null; Action go = null; string second = null; Action go2 = null; string head = view == "all" ? "Tidy up your vault" : null, icon = "wand-magic-sparkles";
             if (view == "smart:dupes")
             {
                 var m = Tidy.MergeGroups(BaseItems(), Tidy.SharedFolders(vault.Data)).Count;
@@ -87,12 +87,23 @@ namespace HallowKeys
             }
             else if (view == "smart:noweb")
             {
-                var n = BaseItems().Count(i => Brands.SuggestSite(i) != null);
-                if (n == 0) return;
-                text = "Logins without a website don't fill in your browser. Organize for me knows the website for " + n + " of these from their names.";
-                button = "Add websites"; go = () => { view = "organize"; ShowMain(); };
+                // v2.23: Fix missing websites - every login here in one list, with a suggestion for most
+                int missing, suggested; FixCounts(out missing, out suggested);
+                if (missing == 0) return;
+                text = "Logins without a website don't fill in your browser. " + (suggested > 0 ? "Hallow Keys can suggest the website for " + suggested + " of these - check them and apply them in one go." : "Add them in one list, in one go.");
+                button = "Fix them"; go = OpenFixSites; icon = "link";
             }
             else if (view == "all")
+            {
+                int fm, fs;
+                if (FixCardOn(out fm, out fs))   // v2.23: 3 or more logins without a website - this card first
+                {
+                    head = fm + " logins have no website"; icon = "link"; text = FixCardText(fm, fs);
+                    button = "Fix them"; go = OpenFixSites;
+                    second = "Not now"; go2 = () => { S.FixSitesCardUntil = DateTime.Now.AddDays(14).ToString("o"); S.Save(); ShowMain(); };
+                }
+            }
+            if (view == "all" && text == null)
             {
                 if (DateTime.Now < ParseTime(S.OrganizeCardUntil)) return;
                 var shown = BaseItems().ToList();
@@ -111,9 +122,9 @@ namespace HallowKeys
             if (second != null) { var b2 = new Button { Content = second, Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) }; b2.Click += (s, e) => go2(); btns.Children.Add(b2); }
             DockPanel.SetDock(btns, Dock.Right); d.Children.Add(btns);
             FoldButtons(card, d, btns);   // v2.17: the buttons go under the text when the card is narrow
-            var ic = Icons.Make("wand-magic-sparkles", 18, B(Program.AccentHex)); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
+            var ic = Icons.Make(icon, 18, B(Program.AccentHex)); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            if (view == "all") tx.Children.Add(new TextBlock { Text = "Tidy up your vault", FontWeight = FontWeights.SemiBold });
+            if (head != null) tx.Children.Add(new TextBlock { Text = head, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             tx.Children.Add(new TextBlock { Text = text, Foreground = Muted, TextWrapping = TextWrapping.Wrap });
             d.Children.Add(tx);
             DockPanel.SetDock(card, Dock.Top); main.Children.Add(card);
@@ -140,6 +151,14 @@ namespace HallowKeys
                 sp.Children.Add(HintChip(Brands.Tile(b, 18), "Add the website " + b.Site + "?", "Add", "So it fills in your browser and shows its logo. Nothing changes unless you click Add.",
                     () => { AddSuggestedSite(it, b); },
                     () => { S.HintsOff.Add("site:" + it.Id); S.Save(); ShowDetail(); }));
+            else if (!S.HintsOff.Contains("site:" + it.Id) && SiteSuggest.Missing(it))   // v2.23: a sure guess from the title, a website field or the notes
+            {
+                var g = SiteSuggest.Best(it, SiteSuggest.MakeIndex(Scope().Items));
+                if (g != null && g.Score >= SiteSuggest.Sure)
+                    sp.Children.Add(HintChip(Icons.Make("link", 14, B(Program.AccentHex)), "Add the website " + g.Host + "?", "Add", g.Why + ". So it fills in your browser. Nothing changes unless you click Add.",
+                        () => { if (SiteSuggest.Missing(it)) { it.Urls.RemoveAll(u => u.Trim().Length == 0); it.Urls.Add(g.Url); it.Updated = DateTime.Now; SaveVault("Added " + g.Host + " to \"" + it.Title + "\"."); ShowMain(); } },
+                        () => { S.HintsOff.Add("site:" + it.Id); S.Save(); ShowDetail(); }));
+            }
             var cat = FolderHint(it);
             if (cat != null)
             {

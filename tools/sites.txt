@@ -1,0 +1,1585 @@
+# Hallow Keys 2.23 - the built-in list of popular sites for "Fix missing websites" (no download at run time: tools\gen-sites.ps1 compiles
+# it into src\Sites.g.cs). One service per line: its site, then the names people give it, separated by "|". The first name is the one
+# shown. A name starting with "=" only counts when it is the whole title ("Square", "Box", "Origin" are everyday words). General and
+# worldwide on purpose - no banks by country, no local shops. The 125 services with logos (src\Brands215.cs) are matched before this list.
+# ---- gaming: stores, launchers, publishers, games with their own accounts
+steampowered.com Steam|steam account|steam guard
+epicgames.com Epic Games|epic games launcher|epic games store|fortnite
+ea.com EA app|electronic arts|=origin|ea origin|ea play|apex legends|ea sports fc|fifa ultimate team
+ubisoft.com Ubisoft Connect|ubisoft|uplay
+gog.com GOG|gog galaxy
+battle.net Battle.net|blizzard|world of warcraft|overwatch|diablo|hearthstone|warcraft
+rockstargames.com Rockstar Games|rockstar launcher|social club|gta online
+xbox.com Xbox|xbox live|xbox game pass|game pass
+playstation.com PlayStation|psn|playstation network|ps plus
+nintendo.com Nintendo Account|nintendo|nintendo switch online|my nintendo
+riotgames.com Riot Games|league of legends|valorant|teamfight tactics|legends of runeterra
+minecraft.net Minecraft|mojang
+roblox.com Roblox
+bethesda.net Bethesda|bethesda launcher|fallout 76|elder scrolls online
+humblebundle.com Humble Bundle
+itch.io itch.io
+twitch.tv Twitch
+kick.com =Kick|kick streaming
+faceit.com FACEIT
+esea.net ESEA
+gamersclub.gg Gamers Club
+battlestate.games Escape from Tarkov|tarkov|battlestate games
+wargaming.net Wargaming|world of tanks|world of warships|wot
+playstation.com PSN account
+square-enix.com Square Enix|final fantasy xiv|ffxiv|square enix account
+finalfantasyxiv.com Final Fantasy XIV Online
+ankama.com Ankama|dofus|wakfu
+arena.net ArenaNet|guild wars 2|guild wars
+ncsoft.com NCSOFT|lineage|aion|blade and soul
+playblackdesert.com Black Desert Online|black desert
+pearlabyss.com Pearl Abyss
+nexon.com Nexon|maplestory|dungeon fighter
+gameforge.com Gameforge|metin2|ogame
+bungie.net Bungie|destiny 2
+warframe.com Warframe|digital extremes
+pathofexile.com Path of Exile|grinding gear games
+runescape.com RuneScape|old school runescape|osrs|jagex
+jagex.com Jagex Account
+eveonline.com EVE Online|ccp games
+robertsspaceindustries.com Star Citizen|roberts space industries|rsi
+mihoyo.com miHoYo
+hoyoverse.com HoYoverse|genshin impact|honkai star rail|zenless zone zero|hoyolab
+genshin.hoyoverse.com Genshin Impact account
+supercell.com Supercell|supercell id|clash of clans|clash royale|brawl stars
+king.com =King|candy crush
+zynga.com Zynga|words with friends|farmville
+pokemon.com Pokemon Trainer Club|pokemon|pokemon go|trainer club
+konami.com Konami|efootball|yu gi oh
+bandainamcoent.com Bandai Namco|bandai namco id
+capcom.com Capcom|capcom id
+sega.com SEGA
+sony.com Sony
+2k.com 2K Account|2k|nba 2k|borderlands
+take2games.com Take-Two
+activision.com Activision|call of duty|cod
+callofduty.com Call of Duty account
+paradoxplaza.com =Paradox|paradox interactive|paradox account|stellaris|crusader kings|hearts of iron|europa universalis
+cdprojektred.com CD PROJEKT RED|cd projekt|cyberpunk 2077|the witcher
+larian.com Larian|baldurs gate 3|larian account
+frontier.co.uk =Frontier|elite dangerous|frontier store
+innersloth.com Innersloth|among us
+mojang.com Mojang Account
+curseforge.com CurseForge
+overwolf.com Overwolf
+nexusmods.com Nexus Mods|nexusmods
+moddb.com ModDB
+gamebanana.com GameBanana
+speedrun.com speedrun.com
+fanatical.com =Fanatical
+greenmangaming.com Green Man Gaming|gmg
+g2a.com G2A
+eneba.com Eneba
+kinguin.net Kinguin
+cdkeys.com CDKeys
+instant-gaming.com Instant Gaming
+gamivo.com GAMIVO
+2game.com 2Game
+gamesplanet.com Gamesplanet
+indiegala.com IndieGala
+gamersgate.com GamersGate
+wingamestore.com WinGameStore
+gamestop.com GameStop
+game.co.uk =GAME
+microsoft.com Microsoft Store
+ea.com Origin account
+geforcenow.com GeForce NOW|geforce now
+nvidia.com NVIDIA|nvidia account|geforce experience
+amd.com AMD|amd account
+xbox.com Xbox Cloud Gaming
+boosteroid.com Boosteroid
+shadow.tech Shadow PC|shadow cloud
+parsec.app =Parsec
+moonlight-stream.org =Moonlight
+retroachievements.org RetroAchievements
+backloggd.com Backloggd
+howlongtobeat.com HowLongToBeat|how long to beat
+ign.com =IGN
+gamespot.com GameSpot
+pcgamer.com PC Gamer
+polygon.com =Polygon
+kotaku.com Kotaku
+eurogamer.net Eurogamer
+metacritic.com Metacritic
+opencritic.com OpenCritic
+steamdb.info SteamDB
+isthereanydeal.com IsThereAnyDeal|itad
+gg.deals GG.deals
+tracker.gg Tracker Network|tracker gg
+op.gg OP.GG
+mobalytics.gg Mobalytics
+u.gg U.GG
+blitz.gg =Blitz
+porofessor.gg Porofessor
+dotabuff.com Dotabuff
+dota2.com Dota 2
+counter-strike.net Counter-Strike|cs2|csgo
+leetify.com Leetify
+hltv.org HLTV
+csgoroll.com CSGORoll
+skinport.com Skinport
+buff.163.com =BUFF
+dmarket.com DMarket
+lis-skins.com LIS-SKINS
+battlefield.com Battlefield
+apexlegends.com Apex Legends account
+rocketleague.com Rocket League
+fallguys.com Fall Guys
+pubg.com PUBG|playerunknowns battlegrounds
+krafton.com KRAFTON
+garena.com Garena|free fire
+tencentgames.com Tencent Games
+netease.com NetEase|netease games
+lilith.com Lilith Games|afk arena
+playhearthstone.com Hearthstone account
+worldofwarcraft.blizzard.com World of Warcraft account
+starcitizen.tools Star Citizen Wiki
+chess.com Chess.com|=chess
+lichess.org Lichess
+boardgamearena.com Board Game Arena|bga
+boardgamegeek.com BoardGameGeek|bgg
+dndbeyond.com D&D Beyond|dnd beyond
+roll20.net Roll20
+foundryvtt.com Foundry VTT|foundry virtual tabletop
+wizards.com Wizards of the Coast|magic the gathering arena|mtg arena|mtga
+tcgplayer.com TCGplayer
+cardmarket.com Cardmarket
+neopets.com Neopets
+habbo.com Habbo
+secondlife.com Second Life
+vrchat.com VRChat
+rec.net Rec Room
+oculus.com Oculus
+steamcommunity.com Steam Community
+discord.com Discord
+guilded.gg Guilded
+teamspeak.com TeamSpeak
+mumble.info Mumble
+ventrilo.com Ventrilo
+medal.tv =Medal|medal tv
+outplayed.tv Outplayed
+streamlabs.com Streamlabs
+streamelements.com StreamElements
+obsproject.com OBS Studio
+restream.io Restream
+nightbot.tv Nightbot
+fourthwall.com Fourthwall
+ko-fi.com Ko-fi|kofi
+throne.com =Throne
+# ---- social, chat and communities
+facebook.com Facebook
+instagram.com Instagram
+x.com X (Twitter)|twitter
+threads.net =Threads|threads app
+tiktok.com TikTok
+snapchat.com Snapchat
+pinterest.com Pinterest
+linkedin.com LinkedIn
+reddit.com Reddit
+tumblr.com Tumblr
+bsky.app Bluesky
+joinmastodon.org Mastodon
+telegram.org Telegram
+whatsapp.com WhatsApp
+signal.org =Signal|signal messenger
+messenger.com =Messenger|facebook messenger
+viber.com Viber
+line.me =LINE|line messenger
+wechat.com WeChat
+kakaocorp.com KakaoTalk|kakao
+vk.com VK|vkontakte
+ok.ru Odnoklassniki
+weibo.com Weibo
+qq.com QQ
+douyin.com Douyin
+xiaohongshu.com Xiaohongshu|rednote|little red book
+zhihu.com Zhihu
+quora.com Quora
+medium.com =Medium
+substack.com Substack
+nextdoor.com Nextdoor
+meetup.com Meetup
+eventbrite.com Eventbrite
+discord.gg Discord server
+slack.com Slack
+skype.com Skype
+element.io =Element|matrix chat
+wire.com =Wire|wire messenger
+threema.ch Threema
+session.org Session messenger
+kik.com =Kik
+tinder.com Tinder
+bumble.com Bumble
+hinge.co =Hinge
+okcupid.com OkCupid
+match.com Match.com
+plentyoffish.com Plenty of Fish|pof
+grindr.com Grindr
+her.app =HER
+feeld.co Feeld
+badoo.com Badoo
+happn.com happn
+coffeemeetsbagel.com Coffee Meets Bagel
+eharmony.com eHarmony
+zoosk.com Zoosk
+deviantart.com DeviantArt
+artstation.com ArtStation
+behance.net Behance
+dribbble.com Dribbble
+flickr.com Flickr
+500px.com 500px
+vsco.co VSCO
+imgur.com Imgur
+giphy.com GIPHY
+9gag.com 9GAG
+ifunny.co iFunny
+fandom.com =Fandom|wikia
+wikipedia.org Wikipedia
+wikihow.com wikiHow
+stackexchange.com Stack Exchange
+goodreads.com Goodreads
+letterboxd.com Letterboxd
+trakt.tv Trakt
+myanimelist.net MyAnimeList|mal
+anilist.co AniList
+kitsu.app Kitsu
+yelp.com Yelp
+tripadvisor.com Tripadvisor
+strava.com Strava
+untappd.com Untappd
+vivino.com Vivino
+duolingo.com Duolingo
+change.org Change.org
+gofundme.com GoFundMe
+patreon.com Patreon
+onlyfans.com OnlyFans
+fansly.com Fansly
+buymeacoffee.com Buy Me a Coffee
+linktr.ee Linktree
+about.me about.me
+gravatar.com Gravatar
+disqus.com Disqus
+clubhouse.com =Clubhouse
+bereal.com BeReal
+lemon8-app.com Lemon8
+truthsocial.com Truth Social
+gab.com =Gab
+parler.com Parler
+minds.com =Minds
+mewe.com MeWe
+rumble.com =Rumble
+odysee.com Odysee
+bitchute.com BitChute
+dailymotion.com Dailymotion
+# ---- email, accounts and identity
+gmail.com Gmail|google mail
+google.com Google|google account
+outlook.com Outlook|hotmail|outlook com
+live.com Microsoft account|windows live|xbox account
+microsoft.com Microsoft|microsoft 365|office 365
+yahoo.com Yahoo|yahoo mail
+icloud.com iCloud|icloud mail
+apple.com Apple ID|apple account
+proton.me Proton|protonmail|proton mail|proton account
+tuta.com Tuta|tutanota
+fastmail.com Fastmail
+zoho.com Zoho|zoho mail
+gmx.com GMX
+mail.com Mail.com
+aol.com AOL
+yandex.com Yandex|yandex mail
+mail.ru Mail.ru
+hey.com =HEY|hey email
+mailbox.org mailbox.org
+posteo.de Posteo
+runbox.com Runbox
+startmail.com StartMail
+mailfence.com Mailfence
+skiff.com Skiff
+hushmail.com Hushmail
+web.de WEB.DE
+t-online.de T-Online
+orange.fr =Orange|orange mail
+laposte.net La Poste mail
+libero.it Libero
+seznam.cz Seznam
+naver.com Naver
+daum.net Daum
+rediff.com Rediffmail
+163.com NetEase Mail
+login.gov Login.gov
+id.me ID.me
+okta.com Okta
+auth0.com Auth0
+onelogin.com OneLogin
+duosecurity.com =Duo|duo security|duo mobile
+authy.com Authy
+1password.com 1Password
+bitwarden.com Bitwarden
+lastpass.com LastPass
+dashlane.com Dashlane
+keepersecurity.com =Keeper|keeper security
+nordpass.com NordPass
+roboform.com RoboForm
+enpass.io Enpass
+keepassxc.org KeePassXC
+yubico.com Yubico|yubikey
+# ---- shopping and deliveries
+amazon.com Amazon|amazon account|amazon prime
+ebay.com eBay
+etsy.com Etsy
+aliexpress.com AliExpress
+alibaba.com Alibaba
+temu.com Temu
+shein.com SHEIN
+wish.com =Wish|wish shopping
+walmart.com Walmart
+target.com Target circle|target com
+costco.com Costco
+samsclub.com Sam's Club|sams club
+bestbuy.com Best Buy
+homedepot.com Home Depot|the home depot
+lowes.com Lowe's|lowes
+ikea.com IKEA
+wayfair.com Wayfair
+overstock.com Overstock
+kohls.com Kohl's|kohls
+macys.com Macy's|macys
+nordstrom.com Nordstrom
+jcpenney.com JCPenney|jc penney
+sephora.com Sephora
+ulta.com Ulta|ulta beauty
+nike.com Nike
+adidas.com adidas
+puma.com =PUMA
+underarmour.com Under Armour
+newbalance.com New Balance
+reebok.com Reebok
+asics.com ASICS
+converse.com =Converse
+vans.com =Vans
+footlocker.com Foot Locker
+jdsports.co.uk JD Sports
+zalando.com Zalando
+asos.com ASOS
+hm.com H&M|h m|hm
+zara.com Zara
+uniqlo.com UNIQLO
+gap.com =Gap
+oldnavy.com Old Navy
+levi.com Levi's|levis
+primark.com Primark
+mango.com =Mango|mango shop
+boohoo.com boohoo
+prettylittlething.com PrettyLittleThing|plt
+farfetch.com Farfetch
+ssense.com SSENSE
+net-a-porter.com Net-a-Porter
+mytheresa.com Mytheresa
+vinted.com Vinted
+depop.com Depop
+poshmark.com Poshmark
+thredup.com thredUP
+stockx.com StockX
+goat.com =GOAT
+grailed.com Grailed
+mercari.com Mercari
+offerup.com OfferUp
+craigslist.org Craigslist
+gumtree.com Gumtree
+olx.com OLX
+kijiji.ca Kijiji
+facebook.com Facebook Marketplace
+newegg.com Newegg
+bhphotovideo.com B&H Photo|b h photo|bh photo
+adorama.com Adorama
+microcenter.com Micro Center
+currys.co.uk Currys
+argos.co.uk Argos
+johnlewis.com John Lewis
+very.co.uk =Very|very co uk
+ao.com AO.com
+scan.co.uk =Scan|scan computers
+overclockers.co.uk Overclockers UK|overclockers
+ebuyer.com Ebuyer
+mediamarkt.com MediaMarkt|media markt
+saturn.de =Saturn
+fnac.com Fnac
+darty.com Darty
+cdiscount.com Cdiscount
+otto.de =OTTO
+coolblue.nl Coolblue
+bol.com bol.com
+allegro.pl =Allegro
+rakuten.com Rakuten
+mercadolibre.com Mercado Libre|mercadolivre
+flipkart.com Flipkart
+myntra.com Myntra
+jd.com JD.com
+taobao.com Taobao
+tmall.com Tmall
+pinduoduo.com Pinduoduo
+coupang.com Coupang
+shopee.com Shopee
+lazada.com Lazada
+tokopedia.com Tokopedia
+noon.com =Noon|noon shopping
+jumia.com Jumia
+takealot.com Takealot
+kogan.com Kogan
+jbhifi.com.au JB Hi-Fi|jb hifi
+officeworks.com.au Officeworks
+bunnings.com.au Bunnings
+canadiantire.ca Canadian Tire
+staples.com =Staples
+officedepot.com Office Depot
+apple.com Apple Store
+samsung.com Samsung|samsung account
+dell.com Dell
+hp.com HP|hp account
+lenovo.com Lenovo
+asus.com ASUS
+acer.com Acer
+msi.com MSI
+razer.com Razer|razer id
+logitech.com Logitech|logi
+corsair.com Corsair
+steelseries.com SteelSeries
+hyperx.com HyperX
+xiaomi.com Xiaomi|mi account
+oneplus.com OnePlus
+huawei.com Huawei|huawei id
+oppo.com OPPO
+garmin.com Garmin|garmin connect
+fitbit.com Fitbit
+polar.com =Polar|polar flow
+gopro.com GoPro
+dji.com DJI
+sonos.com Sonos
+bose.com Bose
+jbl.com JBL
+anker.com Anker
+backmarket.com Back Market
+swappa.com Swappa
+groupon.com Groupon
+honey.com =Honey|joinhoney
+rakuten.com Rakuten Rewards
+camelcamelcamel.com camelcamelcamel
+slickdeals.net Slickdeals
+hotukdeals.com hotukdeals
+dealabs.com Dealabs
+retailmenot.com RetailMeNot
+topcashback.com TopCashback
+quidco.com Quidco
+ibotta.com Ibotta
+fetchrewards.com Fetch Rewards
+chewy.com Chewy
+petco.com Petco
+petsmart.com PetSmart
+zooplus.com zooplus
+instacart.com Instacart
+ocado.com Ocado
+tesco.com Tesco
+sainsburys.co.uk Sainsbury's|sainsburys
+asda.com Asda
+morrisons.com Morrisons
+waitrose.com Waitrose
+aldi.com Aldi
+lidl.com Lidl
+kroger.com Kroger
+safeway.com Safeway
+wholefoodsmarket.com Whole Foods
+traderjoes.com Trader Joe's
+cvs.com CVS
+walgreens.com Walgreens
+boots.com =Boots
+superdrug.com Superdrug
+hellofresh.com HelloFresh
+blueapron.com Blue Apron
+gousto.co.uk Gousto
+factor75.com =Factor|factor meals
+thriftbooks.com ThriftBooks
+abebooks.com AbeBooks
+bookdepository.com Book Depository
+barnesandnoble.com Barnes & Noble|barnes noble
+waterstones.com Waterstones
+bookshop.org Bookshop.org
+blackwells.co.uk Blackwell's
+shopify.com Shopify
+woocommerce.com WooCommerce
+bigcommerce.com BigCommerce
+squarespace.com Squarespace
+wix.com Wix
+gumroad.com Gumroad
+lemonsqueezy.com Lemon Squeezy
+kickstarter.com Kickstarter
+indiegogo.com Indiegogo
+fedex.com FedEx
+ups.com UPS
+usps.com USPS
+dhl.com DHL
+royalmail.com Royal Mail
+evri.com Evri|hermes parcels
+dpd.co.uk DPD
+parcelforce.com Parcelforce
+canadapost-postescanada.ca Canada Post
+auspost.com.au Australia Post|auspost
+postnl.nl PostNL
+laposte.fr La Poste
+deutschepost.de Deutsche Post
+gls-group.com GLS
+inpost.pl InPost
+aramex.com Aramex
+parcelsapp.com Parcels app
+17track.net 17TRACK
+aftership.com AfterShip
+# ---- money: payments, cards, investing, crypto (general, not banks by country)
+paypal.com PayPal
+stripe.com Stripe
+squareup.com =Square|square dashboard
+wise.com =Wise|transferwise
+revolut.com Revolut
+monzo.com Monzo
+starlingbank.com Starling|starling bank
+n26.com N26
+chime.com =Chime
+sofi.com SoFi
+ally.com =Ally|ally bank
+discover.com Discover card
+capitalone.com Capital One
+chase.com =Chase|chase bank
+bankofamerica.com Bank of America|bofa
+wellsfargo.com Wells Fargo
+citi.com Citi|citibank
+usbank.com U.S. Bank|us bank
+pnc.com PNC
+td.com TD Bank|=td
+americanexpress.com American Express|amex
+hsbc.com HSBC
+barclays.co.uk Barclays
+santander.com Santander
+ing.com ING
+bnpparibas.com BNP Paribas
+deutsche-bank.de Deutsche Bank
+ubs.com UBS
+venmo.com Venmo
+cash.app Cash App
+zellepay.com Zelle
+klarna.com Klarna
+afterpay.com Afterpay
+affirm.com =Affirm
+clearpay.co.uk Clearpay
+sezzle.com Sezzle
+payoneer.com Payoneer
+skrill.com Skrill
+neteller.com NETELLER
+paysafecard.com paysafecard
+remitly.com Remitly
+westernunion.com Western Union
+moneygram.com MoneyGram
+xoom.com Xoom
+worldremit.com WorldRemit
+alipay.com Alipay
+pay.google.com Google Pay|google wallet
+paytm.com Paytm
+phonepe.com PhonePe
+mint.intuit.com =Mint|intuit mint
+intuit.com Intuit|intuit account
+quickbooks.intuit.com QuickBooks
+turbotax.intuit.com TurboTax
+creditkarma.com Credit Karma
+experian.com Experian
+equifax.com Equifax
+transunion.com TransUnion
+clearscore.com ClearScore
+ynab.com YNAB|you need a budget
+monarchmoney.com Monarch Money
+copilot.money Copilot Money
+empower.com =Empower|personal capital
+robinhood.com Robinhood
+fidelity.com Fidelity|fidelity investments
+vanguard.com Vanguard
+schwab.com Charles Schwab|schwab
+etrade.com E*TRADE|etrade
+interactivebrokers.com Interactive Brokers|ibkr
+webull.com Webull
+public.com Public.com
+acorns.com =Acorns
+stash.com =Stash
+betterment.com Betterment
+wealthfront.com Wealthfront
+m1.com M1 Finance
+trading212.com Trading 212
+etoro.com eToro
+degiro.com DEGIRO
+freetrade.io Freetrade
+hl.co.uk Hargreaves Lansdown
+ajbell.co.uk AJ Bell
+nutmeg.com Nutmeg
+plus500.com Plus500
+ig.com IG trading|ig markets
+tradingview.com TradingView
+investing.com Investing.com
+morningstar.com Morningstar
+seekingalpha.com Seeking Alpha
+finance.yahoo.com Yahoo Finance
+coinbase.com Coinbase
+binance.com Binance
+kraken.com Kraken exchange
+crypto.com Crypto.com
+gemini.com Gemini exchange
+bitstamp.net Bitstamp
+bitfinex.com Bitfinex
+kucoin.com KuCoin
+okx.com OKX
+bybit.com Bybit
+bitget.com Bitget
+gate.io Gate.io
+htx.com HTX|huobi
+mexc.com MEXC
+bitpanda.com Bitpanda
+blockchain.com Blockchain.com
+uphold.com =Uphold
+swissborg.com SwissBorg
+nexo.com Nexo
+ledger.com =Ledger|ledger live
+trezor.io Trezor
+metamask.io MetaMask
+exodus.com Exodus wallet
+trustwallet.com Trust Wallet
+phantom.app Phantom wallet
+opensea.io OpenSea
+coinmarketcap.com CoinMarketCap
+coingecko.com CoinGecko
+koinly.io Koinly
+cointracker.io CoinTracker
+expensify.com Expensify
+xero.com Xero
+freshbooks.com FreshBooks
+wave.com Wave accounting
+sage.com =Sage|sage accounting
+gusto.com =Gusto
+adp.com ADP
+paychex.com Paychex
+workday.com Workday
+bill.com =BILL|bill com
+brex.com Brex
+ramp.com =Ramp
+mercury.com Mercury bank
+tide.co =Tide|tide business
+# ---- streaming, music, video, news, reading
+netflix.com Netflix
+disneyplus.com Disney+|disney plus
+hulu.com Hulu
+primevideo.com Prime Video|amazon prime video
+max.com =Max|hbo max|=hbo
+paramountplus.com Paramount+|paramount plus
+peacocktv.com Peacock
+tv.apple.com Apple TV+|apple tv plus|apple tv
+youtube.com YouTube|youtube premium|youtube music|youtube tv
+crunchyroll.com Crunchyroll
+funimation.com Funimation
+hidive.com HIDIVE
+vrv.co VRV
+pluto.tv Pluto TV
+tubitv.com Tubi
+roku.com Roku
+sling.com Sling TV|=sling
+fubo.tv fuboTV|fubo
+philo.com Philo
+directv.com DIRECTV
+dazn.com DAZN
+espn.com ESPN|espn plus
+nfl.com NFL|nfl plus|nfl game pass
+nba.com NBA|nba league pass
+mlb.com MLB|mlb tv
+nhl.com NHL
+f1tv.formula1.com F1 TV
+formula1.com Formula 1|f1
+ufc.com UFC|ufc fight pass
+wwe.com WWE
+skysports.com Sky Sports
+nowtv.com =NOW|now tv
+bbc.co.uk BBC|bbc iplayer|iplayer
+itv.com ITVX|itv
+channel4.com Channel 4|all 4
+britbox.com BritBox
+canalplus.com Canal+|canal plus
+mubi.com MUBI
+criterionchannel.com Criterion Channel
+shudder.com =Shudder
+curiositystream.com CuriosityStream
+nebula.tv =Nebula
+dropout.tv =Dropout
+discoveryplus.com discovery+|discovery plus
+starz.com STARZ
+showtime.com =Showtime
+amcplus.com AMC+|amc plus
+acorn.tv Acorn TV
+viki.com Rakuten Viki|viki
+iq.com iQIYI
+wetv.vip WeTV
+viu.com Viu
+hotstar.com Disney+ Hotstar|hotstar
+zee5.com ZEE5
+sonyliv.com SonyLIV
+jiocinema.com JioCinema
+plex.tv Plex
+jellyfin.org Jellyfin
+emby.media Emby
+kodi.tv Kodi
+spotify.com Spotify
+music.apple.com Apple Music
+tidal.com TIDAL
+deezer.com Deezer
+soundcloud.com SoundCloud
+pandora.com =Pandora|pandora music
+music.amazon.com Amazon Music
+qobuz.com Qobuz
+napster.com Napster
+bandcamp.com Bandcamp
+last.fm Last.fm
+mixcloud.com Mixcloud
+audiomack.com Audiomack
+iheart.com iHeartRadio|iheart
+tunein.com TuneIn
+siriusxm.com SiriusXM
+shazam.com Shazam
+genius.com =Genius
+discogs.com Discogs
+setlist.fm setlist.fm
+songkick.com Songkick
+bandsintown.com Bandsintown
+ticketmaster.com Ticketmaster
+livenation.com Live Nation
+seatgeek.com SeatGeek
+stubhub.com StubHub
+viagogo.com viagogo
+dice.fm =DICE
+eventim.de Eventim
+seetickets.com See Tickets
+fandango.com Fandango
+amctheatres.com AMC Theatres
+regmovies.com Regal
+cineworld.co.uk Cineworld
+odeon.co.uk ODEON
+vue.com Vue
+audible.com Audible
+storytel.com Storytel
+scribd.com Scribd|everand
+kobo.com Kobo|rakuten kobo
+kindle.amazon.com Kindle
+libbyapp.com =Libby|overdrive
+hoopladigital.com =hoopla
+blinkist.com Blinkist
+pocketcasts.com Pocket Casts
+overcast.fm =Overcast
+castbox.fm Castbox
+podbean.com Podbean
+anchor.fm =Anchor
+nytimes.com New York Times|nyt|the new york times
+washingtonpost.com Washington Post|the washington post
+wsj.com Wall Street Journal|wsj|the wall street journal
+ft.com Financial Times
+economist.com The Economist|economist
+theguardian.com The Guardian|=guardian
+telegraph.co.uk The Telegraph|=telegraph
+thetimes.co.uk The Times
+bloomberg.com Bloomberg
+reuters.com Reuters
+apnews.com AP News
+cnn.com CNN
+foxnews.com Fox News
+nbcnews.com NBC News
+cbsnews.com CBS News
+abcnews.go.com ABC News
+npr.org NPR
+usatoday.com USA Today
+latimes.com Los Angeles Times|la times
+theatlantic.com The Atlantic
+newyorker.com The New Yorker|new yorker
+wired.com =WIRED
+theverge.com The Verge
+techcrunch.com TechCrunch
+arstechnica.com Ars Technica
+engadget.com Engadget
+cnet.com CNET
+zdnet.com ZDNET
+tomshardware.com Tom's Hardware|toms hardware
+anandtech.com AnandTech
+9to5mac.com 9to5Mac
+macrumors.com MacRumors
+androidauthority.com Android Authority
+xda-developers.com XDA|xda developers
+slashdot.org Slashdot
+news.ycombinator.com Hacker News
+lemmy.world Lemmy
+spiegel.de Der Spiegel|spiegel
+lemonde.fr Le Monde
+elpais.com El Pais
+corriere.it Corriere della Sera
+smh.com.au Sydney Morning Herald
+theglobeandmail.com The Globe and Mail
+scmp.com South China Morning Post|scmp
+aljazeera.com Al Jazeera
+politico.com Politico
+axios.com Axios
+vox.com =Vox
+buzzfeed.com BuzzFeed
+huffpost.com HuffPost
+dailymail.co.uk Daily Mail
+independent.co.uk The Independent
+pressreader.com PressReader
+apple.news Apple News+
+flipboard.com Flipboard
+feedly.com Feedly
+inoreader.com Inoreader
+getpocket.com =Pocket
+instapaper.com Instapaper
+readwise.io Readwise
+# ---- work, developer, cloud, productivity, AI
+github.com GitHub
+gitlab.com GitLab
+bitbucket.org Bitbucket
+atlassian.com Atlassian
+atlassian.net Jira|confluence
+sourceforge.net SourceForge
+codeberg.org Codeberg
+gitea.com Gitea
+huggingface.co Hugging Face|huggingface
+kaggle.com Kaggle
+replit.com Replit
+codesandbox.io CodeSandbox
+codepen.io CodePen
+jsfiddle.net JSFiddle
+glitch.com =Glitch
+stackblitz.com StackBlitz
+leetcode.com LeetCode
+hackerrank.com HackerRank
+codewars.com Codewars
+exercism.org Exercism
+freecodecamp.org freeCodeCamp
+codecademy.com Codecademy
+pluralsight.com Pluralsight
+udemy.com Udemy
+coursera.org Coursera
+edx.org edX
+skillshare.com Skillshare
+linkedin.com LinkedIn Learning
+masterclass.com MasterClass
+khanacademy.org Khan Academy
+brilliant.org =Brilliant
+datacamp.com DataCamp
+frontendmasters.com Frontend Masters
+egghead.io egghead
+laracasts.com Laracasts
+stackoverflow.com Stack Overflow
+npmjs.com npm|npmjs
+pypi.org PyPI
+nuget.org NuGet
+rubygems.org RubyGems
+crates.io crates.io
+packagist.org Packagist
+hub.docker.com Docker Hub
+docker.com Docker
+quay.io Quay
+jfrog.com JFrog|artifactory
+sonatype.com Sonatype
+snyk.io Snyk
+sonarcloud.io SonarCloud
+codecov.io Codecov
+circleci.com CircleCI
+travis-ci.com Travis CI
+jenkins.io Jenkins
+buildkite.com Buildkite
+netlify.com Netlify
+vercel.com Vercel
+heroku.com Heroku
+render.com =Render|render hosting
+railway.app =Railway|railway app
+fly.io Fly.io
+cloudflare.com Cloudflare
+aws.amazon.com AWS|amazon web services|aws console
+console.aws.amazon.com AWS Management Console
+azure.microsoft.com Azure|microsoft azure
+portal.azure.com Azure portal
+cloud.google.com Google Cloud|gcp|google cloud platform
+console.firebase.google.com Firebase
+firebase.google.com Firebase console
+digitalocean.com DigitalOcean
+linode.com Linode|akamai cloud
+vultr.com Vultr
+hetzner.com Hetzner
+ovhcloud.com OVHcloud|ovh
+scaleway.com Scaleway
+ionos.com IONOS|1and1
+oracle.com Oracle|oracle cloud
+ibm.com IBM|ibm cloud
+alibabacloud.com Alibaba Cloud
+backblaze.com Backblaze
+wasabi.com =Wasabi
+supabase.com Supabase
+planetscale.com PlanetScale
+neon.tech Neon database
+mongodb.com MongoDB|mongodb atlas
+redis.io Redis|redis cloud
+elastic.co =Elastic|elasticsearch|kibana
+datadoghq.com Datadog
+newrelic.com New Relic
+sentry.io =Sentry
+grafana.com Grafana
+pagerduty.com PagerDuty
+opsgenie.com Opsgenie
+statuspage.io Statuspage
+uptimerobot.com UptimeRobot
+pingdom.com Pingdom
+godaddy.com GoDaddy
+namecheap.com Namecheap
+porkbun.com Porkbun
+hover.com =Hover
+gandi.net Gandi
+dynadot.com Dynadot
+name.com Name.com
+squarespace.com Squarespace Domains
+bluehost.com Bluehost
+hostgator.com HostGator
+siteground.com SiteGround
+dreamhost.com DreamHost
+hostinger.com Hostinger
+a2hosting.com A2 Hosting
+wpengine.com WP Engine
+kinsta.com Kinsta
+wordpress.com WordPress.com|wordpress
+wordpress.org WordPress.org
+ghost.org =Ghost|ghost blog
+webflow.com Webflow
+framer.com Framer
+carrd.co Carrd
+weebly.com Weebly
+jimdo.com Jimdo
+strikingly.com Strikingly
+blogger.com Blogger
+figma.com Figma
+sketch.com =Sketch|sketch app
+adobe.com Adobe|adobe account|creative cloud|photoshop|lightroom|illustrator
+canva.com Canva
+miro.com Miro
+mural.co =Mural
+lucid.app =Lucid|lucidchart
+draw.io draw.io|diagrams net
+invisionapp.com InVision
+zeplin.io Zeplin
+framer.com Framer account
+affinity.serif.com Affinity|serif
+procreate.com Procreate
+blender.org =Blender
+autodesk.com Autodesk|autocad|fusion 360|maya
+unity.com Unity|unity id|unity hub
+unrealengine.com Unreal Engine
+godotengine.org Godot
+gamemaker.io GameMaker
+sketchfab.com Sketchfab
+cgtrader.com CGTrader
+turbosquid.com TurboSquid
+shutterstock.com Shutterstock
+gettyimages.com Getty Images
+istockphoto.com iStock
+stock.adobe.com Adobe Stock
+unsplash.com Unsplash
+pexels.com Pexels
+envato.com Envato|envato elements
+creativemarket.com Creative Market
+fontawesome.com Font Awesome
+fonts.google.com Google Fonts
+notion.so Notion
+evernote.com Evernote
+onenote.com OneNote
+obsidian.md =Obsidian|obsidian md
+roamresearch.com Roam Research
+logseq.com Logseq
+craft.do Craft docs
+bear.app Bear notes
+simplenote.com Simplenote
+standardnotes.com Standard Notes
+joplinapp.org Joplin
+coda.io =Coda
+airtable.com Airtable
+smartsheet.com Smartsheet
+monday.com monday.com|=monday
+asana.com Asana
+trello.com Trello
+clickup.com ClickUp
+basecamp.com =Basecamp
+wrike.com Wrike
+todoist.com Todoist
+ticktick.com TickTick
+any.do Any.do
+things.app =Things|things 3
+linear.app =Linear|linear app
+height.app =Height
+shortcut.com =Shortcut
+youtrack.jetbrains.com YouTrack
+jetbrains.com JetBrains|jetbrains account|intellij|pycharm|rider|webstorm
+visualstudio.com Visual Studio|azure devops
+dev.azure.com Azure DevOps
+code.visualstudio.com VS Code|visual studio code
+sublimetext.com Sublime Text
+cursor.com =Cursor|cursor ai
+zed.dev Zed editor
+warp.dev Warp terminal
+termius.com Termius
+postman.com =Postman
+insomnia.rest =Insomnia
+swagger.io Swagger|swaggerhub
+rapidapi.com RapidAPI
+twilio.com Twilio
+sendgrid.com SendGrid
+mailgun.com Mailgun
+postmarkapp.com =Postmark
+mailchimp.com Mailchimp
+convertkit.com =Kit|convertkit
+klaviyo.com Klaviyo
+brevo.com Brevo|sendinblue
+constantcontact.com Constant Contact
+hubspot.com HubSpot
+salesforce.com Salesforce
+pipedrive.com Pipedrive
+zendesk.com Zendesk
+freshdesk.com Freshdesk
+intercom.com =Intercom
+helpscout.com Help Scout
+crisp.chat =Crisp
+tawk.to tawk.to
+calendly.com Calendly
+cal.com Cal.com
+doodle.com =Doodle
+zoom.us Zoom|zoom meetings
+teams.microsoft.com Microsoft Teams|teams
+meet.google.com Google Meet
+webex.com Webex|cisco webex
+gotomeeting.com GoTo Meeting
+whereby.com Whereby
+loom.com =Loom
+vidyard.com Vidyard
+otter.ai Otter.ai|=otter
+fireflies.ai =Fireflies|fireflies ai
+grammarly.com Grammarly
+deepl.com DeepL
+quillbot.com QuillBot
+hemingwayapp.com Hemingway Editor
+docusign.com DocuSign
+adobesign.com Adobe Sign
+hellosign.com Dropbox Sign|hellosign
+pandadoc.com PandaDoc
+dropbox.com Dropbox
+box.com =Box|box drive
+drive.google.com Google Drive
+onedrive.live.com OneDrive
+icloud.com iCloud Drive
+mega.nz =MEGA|mega nz
+pcloud.com pCloud
+sync.com Sync.com
+idrive.com IDrive
+carbonite.com Carbonite
+wetransfer.com WeTransfer
+sendspace.com SendSpace
+mediafire.com MediaFire
+4shared.com 4shared
+filen.io Filen
+internxt.com Internxt
+nextcloud.com Nextcloud
+owncloud.com ownCloud
+synology.com Synology|synology account
+qnap.com QNAP
+tailscale.com Tailscale
+zerotier.com ZeroTier
+ngrok.com ngrok
+teamviewer.com TeamViewer
+anydesk.com AnyDesk
+splashtop.com Splashtop
+remotedesktop.google.com Chrome Remote Desktop
+logmein.com LogMeIn
+rustdesk.com RustDesk
+openai.com OpenAI|openai platform
+chatgpt.com ChatGPT|chat gpt
+claude.ai Claude
+anthropic.com Anthropic|anthropic console
+gemini.google.com =Gemini|google gemini|=bard
+copilot.microsoft.com Microsoft Copilot|copilot
+perplexity.ai Perplexity
+poe.com Poe
+character.ai Character.AI|character ai
+midjourney.com Midjourney
+leonardo.ai Leonardo.Ai
+runwayml.com Runway
+elevenlabs.io ElevenLabs
+suno.com Suno
+udio.com Udio
+stability.ai Stability AI
+replicate.com Replicate
+together.ai Together AI
+groq.com Groq
+mistral.ai Mistral AI|le chat
+cohere.com Cohere
+x.ai xAI|grok
+deepseek.com DeepSeek
+jasper.ai Jasper
+copy.ai Copy.ai
+writesonic.com Writesonic
+notion.ai Notion AI
+zapier.com Zapier
+make.com =Make|integromat
+ifttt.com IFTTT
+n8n.io n8n
+pipedream.com Pipedream
+retool.com Retool
+bubble.io =Bubble|bubble io
+glideapps.com =Glide
+typeform.com Typeform
+jotform.com Jotform
+surveymonkey.com SurveyMonkey
+tally.so Tally forms
+forms.google.com Google Forms
+qualtrics.com Qualtrics
+upwork.com Upwork
+fiverr.com Fiverr
+freelancer.com Freelancer.com
+toptal.com Toptal
+peopleperhour.com PeoplePerHour
+indeed.com =Indeed
+glassdoor.com Glassdoor
+monster.com Monster jobs
+ziprecruiter.com ZipRecruiter
+wellfound.com Wellfound|angellist
+dice.com Dice jobs
+reed.co.uk =Reed
+totaljobs.com Totaljobs
+seek.com.au =SEEK
+xing.com XING
+greenhouse.io =Greenhouse
+lever.co =Lever
+bamboohr.com BambooHR
+rippling.com Rippling
+deel.com Deel
+remote.com Remote.com
+personio.com Personio
+hibob.com HiBob
+1password.com 1Password Business
+lastpass.com LastPass Business
+slack.com Slack workspace
+mattermost.com Mattermost
+rocket.chat Rocket.Chat
+chanty.com Chanty
+flock.com =Flock
+twist.com =Twist
+zulip.com Zulip
+discourse.org =Discourse
+circle.so =Circle
+mightynetworks.com Mighty Networks
+skool.com Skool
+teachable.com Teachable
+thinkific.com Thinkific
+kajabi.com Kajabi
+podia.com Podia
+moodle.org Moodle
+instructure.com Canvas LMS|canvas instructure
+blackboard.com Blackboard
+classroom.google.com Google Classroom
+schoology.com Schoology
+quizlet.com Quizlet
+kahoot.com Kahoot
+chegg.com Chegg
+coursehero.com Course Hero
+studocu.com Studocu
+wolframalpha.com Wolfram Alpha
+desmos.com Desmos
+overleaf.com Overleaf
+zotero.org Zotero
+mendeley.com Mendeley
+researchgate.net ResearchGate
+academia.edu Academia.edu
+orcid.org ORCID
+scholar.google.com Google Scholar
+jstor.org JSTOR
+arxiv.org arXiv
+# ---- travel, transport, food delivery
+booking.com Booking.com
+airbnb.com Airbnb
+expedia.com Expedia
+hotels.com Hotels.com
+vrbo.com Vrbo
+agoda.com Agoda
+trip.com Trip.com
+kayak.com KAYAK
+skyscanner.net Skyscanner
+google.com Google Flights
+hopper.com =Hopper
+priceline.com Priceline
+orbitz.com Orbitz
+travelocity.com Travelocity
+lastminute.com lastminute.com
+opodo.com Opodo
+edreams.com eDreams
+kiwi.com Kiwi.com
+momondo.com momondo
+trivago.com trivago
+hostelworld.com Hostelworld
+couchsurfing.com Couchsurfing
+marriott.com Marriott|marriott bonvoy|bonvoy
+hilton.com Hilton|hilton honors
+hyatt.com Hyatt|world of hyatt
+ihg.com IHG|ihg one rewards|holiday inn
+accor.com Accor|all accor
+wyndhamhotels.com Wyndham|wyndham rewards
+choicehotels.com Choice Hotels|choice privileges
+bestwestern.com Best Western
+radissonhotels.com Radisson
+premierinn.com Premier Inn
+travelodge.co.uk Travelodge
+aa.com American Airlines|aadvantage
+delta.com =Delta|delta air lines|skymiles
+united.com United Airlines|mileageplus
+southwest.com =Southwest|southwest airlines|rapid rewards
+jetblue.com JetBlue
+alaskaair.com Alaska Airlines
+aircanada.com Air Canada|aeroplan
+westjet.com WestJet
+britishairways.com British Airways|executive club|avios
+virginatlantic.com Virgin Atlantic|flying club
+easyjet.com easyJet
+ryanair.com Ryanair
+wizzair.com Wizz Air
+jet2.com Jet2
+tui.com TUI
+lufthansa.com Lufthansa|miles and more
+airfrance.com Air France|flying blue
+klm.com KLM
+iberia.com Iberia
+vueling.com Vueling
+swiss.com =SWISS|swiss air lines
+austrian.com Austrian Airlines
+sas.se =SAS|eurobonus
+finnair.com Finnair
+norwegian.com =Norwegian|norwegian air
+turkishairlines.com Turkish Airlines|miles smiles
+emirates.com Emirates|skywards
+qatarairways.com Qatar Airways|privilege club
+etihad.com Etihad
+singaporeair.com Singapore Airlines|krisflyer
+cathaypacific.com Cathay Pacific|asia miles
+qantas.com Qantas|qantas frequent flyer
+virginaustralia.com Virgin Australia|velocity
+airnewzealand.com Air New Zealand
+ana.co.jp =ANA|all nippon airways
+jal.co.jp JAL|japan airlines
+koreanair.com Korean Air
+airasia.com AirAsia
+indigo.in =IndiGo
+latamairlines.com LATAM
+avianca.com Avianca
+copaair.com Copa Airlines
+aeromexico.com Aeromexico
+thetrainline.com Trainline
+nationalrail.co.uk National Rail
+lner.co.uk LNER
+gwr.com GWR
+avantiwestcoast.co.uk Avanti West Coast
+eurostar.com Eurostar
+amtrak.com Amtrak
+viarail.ca VIA Rail
+bahn.de Deutsche Bahn|db navigator|bahn
+sncf-connect.com SNCF|sncf connect
+trenitalia.com Trenitalia
+renfe.com Renfe
+sbb.ch SBB
+oebb.at OBB|oebb
+ns.nl =NS
+raileurope.com Rail Europe
+omio.com Omio
+flixbus.com FlixBus
+megabus.com Megabus
+greyhound.com =Greyhound
+nationalexpress.com National Express
+blablacar.com BlaBlaCar
+uber.com Uber|uber eats
+lyft.com Lyft
+bolt.eu =Bolt
+grab.com =Grab
+gojek.com Gojek
+didiglobal.com =DiDi
+free-now.com FREENOW|free now
+cabify.com Cabify
+olacabs.com =Ola
+lime.bike =Lime
+bird.co =Bird|bird scooters
+tier.app =TIER
+voi.com Voi
+citymapper.com Citymapper
+transitapp.com Transit app
+waze.com Waze
+maps.google.com Google Maps
+here.com HERE WeGo
+tfl.gov.uk TfL|transport for london|=oyster
+hertz.com Hertz
+avis.com Avis
+enterprise.com =Enterprise|enterprise rent a car
+budget.com Budget car rental
+sixt.com SIXT
+europcar.com Europcar
+nationalcar.com National Car Rental
+alamo.com Alamo
+thrifty.com =Thrifty
+rentalcars.com Rentalcars.com
+turo.com Turo
+getaround.com Getaround
+zipcar.com Zipcar
+parkopedia.com Parkopedia
+justpark.com JustPark
+ringgo.co.uk RingGo
+paybyphone.com PayByPhone
+spothero.com SpotHero
+tripit.com TripIt
+flightradar24.com Flightradar24
+flighty.com Flighty
+seatguru.com SeatGuru
+tsa.gov TSA
+cbp.gov Global Entry|cbp
+doordash.com DoorDash
+ubereats.com Uber Eats
+grubhub.com Grubhub
+postmates.com Postmates
+deliveroo.com Deliveroo
+just-eat.com Just Eat
+justeattakeaway.com Just Eat Takeaway
+thuisbezorgd.nl Thuisbezorgd
+lieferando.de Lieferando
+glovoapp.com Glovo
+wolt.com Wolt
+foodpanda.com foodpanda
+swiggy.com Swiggy
+zomato.com Zomato
+menulog.com.au Menulog
+skipthedishes.com SkipTheDishes
+gopuff.com Gopuff
+getir.com Getir
+opentable.com OpenTable
+resy.com Resy
+thefork.com TheFork
+yelp.com Yelp Reservations
+starbucks.com Starbucks|starbucks rewards
+mcdonalds.com McDonald's|mcdonalds
+dominos.com Domino's|dominos
+pizzahut.com Pizza Hut
+papajohns.com Papa John's|papa johns
+subway.com =Subway
+burgerking.com Burger King
+kfc.com KFC
+tacobell.com Taco Bell
+chipotle.com Chipotle
+wendys.com Wendy's|wendys
+dunkindonuts.com Dunkin'|dunkin
+costa.co.uk Costa Coffee|=costa
+pret.com Pret|pret a manger
+greggs.co.uk Greggs
+nandos.co.uk Nando's|nandos
+wagamama.com wagamama
+toogoodtogo.com Too Good To Go
+olioapp.com =OLIO
+# ---- phones, internet and utilities (big, general names only)
+verizon.com Verizon
+att.com AT&T|at t
+t-mobile.com T-Mobile|tmobile
+xfinity.com Xfinity|comcast
+spectrum.net Spectrum|spectrum internet
+cox.com =Cox|cox communications
+optimum.net =Optimum
+frontier.com Frontier internet
+centurylink.com CenturyLink|=lumen
+mintmobile.com Mint Mobile
+visible.com =Visible
+cricketwireless.com Cricket Wireless|=cricket
+metrobyt-mobile.com Metro by T-Mobile
+boostmobile.com Boost Mobile
+googlefi.com Google Fi
+starlink.com Starlink
+vodafone.com Vodafone
+orange.com Orange telecom
+telekom.de Telekom|deutsche telekom
+o2.co.uk O2
+ee.co.uk =EE
+three.co.uk =Three|three uk
+giffgaff.com giffgaff
+bt.com BT
+sky.com Sky
+virginmedia.com Virgin Media
+talktalk.co.uk TalkTalk
+plus.net Plusnet
+hyperoptic.com Hyperoptic
+communityfibre.co.uk Community Fibre
+telstra.com.au Telstra
+optus.com.au Optus
+rogers.com =Rogers
+bell.ca =Bell
+telus.com TELUS
+movistar.com Movistar
+telefonica.com Telefonica
+tim.it =TIM
+free.fr Free mobile|freebox
+bouyguestelecom.fr Bouygues Telecom
+sfr.fr SFR
+swisscom.ch Swisscom
+kpn.com KPN
+proximus.be Proximus
+telenor.com Telenor
+telia.com Telia
+airtel.in Airtel
+jio.com Jio
+singtel.com Singtel
+octopus.energy Octopus Energy
+britishgas.co.uk British Gas
+edfenergy.com EDF Energy|edf
+eon.com E.ON|eon energy
+ovoenergy.com OVO Energy|=ovo
+scottishpower.co.uk ScottishPower
+thameswater.co.uk Thames Water
+duke-energy.com Duke Energy
+pge.com PG&E|pg e
+coned.com Con Edison|coned
+sce.com Southern California Edison
+nationalgrid.com National Grid
+# ---- smart home, devices, software accounts
+ring.com =Ring|ring doorbell
+nest.com =Nest|google nest
+home.google.com Google Home
+amazon.com Alexa|amazon alexa
+smartthings.com SmartThings
+philips-hue.com Philips Hue|=hue
+ecobee.com ecobee
+arlo.com Arlo
+wyze.com Wyze
+eufy.com eufy
+blinkforhome.com Blink camera
+simplisafe.com SimpliSafe
+adt.com ADT
+tp-link.com TP-Link|tapo|kasa
+netgear.com NETGEAR
+linksys.com Linksys
+asus.com ASUS router
+ui.com Ubiquiti|unifi
+eero.com eero
+meraki.cisco.com Cisco Meraki|meraki
+tesla.com Tesla
+rivian.com Rivian
+mercedes-benz.com Mercedes me|mercedes benz
+bmw.com My BMW|bmw connected
+vw.com Volkswagen|we connect
+ford.com FordPass|ford
+toyota.com Toyota
+honda.com Honda
+chargepoint.com ChargePoint
+zap-map.com Zap-Map
+peloton.com Peloton
+zwift.com Zwift
+whoop.com =WHOOP
+ouraring.com Oura|oura ring
+withings.com Withings
+myfitnesspal.com MyFitnessPal
+cronometer.com Cronometer
+noom.com Noom
+weightwatchers.com =WW|weightwatchers|weight watchers
+headspace.com Headspace
+calm.com =Calm|calm app
+betterhelp.com BetterHelp
+talkspace.com Talkspace
+nike.com Nike Run Club|nike training club
+adidas.com adidas Running|runtastic
+alltrails.com AllTrails
+komoot.com komoot
+garmin.com Garmin Connect account
+fitbod.me Fitbod
+classpass.com ClassPass
+mindbodyonline.com Mindbody
+puregym.com PureGym
+planetfitness.com Planet Fitness
+anytimefitness.com Anytime Fitness
+23andme.com 23andMe
+ancestry.com =Ancestry
+myheritage.com MyHeritage
+familysearch.org FamilySearch
+findagrave.com Find a Grave
+goodrx.com GoodRx
+zocdoc.com Zocdoc
+teladoc.com Teladoc
+www.nhs.uk NHS|nhs app
+microsoft.com =Windows|windows account
+mozilla.org Mozilla|firefox account
+brave.com Brave
+opera.com Opera
+vivaldi.com Vivaldi
+duckduckgo.com DuckDuckGo
+startpage.com Startpage
+kagi.com Kagi
+ecosia.org Ecosia
+bing.com Bing
+nordvpn.com NordVPN
+nordaccount.com Nord Account
+expressvpn.com ExpressVPN
+surfshark.com Surfshark
+protonvpn.com Proton VPN
+mullvad.net Mullvad
+privateinternetaccess.com Private Internet Access|pia
+cyberghostvpn.com CyberGhost
+ipvanish.com IPVanish
+windscribe.com Windscribe
+tunnelbear.com TunnelBear
+hotspotshield.com Hotspot Shield
+ivpn.net IVPN
+malwarebytes.com Malwarebytes
+norton.com Norton|norton 360
+mcafee.com McAfee
+avast.com Avast
+avg.com AVG
+kaspersky.com Kaspersky
+bitdefender.com Bitdefender
+eset.com ESET
+sophos.com Sophos
+trendmicro.com Trend Micro
+avira.com Avira
+haveibeenpwned.com Have I Been Pwned
+virustotal.com VirusTotal
+office.com =Office|microsoft office
+skype.com Skype account
+spotify.com Spotify family
+setapp.com Setapp
+mackeeper.com MacKeeper
+parallels.com =Parallels
+vmware.com VMware|broadcom
+virtualbox.org VirtualBox
+ninite.com Ninite
+chocolatey.org Chocolatey
+winrar.com WinRAR|rarlab
+7-zip.org 7-Zip
+techsmith.com TechSmith|snagit|camtasia
+ableton.com Ableton|ableton live
+image-line.com FL Studio|image line
+native-instruments.com Native Instruments
+splice.com =Splice
+izotope.com iZotope
+waves.com =Waves
+steinberg.net Steinberg|cubase
+avid.com =Avid|pro tools
+blackmagicdesign.com Blackmagic Design|davinci resolve
+magix.com MAGIX|vegas pro
+corel.com Corel|coreldraw
+wondershare.com Wondershare|filmora
+capcut.com CapCut
+descript.com Descript
+riverside.fm =Riverside
+vimeo.com Vimeo
+wistia.com Wistia
+twitch.tv Twitch Studio

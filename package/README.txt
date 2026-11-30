@@ -9,6 +9,19 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.23 - FIX MISSING WEBSITES
+- Logins with only a name (for example from a NordPass import) don't fill in your browser. "Fix missing websites"
+  lists them all with a website already filled in, how sure Hallow Keys is (Sure / Likely / Not sure) and why
+  ("From the title", "From your notes", "Known name: Netflix"). Change any of them, Skip some, mark Wi-Fi and the like
+  "Not a website" (never asked again), then Apply all. Undo puts them all back.
+- Open it from the card on the Vault page, SMART > Missing website or Password Health.
+- All offline: about 1,500 popular sites are built in, plus the title, website fields, your notes, other logins with
+  the same name and your work email's domain. Nothing is looked up online.
+- Learn as you go: when you sign in with a login that has no website, or open the extension on a page one of them
+  points to, the extension asks once "Add example.com to <login>?" - Add / Not now / Never for this login. Only the
+  secure (https) page you're on, only when you click Add. Turn it off in Autofill and autosave.
+- Reload the browser extension after updating (it's now 1.10.0).
+
 WHAT'S NEW IN 2.22 - SCAN THE 2FA QR CODE ON A PAGE
 - On a site's 2FA setup page, click the Hallow Keys extension (or the key in Hallow Browser 1.24) and pick
   "Scan QR code on this page". Hallow Keys reads the QR code itself, on this PC, and asks which login it is for (the

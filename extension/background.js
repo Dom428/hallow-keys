@@ -10,6 +10,8 @@
 // v1.8 (Hallow Keys 2.16): Hallow Keys decides what may be filled and saved (Autofill and autosave) and answers "off" for the rest;
 // Instant login - the app marks a fill "submit" only for an allowed login on its own https site; the page script checks the page too.
 // v1.9 (Hallow Keys 2.22): Scan QR code on this page - see scanQr below.
+// v1.10 (Hallow Keys 2.23): learn as you go - a login without a website that this https page looks like (asked for by the popup only),
+// or that you just signed in with (top page only), is offered in the popup: "Add example.com to <title>?" - see addWebsite below.
 'use strict';
 const HOST = 'com.hallow.keys';
 const REMEMBER_MS = 5 * 60 * 1000, TOTP_NEXT_MS = 2 * 60 * 1000;
@@ -89,8 +91,11 @@ async function fillIdentity(tab, id, frameId) {
   return { ok: done > 0, msg: done > 0 ? 'Filled the address' : 'No address form found on this page' };
 }
 // logins for a page, with the one picked on the username page first (two-step sign-ins)
-async function match(tab, kind) {
-  const r = await ask({ type: 'match', url: tab.url, kind: kind || 'login' });
+async function match(tab, kind, learn) {
+  const q = { type: 'match', url: tab.url, kind: kind || 'login' };
+  if (learn && (kind || 'login') === 'login' && isHttps(tab.url)) q.learn = true;   // v1.10: only the popup asks (never a page's suggestions)
+  const r = await ask(q);
+  if (r && !q.learn) delete r.nosite;
   if (r && r.ok && (kind || 'login') === 'login') {
     const m = await store.get('remember-' + tab.id);
     if (m && m.until > Date.now() && m.site === siteOf(tab.url) && r.items.some(i => i.id === m.id)) r.remembered = m.id;
@@ -139,6 +144,22 @@ async function scanSave(tab, msg) {
   if (msg.replace === true) q.replace = true;
   return await ask(q);
 }
+// v1.10 (Hallow Keys 2.23): learn as you go - "Add example.com to <title>?" after your click in the popup: the tab's own https address (the
+// top page), the login you were asked about; from a sign-in (pending) only for the site you signed in on. Hallow Keys checks it all again
+// and saves through its normal vault save. action: add, later (Not now), never (Never for this login).
+async function addWebsite(tab, msg) {
+  const url = tab && tab.url;
+  if (!originOf(url)) return { ok: false, msg: 'Not a web page' };
+  if (!isHttps(url)) return { ok: false, msg: 'Websites are only added from secure (https) pages' };
+  const q = { type: 'add-website', url: url, top: true, id: str(msg.id, 64), action: ['add', 'later', 'never'].includes(msg.action) ? msg.action : 'add' };
+  if (msg.pending) {
+    const k = 'pending-' + tab.id; const p = await store.get(k);
+    if (!p || !p.nosite || p.nosite.id !== q.id) return { ok: false, msg: 'Nothing to add - sign in again' };
+    if (siteOf(p.url) !== siteOf(url)) return { ok: false, msg: 'The page changed to another site - nothing was added' };
+    await store.remove(k); chrome.action.setBadgeText({ tabId: tab.id, text: '' });
+  }
+  return await ask(q);
+}
 async function handle(msg, sender) {
   if (!msg || typeof msg.type !== 'string' || sender.id !== chrome.runtime.id) return null;
   if (msg.type === 'popup-open') return await ask({ type: 'open' });
@@ -147,7 +168,8 @@ async function handle(msg, sender) {
     if (msg.type === 'popup-status') return await ask({ type: 'status' });
     const tab = msg.tabId !== undefined ? await chrome.tabs.get(msg.tabId) : null;
     if (!tab) return { ok: false };
-    if (msg.type === 'popup-match') return await match(tab, msg.kind);
+    if (msg.type === 'popup-match') return await match(tab, msg.kind, true);
+    if (msg.type === 'popup-add-website') return await addWebsite(tab, msg);   // v1.10
     if (msg.type === 'popup-fill') return await fill(tab, msg.id);
     if (msg.type === 'popup-totp') return await fillTotp(tab, msg.id);
     if (msg.type === 'popup-card') return await fillCard(tab, msg.id, undefined, !!msg.cvc);
@@ -156,7 +178,7 @@ async function handle(msg, sender) {
     if (msg.type === 'popup-scan-save') return await scanSave(tab, msg);
     if (msg.type === 'popup-scan-cancel') return await ask({ type: 'totp-scan-cancel', token: str(msg.token, 64) });
     if (msg.type === 'popup-code') { const r = await ask({ type: 'totp', id: str(msg.id, 64), url: tab.url }); return r && r.ok ? { ok: true, totp: r.totp, left: r.left } : r; }   // the code shown after a scan, fresh
-    if (msg.type === 'popup-pending') { const p = await store.get('pending-' + tab.id); return p ? { host: p.host, username: p.username, state: p.state, signup: !!p.signup } : null; }
+    if (msg.type === 'popup-pending') { const p = await store.get('pending-' + tab.id); return p ? { host: p.host, username: p.username, state: p.state, signup: !!p.signup, nosite: p.nosite || null } : null; }
     if (msg.type === 'popup-save') {
       const k = 'pending-' + tab.id; const p = await store.get(k);
       await store.remove(k); chrome.action.setBadgeText({ tabId: tab.id, text: '' });
@@ -194,9 +216,12 @@ async function handle(msg, sender) {
       // a login or sign-up form was sent: offer to save it (the popup asks you; nothing is saved without your OK)
       let user = typeof msg.username === 'string' ? msg.username : '';
       if (!user) { const st = await store.get('step-' + tab.id); if (st && st.until > Date.now() && st.site === siteOf(tab.url)) user = st.username; }
-      const c = await ask({ type: 'save-check', url: tab.url, username: user, password: msg.password });
-      if (c.ok && (c.state === 'new' || c.state === 'update')) {
-        await store.set('pending-' + tab.id, { url: tab.url, host: new URL(tab.url).host, username: user, password: msg.password, state: c.state, signup: !!msg.signup });
+      const learn = frame === 0 && isHttps(tab.url);   // v1.10: "you signed in with a login that has no website" - the top page of an https page only
+      const q = { type: 'save-check', url: tab.url, username: user, password: msg.password }; if (learn) q.learn = true;
+      const c = await ask(q);
+      const ns = learn && c.ok && c.nosite && typeof c.nosite.id === 'string' ? { id: c.nosite.id, title: String(c.nosite.title || ''), username: String(c.nosite.username || ''), site: String(c.nosite.site || '') } : null;
+      if (c.ok && (c.state === 'new' || c.state === 'update' || ns)) {
+        await store.set('pending-' + tab.id, { url: tab.url, host: new URL(tab.url).host, username: user, password: msg.password, state: c.state, signup: !!msg.signup, nosite: ns });
         chrome.action.setBadgeText({ tabId: tab.id, text: '1' }); chrome.action.setBadgeBackgroundColor({ color: '#F07820' });
       }
       return null;
@@ -207,4 +232,4 @@ async function handle(msg, sender) {
 chrome.runtime.onMessage.addListener((msg, sender, send) => { handle(msg, sender).then(send, () => send(null)); return true; });
 chrome.tabs.onRemoved.addListener(id => { for (const k of ['pending-', 'remember-', 'totpnext-', 'step-']) chrome.storage.session.remove(k + id); });
 chrome.storage.session.setAccessLevel && chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
-if (typeof globalThis !== 'undefined' && globalThis.__hallowKeysBgTest) globalThis.__hallowKeysBgTest({ handle, siteOf, fill, fillCard, match, scanQr, scanSave });
+if (typeof globalThis !== 'undefined' && globalThis.__hallowKeysBgTest) globalThis.__hallowKeysBgTest({ handle, siteOf, fill, fillCard, match, scanQr, scanSave, addWebsite });

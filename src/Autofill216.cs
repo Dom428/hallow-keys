@@ -147,6 +147,13 @@ namespace HallowKeys
             sv2.Children.Add(Switch("Offer to save new logins", S.SaveNew, v => { S.SaveNew = v; S.Save(); }));
             sv2.Children.Add(Switch("Offer to update a changed password", S.SaveUpdate, v => { S.SaveUpdate = v; S.Save(); }));
             sp.Children.Add(Card(sv2));
+            // v2.23: learn as you go
+            var ln = new StackPanel();
+            ln.Children.Add(new TextBlock { Text = "Learn as you go", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 4) });
+            ln.Children.Add(new TextBlock { Text = "When you sign in with a login that has no website, or a page looks like one of those logins, the extension's popup (and Hallow Browser) asks once: Add example.com to it? Only the secure (https) page you are on, only when you click Add.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            ln.Children.Add(Switch("Offer to add a website when you use a login that has none", S.LearnSites, v => { S.LearnSites = v; S.Save(); }));
+            var fixb = new Button { Content = "Fix missing websites", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) }; fixb.Click += (s, e) => OpenFixSites(); ln.Children.Add(fixb);
+            sp.Children.Add(Card(ln));
             return sv;
         }
         // the clipboard time (Settings > Locking)
@@ -201,6 +208,7 @@ namespace HallowKeys
                             case "logins": S.FillLogins = on; break; case "totp": S.FillTotp = on; break; case "cards": S.FillCards = on; break; case "contacts": S.FillContacts = on; break;
                             case "saveNew": S.SaveNew = on; break; case "saveUpdate": S.SaveUpdate = on; break; case "instant": S.InstantLogin = on; break; case "instantAll": S.InstantLoginAll = on; break;
                             case "twostep": S.HelloTwoStep = on; break;
+                            case "learn": S.LearnSites = on; break;   // v2.23
                             case "clip": { int n; if (!int.TryParse(a[1], out n)) return "error number"; S.ClipSeconds = n; break; }
                             default: return "error unknown setting";
                         }

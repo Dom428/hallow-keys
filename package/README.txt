@@ -9,6 +9,11 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.26.1 - PASSWORD CHANGE PAGES
+- With Hallow Browser 1.28.4: after you change a password on a page without a username box (like Google's
+  change-password page), the browser asks "Update the password for <username> on google.com?" - Hallow Keys
+  lists that site's logins (names only), updates the one you pick and keeps the old password in its history.
+
 WHAT'S NEW IN 2.26 - WHAT IF I LOSE ONEDRIVE?
 - Off-PC backup (Settings, and Don't lose access): pick a USB drive (known by its serial number, whatever its
   letter), your NAS or any folder. Whenever it's plugged in or reachable, Hallow Keys quietly writes a dated copy of

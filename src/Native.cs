@@ -299,6 +299,7 @@ namespace HallowKeys
                 case "save-check":
                 case "save":
                 {
+                    if (S(m, "kind") == "change") { var ch = Change2261(type, m, v, shown, url, host, via); if (ch != null) return Json(ch); }   // v2.26.1: a password change page (no username box)
                     var user = S(m, "username"); var pw = S(m, "password");
                     if (pw.Length == 0 || pw.Length > 1000 || user.Length > 500) return Json(new Dictionary<string, object> { { "ok", false } });
                     var same = shown.FirstOrDefault(i => matches(i) && string.Equals(i.Username, user, StringComparison.OrdinalIgnoreCase));

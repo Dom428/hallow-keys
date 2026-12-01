@@ -86,10 +86,11 @@ namespace HallowKeys
     {
         public class State
         {
-            public bool Recovery, Backup, Kit, HasVault, HasSecretKey, Snoozed, Done;
+            public bool Recovery, Backup, Kit, HasVault, HasSecretKey, Snoozed, Done, Offsite;   // v2.26: Offsite - an off-PC backup in the last 30 days
             public string RecoveryHow = "", BackupText = "", BackupDetail = "";
             public DateTime? LastBackup;
-            public int Left { get { return (Recovery ? 0 : 1) + (Backup ? 0 : 1) + (Kit ? 0 : 1); } }
+            public int Left { get { return (Recovery ? 0 : 1) + (Backup ? 0 : 1) + (Offsite ? 0 : 1) + (Kit ? 0 : 1); } }
+            public const int Steps = 4;   // v2.26: recovery code, backup or sync, off-PC backup, Emergency Kit
         }
         public static string KitMarker(long recTime, byte[] skId) { return recTime + ":" + (skId == null ? "none" : BitConverter.ToString(skId).Replace("-", "").ToLowerInvariant()); }
         // the header of the vault file (no key needed): which recovery code and Secret Key are current
@@ -113,6 +114,7 @@ namespace HallowKeys
             bool backupOk = s.AutoBackupOn && s.AutoBackupPicked && st.LastBackup != null && string.IsNullOrEmpty(s.AutoBackupError);
             bool syncOn = s.SyncOn && !string.IsNullOrEmpty(s.SyncFolder) && syncOk;
             st.Backup = backupOk || syncOn;
+            st.Offsite = Offsite.StepDone(s, now);   // v2.26
             var parts = new List<string>();
             if (syncOn) { DateTime ls; parts.Add("Sync is on" + (DateTime.TryParse(s.LastSync, out ls) ? " (last synced " + Ago(ls, now) + ")" : "")); }
             if (s.AutoBackupOn) parts.Add("automatic backups " + (s.AutoBackupPicked ? "to " + AutoBackup.Folder(s) : "only into Hallow Keys' own folder on this PC") + (st.LastBackup != null ? " - last backup " + Ago(st.LastBackup.Value, now) : " - none yet"));
@@ -147,8 +149,9 @@ namespace HallowKeys
             var left = new List<string>();
             if (!st.Recovery) left.Add("confirm your recovery code is saved");
             if (!st.Backup) left.Add("turn on a backup to another drive or sync");
+            if (!st.Offsite) left.Add("set up an off-PC backup (a USB drive or your NAS)");
             if (!st.Kit) left.Add(st.HasSecretKey ? "print your Emergency Kit" : "print your recovery sheet");
-            return st.Left + " of 3 safety steps left: " + string.Join(", ", left) + ". Open Hallow Keys > Don't lose access.";
+            return st.Left + " of " + State.Steps + " safety steps left: " + string.Join(", ", left) + ". Open Hallow Keys > Don't lose access.";
         }
     }
 
@@ -160,6 +163,7 @@ namespace HallowKeys
         public static string Folder(KeysSettings s) { return string.IsNullOrEmpty(s.AutoBackupFolder) ? DefaultFolder : s.AutoBackupFolder; }
         public class Entry { public string Path; public DateTime When; public long Bytes; }
         static string Tag(byte[] id) { return BitConverter.ToString(id, 0, 4).Replace("-", "").ToLowerInvariant(); }
+        public static string TagOf(byte[] id) { return Tag(id); }   // v2.26: the off-PC backup names its copies the same way
         // this vault's backups in the folder, newest first (another vault's backups there are never touched)
         public static List<Entry> List(string folder, byte[] vaultId)
         {
@@ -337,7 +341,7 @@ namespace HallowKeys
             var tx = new StackPanel();
             var h = new StackPanel { Orientation = Orientation.Horizontal };
             var ic = Icons.Make("shield-halved", 15, B("#F0BE5A")); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; h.Children.Add(ic);
-            h.Children.Add(new TextBlock { Text = "Don't lose access: " + (3 - st.Left) + " of 3 done", FontWeight = FontWeights.SemiBold, FontSize = 14 });
+            h.Children.Add(new TextBlock { Text = "Don't lose access: " + (Safety.State.Steps - st.Left) + " of " + Safety.State.Steps + " done", FontWeight = FontWeights.SemiBold, FontSize = 14 });
             tx.Children.Add(h);
             var line = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
             Action<bool, string> step = (ok, text) =>
@@ -346,18 +350,20 @@ namespace HallowKeys
                 var i2 = Icons.Make(ok ? "check" : "xmark", 12, ok ? B("#6ED28C") : Muted); i2.Margin = new Thickness(0, 0, 5, 0); i2.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(i2);
                 sp.Children.Add(new TextBlock { Text = text, Foreground = ok ? Muted : (Brush)FindResource("Text") }); line.Children.Add(sp);
             };
-            step(st.Recovery, "Recovery code saved"); step(st.Backup, "Backup or sync on"); step(st.Kit, st.HasSecretKey ? "Emergency Kit printed" : "Recovery sheet printed");
-            tx.Children.Add(line); d.Children.Add(tx);
+            step(st.Recovery, "Recovery code saved"); step(st.Backup, "Backup or sync on"); step(st.Offsite, "Off-PC backup"); step(st.Kit, st.HasSecretKey ? "Emergency Kit printed" : "Recovery sheet printed");
+            tx.Children.Add(line);
+            var due = OffsiteDueText(); if (due != null) tx.Children.Add(new TextBlock { Text = due, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });   // v2.26: the off-PC backup is overdue or failing
+            d.Children.Add(tx);
             DockPanel.SetDock(card, Dock.Top); main.Children.Add(card);
         }
 
         // ---- the page: the checklist, automatic backups, leaving NordPass
         UIElement SafetyPage()
         {
-            ScrollViewer sv; var sp = Page("Don't lose access", "Three things that make sure you can always get back into your vault - even with a dead drive, a forgotten master password or a new PC.", out sv);
+            ScrollViewer sv; var sp = Page("Don't lose access", "Four things that make sure you can always get back into your vault - even with a dead drive, a lost OneDrive account, a forgotten master password or a new PC.", out sv);
             var st = SafetyNow();
             var head = new StackPanel();
-            head.Children.Add(new TextBlock { Text = st.Done ? "All done - you can always get back in." : (3 - st.Left) + " of 3 done", FontWeight = FontWeights.SemiBold, FontSize = 15, Foreground = st.Done ? B("#6ED28C") : (Brush)FindResource("Text") });
+            head.Children.Add(new TextBlock { Text = st.Done ? "All done - you can always get back in." : (Safety.State.Steps - st.Left) + " of " + Safety.State.Steps + " done", FontWeight = FontWeights.SemiBold, FontSize = 15, Foreground = st.Done ? B("#6ED28C") : (Brush)FindResource("Text") });
             if (!st.Done) head.Children.Add(new TextBlock { Text = st.Snoozed ? "Reminders are paused until " + DateTime.Parse(S.SafetySnoozeUntil).ToString("d MMM") + "." : "Until these are done, Hallow Keys reminds you quietly at most once a day (never during a game).", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
             sp.Children.Add(Card(head));
             // 1. the recovery code
@@ -378,15 +384,19 @@ namespace HallowKeys
             var c2 = Step(sp, st.Backup, "2. Backup or sync on", st.BackupText + ".");
             if (st.BackupDetail.Length > 0) c2.Children.Add(new TextBlock { Text = st.BackupDetail, Foreground = B("#F0BE5A"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
             BackupControls(c2, true);
-            // 3. the Emergency Kit
-            var c3 = Step(sp, st.Kit, st.HasSecretKey ? "3. Emergency Kit printed (Secret Key)" : "3. Recovery sheet printed",
+            // 3. v2.26: the off-PC backup (a USB drive or the NAS)
+            var c3o = Step(sp, st.Offsite, "3. Off-PC backup", st.Offsite ? "An encrypted copy of your vault is outside this PC and outside OneDrive - it survives a lost cloud account, a dead PC or a stolen laptop." : "Sync isn't a backup: if you lose your OneDrive account, it goes with it. Keep an encrypted copy on a USB drive or your NAS too - Hallow Keys makes it by itself whenever the drive is plugged in.");
+            OffsiteControls(c3o, true);
+            // 4. the Emergency Kit
+            var c3 = Step(sp, st.Kit, st.HasSecretKey ? "4. Emergency Kit printed (Secret Key)" : "4. Recovery sheet printed",
                 st.Kit ? "Printed or written down. Keep it somewhere safe and offline - not on this PC." : st.HasSecretKey ? "The Emergency Kit has your Secret Key - you need it (with your master password) to open the vault on a new PC or from a backup. Print it and keep it with the recovery code." : "Print your recovery sheet and keep it somewhere safe and offline.");
+            KitAdvice(c3);   // v2.26: paper or a USB stick in a drawer - not OneDrive
             var r3 = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
-            if (st.HasSecretKey) { var pk = new Button { Content = "Show and print the Emergency Kit", Style = St(st.Kit ? "Btn" : "Accent"), Margin = new Thickness(0, 0, 8, 6) }; pk.Click += (s, e) => ShowKitAfterPassword(); r3.Children.Add(pk); }
+            if (st.HasSecretKey) { var pk = new Button { Content = "Print or save as PDF", Style = St(st.Kit ? "Btn" : "Accent"), Margin = new Thickness(0, 0, 8, 6), ToolTip = "Shows your Emergency Kit (after your master password) with Print and Save as PDF" }; pk.Click += (s, e) => ShowKitAfterPassword(); r3.Children.Add(pk); }
             if (!st.Kit)
             {
-                var mk = new Button { Content = "I've printed it / written it down", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6) };
-                mk.Click += (s, e) => { if (MessageBox.Show(this, (st.HasSecretKey ? "Is your Emergency Kit (Secret Key and recovery code)" : "Is your recovery sheet") + " printed or written down and kept somewhere safe, away from this PC?", "Emergency Kit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return; MarkKit(); ShowMain(); };
+                var mk = new Button { Content = "I've printed it / saved it offline", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6) };
+                mk.Click += (s, e) => { if (MessageBox.Show(this, (st.HasSecretKey ? "Is your Emergency Kit (Secret Key and recovery code)" : "Is your recovery sheet") + " printed, written down or saved on a USB stick - and kept somewhere safe, away from this PC and out of OneDrive?", "Emergency Kit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return; MarkKit(); ShowMain(); };
                 r3.Children.Add(mk);
             }
             c3.Children.Add(r3);
@@ -395,6 +405,7 @@ namespace HallowKeys
                 var later = new Button { Content = "Remind me in 7 days", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 10) };
                 later.Click += (s, e) => { S.SafetySnoozeUntil = DateTime.Now.AddDays(7).ToString("o"); S.Save(); ShowMain(); }; sp.Children.Add(later);
             }
+            LoseCloudCard(sp);   // v2.26: "If you lose OneDrive" - move sync, restore from a backup
             CompareSection(sp);
             return sv;
         }
@@ -648,7 +659,7 @@ namespace HallowKeys
         {
             if (Snap.On) return null;
             var st = SafetyNow(); if (!st.HasVault) return null;
-            return new Dictionary<string, object> { { "done", 3 - st.Left }, { "of", 3 }, { "lastBackup", st.LastBackup == null ? null : Family.Time(st.LastBackup.Value) } };   // counts and a date only
+            return new Dictionary<string, object> { { "done", Safety.State.Steps - st.Left }, { "of", Safety.State.Steps }, { "lastBackup", st.LastBackup == null ? null : Family.Time(st.LastBackup.Value) } };   // counts and a date only
         }
 
         // ---- developer snapshots (made-up data only)

@@ -199,6 +199,7 @@ namespace HallowKeys
                 var line = new TextBlock { Text = SyncText(), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = syncState == "synced" ? B("#6ED28C") : syncState == "off" ? Muted : B("#F0BE5A") };
                 st.Children.Add(line); box.Children.Add(st);
             }
+            if (S.SyncFolder.Length > 0) { var mv = new Button { Content = "Move sync to another folder...", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-8, 2, 0, 4), ToolTip = "If you lose OneDrive (or leave it): copies the sync files to a new folder, checks them and switches - the old folder is left as it is" }; mv.Click += (s, e) => MoveSyncDialog(null); box.Children.Add(mv); }   // v2.26
             PhoneSyncBox(box);   // v2.20: changes from your phone, and Set up a phone
             box.Children.Add(new TextBlock { Text = "Add another PC: install Hallow Keys there and click \"Open a synced vault\" on its first screen. You need the folder, your master password and your Secret Key - it's on your Emergency Kit. Your recovery code opens the vault without the Secret Key.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 8) });
             var kr = new StackPanel { Orientation = Orientation.Horizontal };
@@ -361,10 +362,13 @@ namespace HallowKeys
                 : "If you forget your master password, this code is the only way back in. It's shown only now. Print it (or write it down) and keep it somewhere safe and offline - not on this PC.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
             KitScreen(sp, code, secretKey, () => KitVisual(code, secretKey, S.SyncFolder));   // v2.18: compact on the screen; the print is unchanged
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+            KitAdvice(sp);   // v2.26: paper, or a USB stick in a drawer - not OneDrive
             var print = new Button { Content = "Print", Style = St("Accent"), Margin = new Thickness(0, 0, 8, 0) };
-            print.Click += (s, e) => { var pd = new PrintDialog(); if (pd.ShowDialog() == true) { var v = KitVisual(code, secretKey, S.SyncFolder); v.Measure(new Size(pd.PrintableAreaWidth, double.PositiveInfinity)); v.Arrange(new Rect(new Point(40, 40), v.DesiredSize)); pd.PrintVisual(v, kit ? "Hallow Keys Emergency Kit" : "Hallow Keys recovery sheet"); if (vault != null) { MarkKit(); if (code != null) MarkRecovery("kit"); } } };   // v2.14: printed = the checklist's step 3 (and 1 when the code is on it)
+            print.Click += (s, e) => PrintKitNow(w, code, secretKey);   // v2.14: printed = the checklist's kit step (and the recovery code when it's on it)
+            var pdf = new Button { Content = "Save as PDF", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "The same sheet as a PDF - for a USB stick you keep somewhere safe, or to print later (then delete it)" };
+            pdf.Click += (s, e) => SaveKitPdf(w, KitVisual(code, secretKey, S.SyncFolder), kit);   // v2.26
             var done = new Button { Content = "I've saved it", Style = St("Btn") }; done.Click += (s, e) => w.Close();
-            row.Children.Add(print); row.Children.Add(done); sp.Children.Add(row);
+            row.Children.Add(print); row.Children.Add(pdf); row.Children.Add(done); sp.Children.Add(row);
             w.Content = sp; Fit.Pin(w, sp, 1, 1);   // v2.18: the title and the buttons stay put; on a small screen the rest scrolls
             if (Snap.On) { Snap.Save(w, snapDir + "\\" + (kit ? (code != null ? "emergency-kit.png" : "emergency-kit-" + why + ".png") : "recovery.png"), 600, 0); return; }
             if (TestNoShow) { TestLog("emergency kit shown: " + why + (code != null ? " with recovery code" : "") + (kit ? " with Secret Key" : "")); return; }

@@ -190,6 +190,7 @@ namespace HallowKeys
         {
             ScrollViewer sv; var sp = Page("Settings", null, out sv);
             SyncCard(sp);          // v2.0
+            OffsiteCard(sp);       // v2.26: the off-PC backup
             TravelCard(sp);        // v2.1
             SiteIconsCard(sp);     // v2.1
             AuthCard(sp);          // v2.11: Hallow Authenticator

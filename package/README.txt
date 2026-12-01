@@ -9,6 +9,21 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.26 - WHAT IF I LOSE ONEDRIVE?
+- Off-PC backup (Settings, and Don't lose access): pick a USB drive (known by its serial number, whatever its
+  letter), your NAS or any folder. Whenever it's plugged in or reachable, Hallow Keys quietly writes a dated copy of
+  your vault - still encrypted, exactly as on this PC - checks it, and keeps the newest 10. Back up now any time;
+  never during a game. After 30 days without one, Don't lose access says it's due.
+- Move sync to another folder (Settings > Sync): if you lose OneDrive, pick Google Drive, Dropbox, your NAS or a USB
+  stick. Hallow Keys copies its sync files there, checks them, switches, and tells you what to do on your phone. The
+  old folder is left as it is - nothing is deleted.
+- Restore from a backup on the first screen: a backup from your USB drive or NAS becomes this PC's vault (master
+  password + Secret Key, or your recovery code) - for a new PC or after losing everything.
+- Don't lose access has 4 steps now, and the Emergency Kit has Print and Save as PDF. Keep it on paper or a USB
+  stick in a drawer - not in OneDrive.
+- Hallow Hub's checkup sees whether your only copy outside this PC is OneDrive, and its Open button goes straight
+  to Don't lose access.
+
 WHAT'S NEW IN 2.25 - AN AUTHENTICATOR IN HALLOW KEYS (WITH HALLOW KEYS FOR ANDROID 1.9)
 - Authenticator (in the sidebar): every 2FA code in your vault in one list - the code, a ring counting down, the
   name and account, search, favourites on top. Click a code to copy it; the next code shows in the last 10 seconds;

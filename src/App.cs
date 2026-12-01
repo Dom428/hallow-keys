@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.25.0.0")]
-[assembly: AssemblyFileVersion("2.25.0.0")]
+[assembly: AssemblyVersion("2.26.0.0")]
+[assembly: AssemblyFileVersion("2.26.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.25";
+        public const string Version = "2.26";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -177,6 +177,9 @@ namespace HallowKeys
                 var over = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Text = "Lost both? Start over" }; QuietLink(over);   // v2.11
                 over.MouseLeftButtonUp += (s, e) => StartOverDialog();
                 sp.Children.Add(over);
+                var rb = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Text = "Vault damaged or gone? Restore from a backup" }; QuietLink(rb);   // v2.26
+                rb.MouseLeftButtonUp += (s, e) => ShowRestoreStart();
+                sp.Children.Add(rb);
                 Loaded += (s, e) => pb.Focus(); Dispatcher.BeginInvoke(new Action(() => pb.Focus()), DispatcherPriority.Input);
             }
             else
@@ -194,6 +197,9 @@ namespace HallowKeys
                 var join = new TextBlock { Margin = new Thickness(0, 14, 0, 0), Text = "Already use Hallow Keys on another PC? Open a synced vault" }; QuietLink(join);   // v2.0
                 join.MouseLeftButtonUp += (s, e) => ShowAddDevice();
                 sp.Children.Add(join);
+                var rb = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Text = "Lost your PC or OneDrive? Restore from a backup (USB drive, NAS)" }; QuietLink(rb);   // v2.26
+                rb.MouseLeftButtonUp += (s, e) => ShowRestoreStart();
+                sp.Children.Add(rb);
             }
             sp.Children.Add(lockStatus);
             if (message != null) { lockStatus.Text = message; lockStatus.Foreground = Muted; }
@@ -297,7 +303,7 @@ namespace HallowKeys
         void Unlocked(Vault v)
         {
             masterWeak = pendingWeak; pendingWeak = false; GenHistory.KeepNow = GenHistory.Keep(S);   // v2.19
-            vault = v; unlockedAt = DateTime.UtcNow; WriteStatus(); ShowMain(); OnUnlocked(); AfterUnlock13(); AfterUnlock16(); AfterUnlock17(); AfterUnlock20(); AfterUnlock21(); AfterUnlock224();
+            vault = v; unlockedAt = DateTime.UtcNow; WriteStatus(); ShowMain(); OnUnlocked(); AfterUnlock13(); AfterUnlock16(); AfterUnlock17(); AfterUnlock20(); AfterUnlock21(); AfterUnlock224(); AfterUnlock226();
         }
         DateTime unlockedAt = DateTime.UtcNow;   // v2.14: when the vault was last unlocked (the idle auto-lock counts from here at the earliest)
         partial void OnUnlocked();
@@ -341,7 +347,7 @@ namespace HallowKeys
             {
                 case "ping": return "ok " + Family.Json(new Dictionary<string, object> { { "app", "Keys" }, { "version", Program.Version } });
                 case "status": return "ok " + OnUi(() => StatusJson());
-                case "open": return OnUi(() => { ShowFromTray(); return "ok"; });
+                case "open": return OnUi(() => { if (arg == "backup") return OpenBackupCmd(); ShowFromTray(); return "ok"; });   // v2.26: "open backup" = Don't lose access (Hub's family checkup)
                 case "menu": return OnUi(() => "ok " + Family.Json(new Dictionary<string, object> { { "app", "Keys" }, { "items", new List<object> {
                     new Dictionary<string, object> { { "id", "lock" }, { "label", "Lock now" }, { "enabled", vault != null } },
                     new Dictionary<string, object> { { "id", "generate" }, { "label", "Generate password" } } } } }));
@@ -350,6 +356,8 @@ namespace HallowKeys
                 case "authtest-startover": return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => StartOverNow(arg));   // v2.11: developer tests only (test folder)
                 case "safetytest-state": case "safetytest-check4": case "safetytest-checkall": case "safetytest-kit": case "safetytest-kitrec": case "safetytest-newcode": case "safetytest-folder": case "safetytest-backup": case "safetytest-verify": case "safetytest-remind": case "safetytest-snooze": case "safetytest-day": case "safetytest-import": case "safetytest-trash":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => SafetyTestCmd(cmd, arg));   // v2.14: developer tests only (test folder)
+                case "offsitetest-state": case "offsitetest-drive": case "offsitetest-target": case "offsitetest-usb": case "offsitetest-run": case "offsitetest-age": case "offsitetest-move": case "offsitetest-restore": case "offsitetest-kitpdf": case "offsitetest-kitprint": case "offsitetest-on": case "offsitetest-keep": case "offsitetest-error":
+                    return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OffsiteTestCmd(cmd, arg));   // v2.26: developer tests only (test folder)
                 case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OrgTestCmd(cmd, arg));   // v2.15: developer tests only (test folder)
                 case "afttest-state": case "afttest-set": case "afttest-instant": case "afttest-copy": case "afttest-code": case "afttest-lock": case "afttest-unlock":
@@ -382,7 +390,7 @@ namespace HallowKeys
             var t = Crash.LastTime();
             return Family.Json(new Dictionary<string, object> { { "app", "Keys" }, { "version", Program.Version }, { "updated", Family.Time(DateTime.Now) }, { "running", true },
                 { "locked", vault == null }, { "items", vault == null ? (object)null : Shown().Items.Count }, { "hallowIcon", hubHosts }, { "lastCrash", t == null ? null : Family.Time(t.Value) },
-                { "sync", SyncStatus() }, { "health", HealthStatus() }, { "safety", SafetyStatus() } });   // v2.0: sync state only - never a path, key or item; v2.8: health = counts only
+                { "sync", SyncStatus() }, { "health", HealthStatus() }, { "safety", SafetyStatus() }, { "offsite", OffsiteStatus() } });   // v2.26: offsite = the off-PC backup (numbers, times and fixed words only)   // v2.0: sync state only - never a path, key or item; v2.8: health = counts only
         }
         public void WriteStatus() { if (!Snap.On) Family.WriteStatus(StatusJson()); }
 

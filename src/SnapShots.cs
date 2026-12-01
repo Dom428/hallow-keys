@@ -55,6 +55,7 @@ namespace HallowKeys
             if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "223") { new MainWindow(false, true).Snap223(null); return; }   // v2.23: only the new pictures (test folder only)
             if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "224") { new MainWindow(false, true).Snap224(null); return; }   // v2.24
             if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "225") { new MainWindow(false, true).Snap225(null); return; }   // v2.25
+            if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "226") { new MainWindow(false, true).Snap226(null); return; }   // v2.26
             Action<MainWindow, string> save = (w, n) => Snap.Save(w, System.IO.Path.Combine(dir, n), 1060, 700);
             var w1 = new MainWindow(false, true); w1.snapVaultExists = true; w1.ShowLock(); save(w1, "lock.png");
             var w2 = new MainWindow(false, true); w2.snapVaultExists = false; w2.ShowLock(); save(w2, "create.png");

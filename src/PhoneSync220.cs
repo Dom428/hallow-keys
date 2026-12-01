@@ -235,6 +235,15 @@ namespace HallowKeys
                     if (kind == "url" && val.Trim().Length > 0 && Domain.Parse(val.Trim()) == null) return "\"" + label + "\" isn't a web address.";
                 }
             }
+            // v2.25 (Hallow Keys for Android 1.9): a 2FA code on its own always has its key - a new one brings it, an edit never empties it
+            if (type == Codes225.Type)
+            {
+                var l = it.ContainsKey("fields") ? ((ArrayList)it["fields"]).OfType<Dictionary<string, object>>().ToList() : new List<Dictionary<string, object>>();
+                var keyId = cur == null ? null : cur.Fields.Where(x => x.Key == "totp").Select(x => x.Id).FirstOrDefault();
+                var sent = l.FirstOrDefault(f => r.Op == "add" ? Str(f, "key") == "totp" : Str(f, "id") == keyId);
+                if (r.Op == "add" ? sent == null || Str(sent, "value").Trim().Length == 0 : sent != null && Str(sent, "value").Trim().Length == 0) return "A 2FA code needs its 2FA key.";
+                if (sent != null && Codes225.Problem(Str(sent, "value")) != null) return "A 2FA code needs its 2FA key.";
+            }
             return null;
         }
 

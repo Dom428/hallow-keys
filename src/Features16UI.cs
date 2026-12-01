@@ -34,6 +34,7 @@ namespace HallowKeys
                 if (string.IsNullOrEmpty(f.Value)) continue;
                 if (Passkeys.IsKeyField(it, f)) { PasskeyKeyRow(sp); continue; }   // v2.3: never shown or copied
                 var label = string.IsNullOrEmpty(f.Label) ? ItemTypes.KindName[f.Kind] : f.Label;
+                if (it.Type == Codes225.Type && f.Key == "totp") label = "2FA code";   // v2.25: the code it makes, not its key
                 bool seed = ItemTypes.IsSeed(it, f);
                 switch (f.Kind)
                 {
@@ -198,6 +199,12 @@ namespace HallowKeys
                     sp.Children.Add(new TextBlock { Text = f.Value.Length > 0 ? f.Value : "-", FontFamily = new FontFamily("Consolas"), TextWrapping = TextWrapping.Wrap, Foreground = f.Value.Length > 0 ? (Brush)FindResource("Text") : Muted });
                     continue;
                 }
+                if (e.Type == Codes225.Type && d.Key == "totp")   // v2.25: a 2FA code's key - typed, pasted or scanned like a login's 2FA box
+                {
+                    Label16(sp, "2FA (an otpauth:// link or the setup key)");
+                    var kb = new TextBox { Style = St("Field"), Text = f.Value, FontFamily = new FontFamily("Consolas") }; var cf = f; kb.TextChanged += (s, x) => cf.Value = kb.Text;
+                    sp.Children.Add(kb); ScanQrRow(sp, kb); continue;
+                }
                 Label16(sp, d.Label + (d.Hint.Length > 0 ? " (" + d.Hint + ")" : KindHint(d.Kind)) + (ItemTypes.IsSeed(e, f) ? " - never searched, not in the phone copy or CSV exports unless you allow it" : ""));
                 sp.Children.Add(ValueInput(e, f));
             }
@@ -312,8 +319,9 @@ namespace HallowKeys
                 if (string.IsNullOrWhiteSpace(f.Label)) f.Label = ItemTypes.KindName.ContainsKey(f.Kind) ? ItemTypes.KindName[f.Kind] : "Field";
                 f.Label = f.Label.Trim();
                 if (f.Kind == "date" && f.Value.Length > 0) { DateTime d; if (!Dates.TryParse(f.Value, out d)) return "\"" + f.Label + "\" isn't a date - use YYYY-MM-DD, e.g. 2030-04-17."; f.Value = d.ToString("yyyy-MM-dd"); }
-                if (f.Kind == "totp" && f.Value.Length > 0 && Totp.Parse(f.Value) == null) return "\"" + f.Label + "\" isn't an otpauth:// link or a valid 2FA setup key.";
+                if (f.Kind == "totp" && f.Value.Length > 0 && Totp.Parse(f.Value) == null && !(e.Type == Codes225.Type && f.Key == "totp")) return "\"" + f.Label + "\" isn't an otpauth:// link or a valid 2FA setup key.";
             }
+            var code225 = Codes225.Prepare(e); if (code225 != null) return code225;   // v2.25: a 2FA code always has a key it can use (and its name / account from the link)
             if (e.Type == "sshkey")
             {
                 var pub = ItemTypes.Val(e, "publicKey").Trim(); var priv = ItemTypes.Val(e, "privateKey");

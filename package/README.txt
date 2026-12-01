@@ -9,6 +9,20 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.25 - AN AUTHENTICATOR IN HALLOW KEYS (WITH HALLOW KEYS FOR ANDROID 1.9)
+- Authenticator (in the sidebar): every 2FA code in your vault in one list - the code, a ring counting down, the
+  name and account, search, favourites on top. Click a code to copy it; the next code shows in the last 10 seconds;
+  "Hide codes" shows dots until you click.
+- 2FA codes without a login: Add a code - scan the QR code on your screen, a copied QR picture, an otpauth:// link
+  or the setup key. They sync, go to the Trash like any item and show on your phone (Hallow Keys for Android 1.9 can
+  add and change them too). Steam Guard codes stay in the Steam app.
+- Import from Hallow Authenticator (its backup file and password) or a Google Authenticator export: each code goes
+  into its login, the rest become 2FA codes on their own; codes you already have are left alone.
+- Hallow Browser 1.28.3 shows which saved website matched ("microsoft.com - saved for chatgpt.com"), and Organize
+  for me says when a merge would add another site to a login.
+- Hallow Keys 2.24 still opens the vault (it shows a 2FA code on its own as a plain item with its code) and refuses
+  the phone's new codes with a reason the phone shows.
+
 WHAT'S NEW IN 2.24 - YOUR PHONE DOES MORE (WITH HALLOW KEYS FOR ANDROID 1.8)
 - Passkeys made on your phone: Hallow Keys for Android saves the passkeys sites and apps ask for, and this PC checks
   each one (the site, the ids, the key pair) before it joins your vault - then your browsers here can use it too.

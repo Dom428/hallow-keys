@@ -70,6 +70,9 @@ namespace HallowKeys
                 Fields = new[] { new FieldDef("kind", "Kind of document", "text") { Hint = "Contract, insurance policy, certificate..." }, F("number", "Reference number", "text"), F("issuer", "Issued by", "text"), F("issued", "Issued on", "date"), Exp("expires", "Expires") } },
             new TypeDef { Id = "wallet", Name = "Crypto wallet", Lower = "crypto wallet", Plural = "Crypto wallets", Icon = "wallet", Sub = new[] { "app", "network" }, Dupe = new[] { "address", "seed" },
                 Fields = new[] { F("app", "Wallet app", "text"), F("network", "Network / coin", "text"), F("address", "Receiving address", "text"), F("seed", "Recovery (seed) phrase", "secretnote"), F("password", "Wallet password / PIN", "hidden") } },
+            // v2.25: a 2FA code without a login (the Authenticator, Auth225.cs) - its key is a 2FA field, so Hallow Keys 2.24 and the phone's 1.8 show its live code too
+            new TypeDef { Id = "authenticator", Name = "2FA code", Lower = "2FA code", Plural = "2FA codes", Icon = "shield-halved", Sub = new[] { "account" }, Dupe = new[] { "totp" },
+                Fields = new[] { F("totp", "2FA key", "totp"), F("account", "Account", "text"), F("url", "Website", "url") } },
         };
         // v2.3: passkeys are made by websites (through the extension), never typed in - only the names can be changed
         public static readonly TypeDef PasskeyType = new TypeDef { Id = "passkey", Name = "Passkey", Lower = "passkey", Plural = "Passkeys", Icon = "fingerprint", Sub = new[] { "userName", "rpId" }, Dupe = new[] { "credentialId" },

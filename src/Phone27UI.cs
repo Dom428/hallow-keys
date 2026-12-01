@@ -118,6 +118,7 @@ namespace HallowKeys
             Snap222(w);   // v2.22
             Snap223(w);   // v2.23
             Snap224(w);   // v2.24
+            Snap225(w);   // v2.25
         }
     }
 }

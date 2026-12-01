@@ -274,6 +274,10 @@ namespace HallowKeys
                         box.Children.Add(new TextBlock { Text = (first ? "Kept:  " : "To the Trash:  ") + it.Title + "  -  " + (it.Host ?? "") + "  -  changed " + Lower1(WhenText(it.Updated)) + (it.Totp.Length > 0 ? "  -  2FA" : "") + (it.Files.Count > 0 ? "  -  " + it.Files.Count + " file(s)" : ""), Foreground = first ? (Brush)FindResource("Text") : Muted, Margin = new Thickness(60, 1, 0, 1), TextTrimming = TextTrimming.CharacterEllipsis });
                         first = false;
                     }
+                    // v2.25: a copy saved for another site too: merging adds that site to the kept login - said out loud, never silently
+                    var keepIt = prop.Items.OrderByDescending(x => x.Updated).First(); var extraSites = SiteNote225.Added(keepIt, prop.Items.Where(x => x != keepIt));
+                    if (extraSites.Count > 0)
+                        box.Children.Add(new TextBlock { Text = "Also adds " + string.Join(", ", extraSites) + " to your " + string.Join(" / ", SiteNote225.Sites(keepIt).Take(2)) + " login (a copy has it saved) - untick if that site isn't this account.", Foreground = B("#F0BE5A"), Margin = new Thickness(60, 4, 0, 1), TextWrapping = TextWrapping.Wrap });
                     sp.Children.Add(Card(box));
                 }
             }

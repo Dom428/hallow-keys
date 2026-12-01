@@ -28,6 +28,7 @@ namespace HallowKeys
             else if (v == "organize") { dock.Children.Add(OrganizePage()); handled = true; }   // v2.15
             else if (v == "autofill") { dock.Children.Add(AutofillPage()); handled = true; }   // v2.16
             else if (v == "fixsites") { dock.Children.Add(FixSitesPage()); handled = true; }   // v2.23
+            else if (v == "codes") { dock.Children.Add(AuthPage()); handled = true; }   // v2.25
         }
         partial void SnapExtra2(Action<MainWindow, string> save)
         {

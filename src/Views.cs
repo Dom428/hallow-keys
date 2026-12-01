@@ -60,6 +60,7 @@ namespace HallowKeys
             };
             navBtn("all", "vault", "Vault", items.Count);
             navBtn("fav", "star", "Favourites", items.Count(i => i.Favorite));
+            navBtn("codes", "clock", "Authenticator", AuthCount());   // v2.25: every 2FA code in one list (Auth225UI.cs)
             navBtn("trash", "trash-can", "Trash", scope.Trash.Count);
             // folders, with a + to make one
             var fh = new DockPanel { Margin = new Thickness(10, 14, 2, 2) };
@@ -93,6 +94,7 @@ namespace HallowKeys
             toast = new TextBlock { Margin = new Thickness(16, 6, 16, 8), Foreground = B("#6ED28C"), TextTrimming = TextTrimming.CharacterEllipsis };
             DockPanel.SetDock(toast, Dock.Bottom); dock.Children.Add(toast);
             // ---- pages
+            if (view != "codes") authShown.Clear();   // v2.25: codes revealed with "Hide codes" on are hidden again once you leave
             if (view == "health") dock.Children.Add(WatchPage());
             else if (view == "generator") dock.Children.Add(genHistoryView && vault != null ? GenHistoryPage() : GeneratorPage(null));   // v2.19: its History
             else if (view == "transfer") dock.Children.Add(TransferPage());

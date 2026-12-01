@@ -9,7 +9,7 @@
 //    older than 90 days. Nothing new is ever fetched for this.
 //  - Which Hallow Keys each PC runs ("Pcs": device, name, version, last seen, what it accepts from a phone), so the phone can say plainly
 //    "update Hallow Keys on your PC" before it makes something an older PC would refuse (PhoneLevel 2 = passkeys made on the phone, the
-//    other kinds of item, your own fields, Not a website).
+//    other kinds of item, your own fields, Not a website; 3 = 2.25: 2FA codes on their own, Auth225.cs).
 // Older versions keep these lists untouched as data they don't know (VaultData is extensible), and never need them.
 using System;
 using System.Collections.Generic;
@@ -52,7 +52,7 @@ namespace HallowKeys
 
     public static class Shared224
     {
-        public const int PhoneLevel = 2;           // 1 = 2.22 / 2.23 (passkey adds only, never written down); 2 = 2.24
+        public const int PhoneLevel = 3;           // 1 = 2.22 / 2.23 (passkey adds only, never written down); 2 = 2.24; 3 = 2.25 (2FA codes on their own)
         public const int MaxMarks = 5000, MaxSites = 200, MaxOrigins = 64, MaxPcs = 20;
         public const string HintPrefix = "site:";
 

@@ -271,7 +271,7 @@ namespace HallowKeys
                     if (Autofill.Off(Prefs(), "login") != null) return Json(new Dictionary<string, object> { { "ok", true }, { "off", true }, { "msg", Autofill.Off(Prefs(), "login") }, { "items", new List<object>() } });   // v2.16
                     bool codesOn = Autofill.Off(Prefs(), "totp") == null;
                     var list = shown.Where(matches).OrderByDescending(i => i.Urls.Any(u => Domain.HostOf(u) == host)).ThenBy(i => i.Title)
-                        .Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "totp", codesOn && Totp.Parse(i.Totp) != null } }).Take(30).ToList();
+                        .Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "totp", codesOn && Totp.Parse(i.Totp) != null }, { "matched", MatchedHost(i, url, host) } }).Take(30).ToList();   // v2.25: which saved website matched
                     var mr = new Dictionary<string, object> { { "ok", true }, { "items", list } };
                     if (B(m, "learn")) { var ns = NoSiteForPage(shown, url); if (ns != null) mr["nosite"] = ns; }   // v2.23: a login without a website that looks like this page (asked for by the popup only)
                     return Json(mr);

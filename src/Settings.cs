@@ -84,6 +84,7 @@ namespace HallowKeys
         [DataMember] public bool PhoneChanges = true;                // v2.20: apply changes from Hallow Keys for Android (sealed records in the sync folder) - on: only someone who can open the vault can make them
         // v2.23: learn as you go - offer (in the extension's popup / Hallow Browser) to add the page's website to a login that has none; the Vault page's "Fix missing websites" card hidden until
         [DataMember] public bool LearnSites = true;
+        [DataMember] public bool AuthHide = false;                   // v2.25: the Authenticator hides codes until you click one (off by default; a settings file without it reads as off)
         [DataMember] public string FixSitesCardUntil = "";
         [OnDeserializing] void D(StreamingContext c) { LearnSites = true; FixSitesCardUntil = ""; SafetyRecovery = SafetyRecoveryHow = SafetyKit = SafetySnoozeUntil = SafetyLastReminder = SafetyDoneAt = ""; AutoBackupOn = true; AutoBackupFolder = ""; AutoBackupKeep = 14; LastAutoBackup = LastAutoBackupHash = AutoBackupError = LastBackupTest = LastBackupTestResult = "";Look = "follow"; AutoLockMinutes = 5; LockOnSleep = true; TrayOnClose = true; UseHallowIcon = true; UseHallowAccent = true; OldDays = 365; LastCrashShown = ""; LastUpdateCheck = ""; GenLength = 20; GenLower = GenUpper = GenDigits = GenSymbols = GenAvoid = true; GenWordCount = 5; LastLeakCheck = ""; QuickSearchKey = false; QuickSearchCombo = "Ctrl+Shift+Space"; DesktopFill = false; DesktopFillCombo = ""; ExpiryReminders = true; ExpiryDays = 30; WatchWeekly = false; LastWatchUpdate = ""; SyncOn = false; SyncFolder = ""; LastSync = ""; SshKeyIds = new System.Collections.Generic.List<string>(); ApproveMinutes = 10; ListSort = OrganizeCardUntil = ""; ListSortDesc = false; HintsOff = new System.Collections.Generic.List<string>(); ClipSeconds = 20; FillLogins = FillTotp = FillCards = SaveNew = SaveUpdate = true; FillContacts = InstantLogin = InstantLoginAll = HelloTwoStep = false; GenHistoryKeep = 100; WeakMasterSnoozeUntil = ""; PhoneChanges = true; }
         [OnDeserialized] void After26(StreamingContext c) { if (SshKeyIds == null) SshKeyIds = new System.Collections.Generic.List<string>(); if (HintsOff == null) HintsOff = new System.Collections.Generic.List<string>(); if (ListSort == null) ListSort = ""; if (OrganizeCardUntil == null) OrganizeCardUntil = ""; if (WeakMasterSnoozeUntil == null) WeakMasterSnoozeUntil = ""; if (FixSitesCardUntil == null) FixSitesCardUntil = ""; }
@@ -122,9 +123,11 @@ namespace HallowKeys
         public static int ClearSeconds = 20;
         public static string ClearText { get { return Autofill.Duration(ClearSeconds); } }   // v2.16: "20 seconds", "1 minute"
         public static event Action Copied;
+        public static Func<string, bool> Sink;   // v2.25: tests only (with a test folder): where a copy goes instead of the clipboard
         public static bool Copy(string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
+            if (Sink != null && KeysSettings.TestDir != null) { if (!Sink(text)) return false; if (Copied != null) try { Copied(); } catch { } return true; }   // v2.25: tests (a test folder only) never touch the real clipboard
             var d = new DataObject();
             d.SetData(DataFormats.UnicodeText, text);
             d.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream(new byte[] { 0, 0, 0, 0 }));   // clipboard managers / history: skip this

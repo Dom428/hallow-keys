@@ -91,7 +91,7 @@ namespace HallowKeys
             string url = null; try { var d = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(reply.Substring(3)); url = d["url"] as string; } catch { }
             if (url == null) { Toast("Hallow Remote didn't give a link back.", true); return; }
             try { Clipboard.SetText(url); } catch { }
-            MessageBox.Show(this, "The link is on the clipboard:\n\n" + url + "\n\nIt opens ONCE, until " + DateTime.Now.AddHours(n).ToString("d MMM HH:mm") + ". Passphrase (send it another way):\n\n    " + pass, "Hallow Keys - share link", MessageBoxButton.OK);
+            Dlg.Info(this, "The link is on the clipboard", "It opens ONCE, until " + DateTime.Now.AddHours(n).ToString("d MMM HH:mm") + ". Send the passphrase another way - not with the link.", "Link:  " + url + "\n\nPassphrase:  " + pass, mono: true);
             AddActivity("share", "made a one-time link for \"" + it.Title + "\" (" + n + " h)");
         }
 

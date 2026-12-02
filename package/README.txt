@@ -9,6 +9,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.26.3 - QUESTIONS INSIDE THE APP
+- Every question and message (delete for good, empty trash, exports, a new recovery code and the rest) is now
+  Hallow Keys' own dialog: the window dims and a card asks, in light and dark - no more plain Windows boxes.
+- Buttons say what they do ("Delete for good" / "Cancel") instead of Yes / No. The safe one is focused, so Enter
+  or Esc never deletes anything by accident; permanent actions are red. The questions themselves are unchanged.
+
 WHAT'S NEW IN 2.26.2 - A BETTER-LOOKING AUTHENTICATOR
 - Each 2FA code is a card: the site's icon, the name and account, the code in big grouped digits with a Copy
   button, the next code in the last 10 seconds and a bigger countdown ring (amber in the last 5 seconds).

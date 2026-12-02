@@ -55,7 +55,7 @@ namespace HallowKeys
             var empty = new Button { Content = "Empty trash", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
             empty.Click += (s, e) =>
             {
-                if (MessageBox.Show(this, "Delete the " + trash.Count + " item" + (trash.Count == 1 ? "" : "s") + " in the trash for good?\n\nThis can't be undone (only the previous save, vault.hkvault.bak, still has them until the next change).", "Empty trash", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                if (!Dlg.Confirm(this, "Delete the " + trash.Count + " item" + (trash.Count == 1 ? "" : "s") + " in the trash for good?", "This can't be undone (only the previous save, vault.hkvault.bak, still has them until the next change).", "Empty trash", "Cancel", true)) return;
                 foreach (var i in trash.ToList()) Organize.DeleteForever(vault.Data, i);
                 SaveVault("The trash is empty."); ShowMain();
             };
@@ -69,7 +69,7 @@ namespace HallowKeys
                 var df = new Button { Content = "Delete forever", Style = St("Btn") };
                 df.Click += (s, e) =>
                 {
-                    if (MessageBox.Show(this, "Delete \"" + item.Title + "\" for good? This can't be undone.", "Hallow Keys", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                    if (!Dlg.Confirm(this, "Delete \"" + item.Title + "\" for good?", "This can't be undone.", "Delete for good", "Cancel", true)) return;
                     Organize.DeleteForever(vault.Data, item); SaveVault("Deleted for good."); ShowMain();
                 };
                 bs.Children.Add(rs); bs.Children.Add(df); DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs);
@@ -142,7 +142,7 @@ namespace HallowKeys
             var clear = new Button { Content = "Clear history", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
             clear.Click += (s, e) =>
             {
-                if (MessageBox.Show(this, "Forget the " + it.OldPasswords.Count + " old password" + (it.OldPasswords.Count == 1 ? "" : "s") + " of \"" + it.Title + "\"?", "Hallow Keys", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                if (!Dlg.Confirm(this, "Forget the " + it.OldPasswords.Count + " old password" + (it.OldPasswords.Count == 1 ? "" : "s") + " of \"" + it.Title + "\"?", "", "Forget " + (it.OldPasswords.Count == 1 ? "it" : "them"), "Cancel", true)) return;
                 Organize.ClearHistory(it); it.Updated = DateTime.Now; SaveVault("Password history cleared."); ShowDetail();
             };
             sp.Children.Add(clear);
@@ -167,7 +167,7 @@ namespace HallowKeys
         }
         void ExportCsv()
         {
-            if (MessageBox.Show(this, "A CSV export is NOT encrypted.\n\nEvery password, card number, note and 2FA key in your vault will be readable by anyone - and any program - that can open the file. Cloud sync, backups and the Recycle Bin can keep copies of it.\n\nOnly do this to move to another password manager, keep the file off cloud folders, and delete it as soon as you've imported it.\n\nExport everything as plain text?", "Plain CSV export", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Export everything as plain text?", "A CSV export is NOT encrypted.\n\nEvery password, card number, note and 2FA key in your vault will be readable by anyone - and any program - that can open the file. Cloud sync, backups and the Recycle Bin can keep copies of it.\n\nOnly do this to move to another password manager, keep the file off cloud folders, and delete it as soon as you've imported it.", "Export as plain text", "Cancel", true, tone: "warning")) return;
             // v1.6: crypto wallets' recovery phrases stay out unless you tick the box
             int wallets = ExportData().Items.Count(i => i.Type == "wallet" && ItemTypes.Val(i, "seed").Length > 0); bool seeds;
             var pw = Ask.Password(this, "Plain CSV export", "Type your master password to confirm it's you:", wallets > 0 ? "Also put the recovery (seed) phrase" + (wallets == 1 ? " of 1 crypto wallet" : "s of " + wallets + " crypto wallets") + " in the file. Anyone with a recovery phrase can empty that wallet - leave this off unless you really need it." : null, out seeds);
@@ -207,7 +207,7 @@ namespace HallowKeys
             hotkeyRetry.Start();
             PreviewKeyDown += (s, e) =>
             {
-                if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && vault != null && !capturingKey) { e.Handled = true; OpenSearch(); }
+                if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && vault != null && !capturingKey && !Dlg.IsOpen(this)) { e.Handled = true; OpenSearch(); }
             };
         }
         void ApplyHotkey()

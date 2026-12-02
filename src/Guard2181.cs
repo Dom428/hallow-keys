@@ -109,7 +109,8 @@ namespace HallowKeys
             var h = GetStdHandle(-12);
             bool redirected = h != IntPtr.Zero && h != new IntPtr(-1);
             if (redirected) { try { using (var e = new StreamWriter(Console.OpenStandardError())) e.WriteLine(why); } catch { } }
-            else if (!quiet) { try { System.Windows.MessageBox.Show(why, "Hallow Keys - test build", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning); } catch { } }
+            else if (!quiet) { try { System.Windows.MessageBox.Show(   // last resort, allowed: no Application or theme yet (see Dialog2263.cs)
+                why, "Hallow Keys - test build", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning); } catch { } }
             return ExitRefused;
         }
     }

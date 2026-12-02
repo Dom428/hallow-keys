@@ -281,7 +281,7 @@ namespace HallowKeys
         string WriteKitPdf(string path, FrameworkElement visual, Window ask)
         {
             var risky = KitOutput.Risky(path, S.SyncFolder);
-            if (risky != null && ask != null && MessageBox.Show(ask, "That folder is in " + risky + ".\n\nYour Emergency Kit holds your Secret Key and recovery code. If you lose your " + (risky == "your sync folder" ? "cloud" : risky) + " account it's gone with it - and anyone who gets into that account gets the kit. A USB stick in a drawer, or paper, is the place for it.\n\nSave it there anyway?", "Emergency Kit", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return "error cancelled";
+            if (risky != null && ask != null && !Dlg.Confirm(ask, "That folder is in " + risky, "Your Emergency Kit holds your Secret Key and recovery code. If you lose your " + (risky == "your sync folder" ? "cloud" : risky) + " account it's gone with it - and anyone who gets into that account gets the kit. A USB stick in a drawer, or paper, is the place for it.\n\nSave it there anyway?", "Save it there", "Cancel", tone: "warning")) return "error cancelled";
             try { var b = KitOutput.Pdf(visual); File.WriteAllBytes(path, b); TestLog("kit pdf saved" + (risky != null ? " (in " + risky + ")" : "")); return "ok " + Family.Json(new Dictionary<string, object> { { "bytes", b.Length }, { "risky", risky } }); }
             catch (Exception e) { return "error " + e.Message; }
         }

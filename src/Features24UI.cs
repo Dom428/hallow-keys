@@ -121,12 +121,12 @@ namespace HallowKeys
             var code = Ask.Text(this, "Add a member to \"" + sharedOpen.Name + "\"", "Paste their member card (it starts with HKM1-; they find it on their Sharing page).", "Member card"); if (code == null) return;
             string why; var c = Members.Parse(code, out why); if (c == null) { Toast(why, true); return; }
             if (sharedOpen.Has(c.Id)) { Toast(c.Name + " is already a member."); return; }
-            if (!Snap.On && MessageBox.Show(this, "Add " + c.Name + "?\n\nAsk them to read out the fingerprint on their Sharing page. It must be exactly:\n\n    " + c.Fingerprint + "\n\nIf it's different, someone may have swapped the card - don't add it.", "Check the fingerprint", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (!Snap.On && !Dlg.Confirm(this, "Add " + c.Name + "?", "Check the fingerprint: ask them to read out the one on their Sharing page. It must be exactly this - if it's different, someone may have swapped the card, so don't add it.", "It matches - add", "Cancel", details: c.Fingerprint, mono: true)) return;
             sharedOpen.AddMember(c); SaveShared(c.Name + " can open \"" + sharedOpen.Name + "\" now (once the folder is shared with them and synced)."); ShowMain();
         }
         void RemoveMember(SharedMember m)
         {
-            if (MessageBox.Show(this, "Remove " + m.Name + " from \"" + sharedOpen.Name + "\"?\n\nThe shared vault gets a new key that " + m.Name + " doesn't have, so they can't read anything added or changed after this. But anything they could already see, they may have kept a copy of - change those passwords if that matters.", "Remove member", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Remove " + m.Name + " from \"" + sharedOpen.Name + "\"?", "The shared vault gets a new key that " + m.Name + " doesn't have, so they can't read anything added or changed after this. But anything they could already see, they may have kept a copy of - change those passwords if that matters.", "Remove member", "Cancel", true)) return;
             sharedOpen.RemoveMember(m.Id, DateTime.Now); SaveShared(m.Name + " was removed and the shared vault has a new key."); ShowMain();
         }
 
@@ -209,7 +209,7 @@ namespace HallowKeys
                 var cp = new Button { Content = "Copy to my vault", Style = St("Btn"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
                 cp.Click += (s, e) => { var c = ItemTypes.Clone(it, true); c.Sync = null; c.VaultId = null; Vaults.Put(c, Vaults.DefaultFor(vault.Data, curVault, Travel)); vault.Data.Items.Add(c); SaveVault("\"" + it.Title + "\" was copied into your vault."); ShowMain(); };
                 var rm = new Button { Content = "Remove", Style = St("Btn"), Padding = new Thickness(8, 2, 8, 2) };
-                rm.Click += (s, e) => { if (MessageBox.Show(this, "Remove \"" + it.Title + "\" from the shared vault for everyone?", "Shared vault", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return; SharedVaults.Delete(f.Data, it, Device.Id); SaveShared("Removed from the shared vault."); ShowMain(); };
+                rm.Click += (s, e) => { if (!Dlg.Confirm(this, "Remove \"" + it.Title + "\" from the shared vault for everyone?", "", "Remove for everyone", "Cancel", true)) return; SharedVaults.Delete(f.Data, it, Device.Id); SaveShared("Removed from the shared vault."); ShowMain(); };
                 b2.Children.Add(cp); b2.Children.Add(rm); DockPanel.SetDock(b2, Dock.Right); row.Children.Add(b2);
                 var ic = Icons.Make(ItemTypes.Icon(it.Type), 13, Muted); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); row.Children.Add(ic);
                 var sub = Subtitle(it); row.Children.Add(new TextBlock { Text = it.Title + (sub.Length > 0 ? "  -  " + sub : ""), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });

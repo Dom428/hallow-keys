@@ -22,8 +22,8 @@ namespace HallowKeys
         bool ConfirmSeed(string what)
         {
             if (Snap.On) return false;
-            return MessageBox.Show(this, what + " the recovery phrase?\n\nAnyone who sees it - over your shoulder, in a screen share, a recording or a photo - can take everything in this wallet. Make sure nobody is watching.",
-                "Recovery phrase", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+            return Dlg.Confirm(this, what + " the recovery phrase?", "Anyone who sees it - over your shoulder, in a screen share, a recording or a photo - can take everything in this wallet. Make sure nobody is watching.",
+                what + " it", "Cancel", tone: "warning");
         }
 
         // ---- details
@@ -104,7 +104,7 @@ namespace HallowKeys
             var clear = new Button { Content = "Clear field history", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
             clear.Click += (s, e) =>
             {
-                if (MessageBox.Show(this, "Forget the " + n + " old value" + (n == 1 ? "" : "s") + " of \"" + it.Title + "\"'s hidden fields?", "Hallow Keys", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                if (!Dlg.Confirm(this, "Forget the " + n + " old value" + (n == 1 ? "" : "s") + " of \"" + it.Title + "\"'s hidden fields?", "", "Forget " + (n == 1 ? "it" : "them"), "Cancel", true)) return;
                 foreach (var f in it.Fields) { f.Old.Clear(); f.OldDates.Clear(); }
                 it.Updated = DateTime.Now; SaveVault("Field history cleared."); ShowDetail();
             };
@@ -216,7 +216,7 @@ namespace HallowKeys
                     var b = bits; var g = new Button { Content = "Generate RSA " + b, Style = St("Btn"), Margin = new Thickness(0, 0, 6, 4), ToolTip = "A new RSA key made by Windows (CNG), in OpenSSH's format. Ed25519 keys can be pasted but not made here." };
                     g.Click += (s, a) =>
                     {
-                        if ((ItemTypes.Val(e, "privateKey").Length > 0 || ItemTypes.Val(e, "publicKey").Length > 0) && MessageBox.Show(this, "Replace this item's key with a new one?", "SSH key", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                        if ((ItemTypes.Val(e, "privateKey").Length > 0 || ItemTypes.Val(e, "publicKey").Length > 0) && !Dlg.Confirm(this, "Replace this item's key with a new one?", "", "Replace the key", "Cancel", true)) return;
                         string priv, pub; SshKeys.GenerateRsa(b, "hallow-keys", out priv, out pub);
                         foreach (var fl in editorFields.ToList()) fl();   // keep what was typed in the other boxes
                         ItemTypes.Set(e, "privateKey", priv); ItemTypes.Set(e, "publicKey", pub); PrepareFields(e);
@@ -257,7 +257,7 @@ namespace HallowKeys
                     var up = new Button { Content = "\u2191", Style = St("Btn"), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(4, 0, 0, 0), ToolTip = "Move up", IsEnabled = idx > 0 }; up.Click += (s, a) => move(-1);
                     var down = new Button { Content = "\u2193", Style = St("Btn"), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(4, 0, 0, 0), ToolTip = "Move down", IsEnabled = idx < mine.Count - 1 }; down.Click += (s, a) => move(1);
                     var rm = new Button { Content = "x", Style = St("Btn"), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(4, 0, 0, 0), ToolTip = "Remove this field" };
-                    rm.Click += (s, a) => { if (!string.IsNullOrEmpty(f.Value) && MessageBox.Show(this, "Remove the field \"" + f.Label + "\" and its value?", "Hallow Keys", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return; e.Fields.Remove(f); fill(); };
+                    rm.Click += (s, a) => { if (!string.IsNullOrEmpty(f.Value) && !Dlg.Confirm(this, "Remove the field \"" + f.Label + "\" and its value?", "", "Remove field", "Cancel", true)) return; e.Fields.Remove(f); fill(); };
                     bs.Children.Add(up); bs.Children.Add(down); bs.Children.Add(rm); DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs);
                     var kind = new TextBlock { Text = (ItemTypes.KindName.ContainsKey(f.Kind) ? ItemTypes.KindName[f.Kind] : f.Kind) + KindHint(f.Kind), Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
                     DockPanel.SetDock(kind, Dock.Right); row.Children.Add(kind);
@@ -428,7 +428,7 @@ namespace HallowKeys
                 var ren = new Button { Content = "Rename", Style = St("Btn"), Margin = new Thickness(0, 0, 6, 0) };
                 ren.Click += (s, e) => { var n = Ask.Text(this, "Rename template", "A new name for \"" + tpl.Name + "\":", "Name"); if (string.IsNullOrWhiteSpace(n)) return; tpl.Name = n.Trim(); SaveVault("Template renamed."); ShowMain(); };
                 var del = new Button { Content = "Delete template", Style = St("Btn") };
-                del.Click += (s, e) => { if (MessageBox.Show(this, "Delete the template \"" + tpl.Name + "\"? Items made from it stay as they are.", "Hallow Keys", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return; vault.Data.Templates.Remove(tpl); SaveVault("Template deleted."); ShowMain(); };
+                del.Click += (s, e) => { if (!Dlg.Confirm(this, "Delete the template \"" + tpl.Name + "\"?", "Items made from it stay as they are.", "Delete template", "Cancel", true)) return; vault.Data.Templates.Remove(tpl); SaveVault("Template deleted."); ShowMain(); };
                 bs.Children.Add(ren); bs.Children.Add(del); DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs);
                 var ic = Icons.Make(ItemTypes.Icon(tpl.Type), 14, Muted); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(ic);
                 row.Children.Add(new TextBlock { Text = tpl.Name + "  -  " + ItemTypes.Name(tpl.Type) + ", " + tpl.Fields.Count + " field" + (tpl.Fields.Count == 1 ? "" : "s"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });

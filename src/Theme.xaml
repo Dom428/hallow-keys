@@ -141,6 +141,13 @@
         <Setter Property="Foreground" Value="#1A0E04"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
+    <!-- v2.26.3: Keys' own dialogs - the red button for a permanent / destructive action ("Delete for good"); white text in both looks -->
+    <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Btn}">
+        <Setter Property="Background" Value="#C23B45"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
     <!-- v2.17 (from Hallow Hub 2.28): a ghost button - no fill or line, a soft veil under the mouse (secondary actions) -->
     <Style x:Key="Ghost" TargetType="ButtonBase">
         <Setter Property="Foreground" Value="#CFC8DC"/>

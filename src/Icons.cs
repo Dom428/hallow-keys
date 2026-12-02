@@ -30,6 +30,7 @@ namespace HallowKeys
             { "Open Expiring", "hourglass-half" }, { "Rename", "pen" }, { "Delete template", "trash-can" }, { "Clear field history", "xmark" },
             { "Favourite", "star" }, { "Unfavourite", "star" },   // v2.17
             { "Add code", "plus" },   // v2.26.2: the Authenticator's "+ Add code"
+            { "Delete for good", "trash-can" },   // v2.26.3: Keys' own dialogs
         };
         static readonly string[][] Prefixes = { new[] { "Update to", "download" }, new[] { "Show password history", "clock-rotate-left" }, new[] { "Hide password history", "clock-rotate-left" },
             new[] { "Show field history", "clock-rotate-left" }, new[] { "Hide field history", "clock-rotate-left" }, new[] { "Generate RSA", "key" } };

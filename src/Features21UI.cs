@@ -313,7 +313,7 @@ namespace HallowKeys
         // keys in the list: Up/Down pick (also from the search box), Space ticks, Ctrl+A ticks all, Delete trashes, Esc unticks / closes the panel
         void ListKeys(object sender, KeyEventArgs e)
         {
-            if (vault == null || listPanel == null || capturingKey || editing != null) return;
+            if (vault == null || listPanel == null || capturingKey || editing != null || Dlg.IsOpen(this)) return;   // v2.26.3: not while a dialog asks
             var focus = Keyboard.FocusedElement; bool inSearch = search != null && focus == search;
             bool inText = focus is TextBox || focus is PasswordBox || focus is ComboBox || focus is ComboBoxItem;
             if ((e.Key == Key.Down || e.Key == Key.Up) && (inSearch || !inText)) { MoveSelection(e.Key == Key.Down ? 1 : -1); e.Handled = true; }
@@ -389,7 +389,7 @@ namespace HallowKeys
         void BulkTrash()
         {
             var list = PickedItems(); if (list.Count == 0) return;
-            if (MessageBox.Show(this, "Move " + list.Count + " item" + (list.Count == 1 ? "" : "s") + " to the trash?\n\nYou can restore them from Trash for " + Organize.TrashDays + " days.", "Hallow Keys", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Move " + list.Count + " item" + (list.Count == 1 ? "" : "s") + " to the trash?", "You can restore them from Trash for " + Organize.TrashDays + " days.", "Move to trash", "Cancel")) return;
             foreach (var it in list) { Organize.MoveToTrash(vault.Data, it, DateTime.Now); if (selected == it) selected = null; }
             picked.Clear(); SaveVault(list.Count + " item" + (list.Count == 1 ? "" : "s") + " moved to the trash - restore them from Trash within " + Organize.TrashDays + " days."); ShowMain();
         }
@@ -549,7 +549,7 @@ namespace HallowKeys
                     {
                         int n = vault.Data.Items.Count(i => i.VaultId == v.Id);
                         if (Travel && v.Travel && Vaults.Live(vault.Data).Count(x => x.Travel) == 1) { Toast("That's the only vault safe for travel - turn Travel Mode off first.", true); return; }
-                        if (MessageBox.Show(this, "Delete the vault \"" + v.Name + "\"?\n\nIts " + n + " item" + (n == 1 ? "" : "s") + " go to the trash (still encrypted in your vault) - you can restore the whole vault from this page, or single items from Trash, for " + Organize.TrashDays + " days.", "Delete vault", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                        if (!Dlg.Confirm(this, "Delete the vault \"" + v.Name + "\"?", "Its " + n + " item" + (n == 1 ? "" : "s") + " go to the trash (still encrypted in your vault) - you can restore the whole vault from this page, or single items from Trash, for " + Organize.TrashDays + " days.", "Delete vault", "Cancel", tone: "warning")) return;
                         Vaults.Delete(vault.Data, v.Id, Device.Id, DateTime.Now); if (curVault == v.Id) curVault = null; selected = null; picked.Clear();
                         SaveVault("Deleted the " + v.Name + " vault - its items are in the trash."); ShowMain();
                     });
@@ -620,7 +620,7 @@ namespace HallowKeys
             if (!Vaults.AnyTravelSafe(vault.Data)) { Toast("Mark at least one vault \"Safe for travel\" first (Vaults and travel).", true); ShowMain(); return; }
             var hide = Vaults.Live(vault.Data).Where(v => !v.Travel).ToList();
             int n = vault.Data.Items.Count(i => !Vaults.Of(vault.Data, i).Travel);
-            if (!Snap.On && MessageBox.Show(this, "Turn on Travel Mode?\n\nHidden on this PC until you turn it off with your master password: " + (hide.Count == 0 ? "nothing" : string.Join(", ", hide.Select(v => v.Name))) + " (" + n + " item" + (n == 1 ? "" : "s") + ").\n\nThey stay inside the encrypted vault file on this PC and keep syncing - Travel Mode hides them, it doesn't remove them.", "Travel Mode", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) { ShowMain(); return; }
+            if (!Snap.On && !Dlg.Confirm(this, "Turn on Travel Mode?", "Hidden on this PC until you turn it off with your master password: " + (hide.Count == 0 ? "nothing" : string.Join(", ", hide.Select(v => v.Name))) + " (" + n + " item" + (n == 1 ? "" : "s") + ").\n\nThey stay inside the encrypted vault file on this PC and keep syncing - Travel Mode hides them, it doesn't remove them.", "Turn on Travel Mode", "Cancel")) { ShowMain(); return; }
             SetTravel(true);
             Toast("Travel Mode is on - " + hide.Count + " vault" + (hide.Count == 1 ? "" : "s") + " hidden on this PC.");
         }

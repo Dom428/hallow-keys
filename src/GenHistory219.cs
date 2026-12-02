@@ -126,7 +126,7 @@ namespace HallowKeys
                 var clear = new Button { Content = "Clear history", Style = St("Ghost"), VerticalAlignment = VerticalAlignment.Center };
                 clear.Click += (s, e) =>
                 {
-                    if (MessageBox.Show(this, "Clear the generator history?\n\nThe " + list.Count + " generated password" + (list.Count == 1 ? "" : "s") + " in it are removed from the vault (also on your other PCs when they sync). Your logins and their own password history aren't touched. This can't be undone.", "Clear history", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                    if (!Dlg.Confirm(this, "Clear the generator history?", "The " + list.Count + " generated password" + (list.Count == 1 ? "" : "s") + " in it are removed from the vault (also on your other PCs when they sync). Your logins and their own password history aren't touched. This can't be undone.", "Clear history", "Cancel", true)) return;
                     var n = GenHistory.Clear(vault.Data, DateTime.Now); try { vault.Save(); } catch { }
                     Toast("Cleared " + n + " generated password" + (n == 1 ? "" : "s") + "."); ShowMain();
                 };

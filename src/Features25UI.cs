@@ -54,18 +54,19 @@ namespace HallowKeys
             var w = EmergencyDialog(out cardBox, out picks, out needCode, out codeBox, out ok);
             ok.Click += (s, e) =>
             {
-                string why; var c = Members.Parse(cardBox.Text, out why); if (c == null) { MessageBox.Show(w, why ?? "Paste their member card.", "Emergency package"); return; }
-                var ids = picks.Where(p => p.IsChecked == true).Select(p => (string)p.Tag).ToList(); if (ids.Count == 0) { MessageBox.Show(w, "Pick at least one vault.", "Emergency package"); return; }
-                var code = needCode.IsChecked == true ? codeBox.Password : null; if (code != null && code.Trim().Length == 0) { MessageBox.Show(w, "Type your recovery code, or untick the extra lock.", "Emergency package"); return; }
+                string why; var c = Members.Parse(cardBox.Text, out why); if (c == null) { Dlg.Info(w, "Emergency package", why ?? "Paste their member card.", tone: "warning"); return; }
+                var ids = picks.Where(p => p.IsChecked == true).Select(p => (string)p.Tag).ToList(); if (ids.Count == 0) { Dlg.Info(w, "Emergency package", "Pick at least one vault.", tone: "warning"); return; }
+                var code = needCode.IsChecked == true ? codeBox.Password : null; if (code != null && code.Trim().Length == 0) { Dlg.Info(w, "Emergency package", "Type your recovery code, or untick the extra lock.", tone: "warning"); return; }
                 var dlg = new Microsoft.Win32.SaveFileDialog { Title = "Save the emergency package", FileName = "Emergency package for " + c.Name + " " + DateTime.Now.ToString("yyyy-MM-dd") + ".hkemergency", Filter = "Hallow Keys emergency package (*.hkemergency)|*.hkemergency" };
                 if (dlg.ShowDialog(w) != true) return;
                 w.IsEnabled = false; var data = vault.Data; var path = dlg.FileName;
                 new System.Threading.Thread(() =>
                 {
                     string err = null; try { File.WriteAllBytes(path, EmergencyPackage.Make(data, ids, c, code, KeysSettings.VaultPath)); } catch (Exception ex) { err = ex.Message; }
-                    Dispatcher.BeginInvoke(new Action(() => { w.IsEnabled = true; if (err != null) { MessageBox.Show(w, err, "Emergency package"); return; } w.Close(); Toast("Saved. Give the file to " + c.Name + (code != null ? " - and keep your recovery code where they can get it only when it's needed." : ".")); }));
+                    Dispatcher.BeginInvoke(new Action(() => { w.IsEnabled = true; if (err != null) { Dlg.Info(w, "Couldn't save the emergency package", err, tone: "error"); return; } w.Close(); Toast("Saved. Give the file to " + c.Name + (code != null ? " - and keep your recovery code where they can get it only when it's needed." : ".")); }));
                 }) { IsBackground = true }.Start();
             };
+            if (Snap.On && snapEmergency != null) { snapEmergency(w, ok); return; }   // v2.26.3: --snap pictures of its dialogs
             if (Snap.On) { Snap.Save(w, Path.Combine(snapDir, "v25-emergency-dialog.png"), 560, 0); return; }
             Fit.ShowDialog(w);
         }
@@ -82,7 +83,7 @@ namespace HallowKeys
                 var pw = Ask.Password(this, "Open " + info.From + "'s emergency package", "From " + info.From + " (fingerprint " + info.FromFingerprint + "), made " + info.Made.ToLocalTime().ToString("d MMM yyyy") + ": " + info.Vaults + ", " + info.Items + " items.\n\nIt also needs " + info.From + "'s recovery code:");
                 if (pw == null) return; code = System.Text.Encoding.UTF8.GetString(pw); Gcm.Wipe(pw);
             }
-            else if (MessageBox.Show(this, "Open " + info.From + "'s emergency package?\n\nMade " + info.Made.ToLocalTime().ToString("d MMM yyyy") + ": " + info.Vaults + ", " + info.Items + " items. They go into a new vault in your Hallow Keys.", "Emergency package", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            else if (!Dlg.Confirm(this, "Open " + info.From + "'s emergency package?", "Made " + info.Made.ToLocalTime().ToString("d MMM yyyy") + ": " + info.Vaults + ", " + info.Items + " items. They go into a new vault in your Hallow Keys.", "Open package", "Cancel")) return;
             IsEnabled = false; var mine = vault.Data;
             new System.Threading.Thread(() =>
             {

@@ -258,7 +258,7 @@ namespace HallowKeys
         // the folder already has a vault made on another PC: join it (this PC's items are added to it)
         void JoinOtherVault(string main)
         {
-            if (MessageBox.Show(this, "That folder already has a Hallow Keys vault, made on another PC.\n\nJoin it? Your items on this PC are added to it, and this PC then uses that vault (its master password and Secret Key). Your vault as it is now is kept in the data folder as a file, just in case.", "Join the synced vault", MessageBoxButton.YesNo) != MessageBoxResult.Yes) { ShowMain(); return; }
+            if (!Dlg.Confirm(this, "Join the synced vault?", "That folder already has a Hallow Keys vault, made on another PC.\n\nYour items on this PC are added to it, and this PC then uses that vault (its master password and Secret Key). Your vault as it is now is kept in the data folder as a file, just in case.", "Join it", "Cancel")) { ShowMain(); return; }
             var h = Vault.PeekHeader(Vault.ReadFile(main));
             byte[] sk = null;
             if (h.UsesSecretKey && !SecretKey.Has(h.VaultId, h.SecretKeyId))
@@ -343,7 +343,7 @@ namespace HallowKeys
             VaultData d;
             try { d = Versions.Peek(vault, e.Path); } catch (Exception ex) { Toast("That snapshot can't be opened: " + ex.Message, true); return; }
             var n = d.Items.Count; d = null;
-            if (MessageBox.Show(this, "Restore your vault as it was on " + e.When.ToString("d MMMM yyyy, HH:mm") + " (" + n + " items)?\n\nItems go back to how they were then - on your other PCs too, if sync is on. Anything made since goes to the trash (not deleted). Your vault as it is now is kept as a snapshot first, so you can undo this.", "Restore an older version", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Restore your vault as it was on " + e.When.ToString("d MMMM yyyy, HH:mm") + " (" + n + " items)?", "Items go back to how they were then - on your other PCs too, if sync is on. Anything made since goes to the trash (not deleted). Your vault as it is now is kept as a snapshot first, so you can undo this.", "Restore this version", "Cancel")) return;
             try { var c = Versions.Restore(vault, e.Path); selected = null; editing = null; SaveVault("Restored the version from " + e.When.ToString("d MMM HH:mm") + " (" + c + " items changed)."); ShowMain(); }
             catch (Exception ex) { Toast("Couldn't restore: " + ex.Message, true); }
         }

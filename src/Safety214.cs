@@ -374,7 +374,7 @@ namespace HallowKeys
             {
                 var chk = new Button { Content = "Check my recovery code", Style = St("Accent"), Margin = new Thickness(0, 0, 8, 6) }; chk.Click += (s, e) => RecoveryCheckDialog(); r1.Children.Add(chk);
                 var kitb = new Button { Content = "It's on my printed Emergency Kit", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6) };
-                kitb.Click += (s, e) => { if (MessageBox.Show(this, "Is your recovery code printed (or written down) and kept somewhere safe, away from this PC?\n\nWithout it, a forgotten master password means the vault is lost for good.", "Recovery code", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return; MarkRecovery("kit"); ShowMain(); };
+                kitb.Click += (s, e) => { if (!Dlg.Confirm(this, "Is your recovery code printed (or written down) and kept somewhere safe, away from this PC?", "Without it, a forgotten master password means the vault is lost for good.", "It's kept safe", "Not yet")) return; MarkRecovery("kit"); ShowMain(); };
                 r1.Children.Add(kitb);
             }
             var lost = new Button { Content = "I don't have it - make a new one", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6), ToolTip = "Makes a new recovery code (the old one stops working) and shows it to print" };
@@ -396,7 +396,7 @@ namespace HallowKeys
             if (!st.Kit)
             {
                 var mk = new Button { Content = "I've printed it / saved it offline", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6) };
-                mk.Click += (s, e) => { if (MessageBox.Show(this, (st.HasSecretKey ? "Is your Emergency Kit (Secret Key and recovery code)" : "Is your recovery sheet") + " printed, written down or saved on a USB stick - and kept somewhere safe, away from this PC and out of OneDrive?", "Emergency Kit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return; MarkKit(); ShowMain(); };
+                mk.Click += (s, e) => { if (!Dlg.Confirm(this, (st.HasSecretKey ? "Is your Emergency Kit (Secret Key and recovery code)" : "Is your recovery sheet") + " printed, written down or saved on a USB stick - and kept somewhere safe, away from this PC and out of OneDrive?", "", "It's kept safe", "Not yet")) return; MarkKit(); ShowMain(); };
                 r3.Children.Add(mk);
             }
             c3.Children.Add(r3);
@@ -433,7 +433,7 @@ namespace HallowKeys
         void NewRecoverySheet()
         {
             if (vault == null) return;
-            if (MessageBox.Show(this, "Make a new recovery code? The old one stops working.", "Hallow Keys", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Make a new recovery code?", "The old one stops working.", "Make a new code", "Cancel", true, tone: "warning")) return;
             IsEnabled = false; string code = null; vaultBusy = true;
             new Thread(() => { code = vault.NewRecoveryCode(); Dispatcher.BeginInvoke(new Action(() => { IsEnabled = true; vaultBusy = false; SaveVault(null); SafetyChanged(); ShowRecoverySheet(code, false); ShowMain(); })); }) { IsBackground = true }.Start();
         }
@@ -535,7 +535,7 @@ namespace HallowKeys
             now.Click += (s, e) => { now.IsEnabled = false; BackupSoon(true, r => { if (r != null && r.Wrote) Toast("Backup saved: " + Path.GetFileName(r.Path)); ShowMain(); }); };
             row.Children.Add(now);
             var test = new Button { Content = "Test restore", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6), IsEnabled = mine.Count > 0, ToolTip = "Opens the newest backup read-only in memory and checks every item decrypts - nothing is restored or changed" };
-            test.Click += (s, e) => { var r = TestRestore(); MessageBox.Show(this, r, "Test restore", MessageBoxButton.OK, r.StartsWith("Opens") ? MessageBoxImage.Information : MessageBoxImage.Warning); ShowMain(); };
+            test.Click += (s, e) => { var r = TestRestore(); Dlg.Info(this, "Test restore", r, tone: r.StartsWith("Opens") ? "info" : "warning"); ShowMain(); };
             row.Children.Add(test);
             if (Directory.Exists(folder)) { var of = new Button { Content = "Open folder", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6) }; of.Click += (s, e) => { try { System.Diagnostics.Process.Start("explorer.exe", "\"" + folder + "\""); } catch { } }; row.Children.Add(of); }
             host.Children.Add(row);

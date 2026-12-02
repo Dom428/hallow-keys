@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.26.2.0")]
-[assembly: AssemblyFileVersion("2.26.2.0")]
+[assembly: AssemblyVersion("2.26.3.0")]
+[assembly: AssemblyFileVersion("2.26.3.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.26.2";
+        public const string Version = "2.26.3";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -105,6 +105,7 @@ namespace HallowKeys
             Crash.Scrub = ScrubSecrets;
             Closing += (s, e) =>
             {
+                if (!exiting && Dlg.IsOpen(this)) { e.Cancel = true; Dlg.CancelAll(); return; }   // v2.26.3: closing with a dialog open answers it with Cancel first
                 if (!exiting && S.TrayOnClose) { e.Cancel = true; Hide(); if (!toldTray) { toldTray = true; Notify("Hallow Keys", "Still running in the tray (it locks itself after " + S.AutoLockMinutes + " idle minutes)."); } }
                 else Quit();
             };
@@ -311,6 +312,7 @@ namespace HallowKeys
         public void Lock(string why)
         {
             if (vault == null) return;
+            Dlg.CancelAll();   // v2.26.3: an open question (delete, export...) is answered Cancel - nothing goes ahead after a lock
             CountHealth(true);   // v2.8: the counts a locked Keys keeps reporting
             OnLocking(); StopSync(); Lock21(); Lock26();
             SafeClip.ClearIfOurs();
@@ -444,9 +446,11 @@ namespace HallowKeys
             var f = Crash.Last(); if (f == null) return;
             var name = System.IO.Path.GetFileName(f); if (name == S.LastCrashShown) return;
             S.LastCrashShown = name; S.Save();
-            if (MessageBox.Show(this.IsVisible ? this : null, "Hallow Keys closed unexpectedly last time. A short report was saved on this PC (no passwords or items are in it) - nothing was sent anywhere.\n\nOpen the report?", "Hallow Keys", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (AskCrashReport())
                 try { System.Diagnostics.Process.Start("notepad.exe", "\"" + f + "\""); } catch { }
         }
+        // v2.26.3: Keys' own dialog - over the window, or its own small window when Keys started in the tray
+        bool AskCrashReport() { return Dlg.Confirm(this, "Hallow Keys closed unexpectedly last time", "A short report was saved on this PC (no passwords or items are in it) - nothing was sent anywhere.\n\nOpen the report?", "Open the report", "Not now", tone: "warning"); }
         GhRelease pending;
         public void CheckForUpdate(bool manual)
         {
@@ -466,7 +470,7 @@ namespace HallowKeys
         void InstallUpdate()
         {
             if (pending == null) return;
-            if (MessageBox.Show(this, "Install Hallow Keys v" + Updater.Show(pending.Version) + " now?\n\nIt downloads from Hallow's release page, checks the file against its published checksum, and reopens by itself. Your vault isn't touched.", "Update Hallow Keys", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Install Hallow Keys v" + Updater.Show(pending.Version) + " now?", "It downloads from Hallow's release page, checks the file against its published checksum, and reopens by itself. Your vault isn't touched.", "Install now", "Not now")) return;
             var r = pending;
             new Thread(() => { var err = Updater.Install(r); Dispatcher.BeginInvoke(new Action(() => { if (err != null) Toast(err); else Toast("Installing the update - Hallow Keys reopens in a few seconds."); })); }) { IsBackground = true }.Start();
         }

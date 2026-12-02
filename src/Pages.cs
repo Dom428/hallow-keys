@@ -147,10 +147,10 @@ namespace HallowKeys
             if (dlg.ShowDialog(this) != true) return;
             Import.Result r;
             try { r = Import.FromFile(dlg.FileName); } catch (VaultException e) { Toast(e.Message, true); return; } catch (Exception e) { Toast("Couldn't read that file: " + e.Message, true); return; }
-            if (MessageBox.Show(this, "Found " + r.Items.Count + " items" + (r.Source != null ? " (" + r.Source + ")" : "") + (r.Skipped > 0 ? ", " + r.Skipped + " skipped" : "") + ". Add them to your vault?", "Import", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!Dlg.Confirm(this, "Add " + r.Items.Count + " items to your vault?", "Found " + r.Items.Count + " items" + (r.Source != null ? " (" + r.Source + ")" : "") + (r.Skipped > 0 ? ", " + r.Skipped + " skipped" : "") + ".", "Import them", "Cancel")) return;
             var missing = new List<string>(); var cmp = ImportAndCompare(r, missing);   // v2.14: then the comparison (Don't lose access > Leaving NordPass)
             view = "safety"; selected = null; editing = null; ShowMain(); Toast(cmp.Added + " items imported - compare them below." + (missing.Count > 0 ? " Not in the vault: " + string.Join(", ", missing.Take(5)) + (missing.Count > 5 ? "..." : "") : ""), missing.Count > 0);
-            if (MessageBox.Show(this, "Delete the export file now?\n\n" + dlg.FileName + "\n\nIt has your passwords in plain text. It goes to the Recycle Bin - empty the bin afterwards to be sure.", "Import", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (Dlg.Confirm(this, "Delete the export file now?", "It has your passwords in plain text. It goes to the Recycle Bin - empty the bin afterwards to be sure.", "Move to Recycle Bin", "Keep it", details: dlg.FileName))
                 try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(dlg.FileName, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); Toast("The export file is in the Recycle Bin."); }
                 catch (Exception e) { Toast("Couldn't delete it: " + e.Message, true); }
         }
@@ -237,7 +237,7 @@ namespace HallowKeys
             var rs = new Button { Content = "Recovery sheet", Style = St("Btn"), ToolTip = "Makes a new recovery code (the old one stops working) and shows it to print" };
             rs.Click += (s, e) =>
             {
-                if (MessageBox.Show(this, "Make a new recovery code? The old one stops working.", "Hallow Keys", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                if (!Dlg.Confirm(this, "Make a new recovery code?", "The old one stops working.", "Make a new code", "Cancel", true, tone: "warning")) return;
                 IsEnabled = false; string code = null;
                 vaultBusy = true;
                 new System.Threading.Thread(() => { code = vault.NewRecoveryCode(); Dispatcher.BeginInvoke(new Action(() => { IsEnabled = true; vaultBusy = false; SaveVault(null); ShowRecoverySheet(code, false); })); }) { IsBackground = true }.Start();

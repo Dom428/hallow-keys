@@ -29,6 +29,7 @@ namespace HallowKeys
             { "Change on site", "globe" }, { "New password", "dice" }, { "Add 2FA", "shield-halved" }, { "Use https", "lock" }, { "Download the lists", "download" },
             { "Open Expiring", "hourglass-half" }, { "Rename", "pen" }, { "Delete template", "trash-can" }, { "Clear field history", "xmark" },
             { "Favourite", "star" }, { "Unfavourite", "star" },   // v2.17
+            { "Add code", "plus" },   // v2.26.2: the Authenticator's "+ Add code"
         };
         static readonly string[][] Prefixes = { new[] { "Update to", "download" }, new[] { "Show password history", "clock-rotate-left" }, new[] { "Hide password history", "clock-rotate-left" },
             new[] { "Show field history", "clock-rotate-left" }, new[] { "Hide field history", "clock-rotate-left" }, new[] { "Generate RSA", "key" } };

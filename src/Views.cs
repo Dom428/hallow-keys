@@ -94,7 +94,7 @@ namespace HallowKeys
             toast = new TextBlock { Margin = new Thickness(16, 6, 16, 8), Foreground = B("#6ED28C"), TextTrimming = TextTrimming.CharacterEllipsis };
             DockPanel.SetDock(toast, Dock.Bottom); dock.Children.Add(toast);
             // ---- pages
-            if (view != "codes") authShown.Clear();   // v2.25: codes revealed with "Hide codes" on are hidden again once you leave
+            if (view != "codes") { authShown.Clear(); authSel = -1; }   // v2.25: codes revealed with "Hide codes" on are hidden again once you leave (v2.26.2: and the arrow keys start again from search)
             if (view == "health") dock.Children.Add(WatchPage());
             else if (view == "generator") dock.Children.Add(genHistoryView && vault != null ? GenHistoryPage() : GeneratorPage(null));   // v2.19: its History
             else if (view == "transfer") dock.Children.Add(TransferPage());

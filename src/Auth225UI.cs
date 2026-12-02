@@ -7,12 +7,14 @@
 //  - Import from Hallow Authenticator (its encrypted backup file and password) or a Google Authenticator export (the QR code or its
 //    otpauth-migration:// link): each code goes into the login it belongs to, the rest become 2FA codes on their own - you check the list first.
 // A 2FA code on its own is a normal item: it opens, edits and goes to the Trash like any other, syncs, and the phone shows it too.
+// v2.26.2: the page redesigned - cards with site icons, a Copy button, a real "Hide codes" switch, keyboard; see Auth2262UI.cs
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -38,32 +40,45 @@ namespace HallowKeys
         UIElement AuthPage()
         {
             authTicks.Clear(); if (authTimer != null) authTimer.Stop();
-            ScrollViewer sv;
-            var sp = Page("Authenticator", "Every 2FA code in your vault in one place - your logins' codes, 2FA fields and codes on their own. Click a code to copy it; the clipboard clears in " + SafeClip.ClearText + ".", out sv);
-            sp.MaxWidth = 820;
+            // v2.26.2: the page fills the width up to 820 px (a short line no longer narrows it), aligned left like every page
+            var sp = new StackPanel();
+            var root = new Grid { Margin = new Thickness(24, 20, 24, 20) };
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1000, GridUnitType.Star), MaxWidth = 820 }); root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            root.Children.Add(sp);
+            var sv = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            // the header: the title and one line, the one accent action on the right
+            var head = new Grid { Margin = new Thickness(0, 0, 0, 16) };
+            head.ColumnDefinitions.Add(new ColumnDefinition()); head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var ht = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            ht.Children.Add(new TextBlock { Text = "Authenticator", FontSize = 22, FontWeight = FontWeights.SemiBold });
+            ht.Children.Add(new TextBlock { Text = "Your 2FA codes in one place. Click a code to copy it - the clipboard clears in " + SafeClip.ClearText + ".", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+            head.Children.Add(ht);
+            // one accent button per screen: while the add / import card is open, the card has it
+            var add = new Button { Content = "Add code", Style = St(authPanel == null ? "Accent" : "Ghost"), Padding = new Thickness(14, 8, 16, 8), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Scan a QR code, paste a link or type a setup key - or import from Hallow Authenticator or Google Authenticator" };
+            add.Click += (s, e) => AuthAddMenu(add);
+            Grid.SetColumn(add, 1); head.Children.Add(add);
+            sp.Children.Add(head);
             if (authPanel == "add") sp.Children.Add(AuthAddCard());
             else if (authPanel == "import") sp.Children.Add(AuthImportCard());
-            // the bar: search, Hide codes, Add a code
-            var bar = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-            var add = new Button { Style = St(authPanel == null ? "Accent" : "Ghost"), Padding = new Thickness(14, 7, 16, 7), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Scan a QR code, paste a link or type a setup key - or import from Hallow Authenticator or Google Authenticator" };
-            var ac = new StackPanel { Orientation = Orientation.Horizontal }; var pl = Icons.Make("plus", 12, authPanel == null ? (Brush)FindResource("Bg") : Muted);   // one accent button per screen: the open card has its own pl.Margin = new Thickness(0, 0, 8, 0); pl.VerticalAlignment = VerticalAlignment.Center; ac.Children.Add(pl); ac.Children.Add(new TextBlock { Text = "Add a code" }); add.Content = ac;
-            add.Click += (s, e) => AuthAddMenu(add);
-            DockPanel.SetDock(add, Dock.Right); bar.Children.Add(add);
-            var hide = new Button { Style = St("Ghost"), Padding = new Thickness(10, 7, 12, 7), VerticalAlignment = VerticalAlignment.Center, ToolTip = S.AuthHide ? "Show the codes" : "Show dots until you click a code (handy when someone can see your screen)" };
-            var hc = new StackPanel { Orientation = Orientation.Horizontal }; var hi = Icons.Make(S.AuthHide ? "eye" : "eye-slash", 13, Muted); hi.Margin = new Thickness(0, 0, 7, 0); hi.VerticalAlignment = VerticalAlignment.Center; hc.Children.Add(hi); hc.Children.Add(new TextBlock { Text = S.AuthHide ? "Show codes" : "Hide codes" }); hide.Content = hc;
-            hide.Click += (s, e) => { S.AuthHide = !S.AuthHide; authShown.Clear(); if (!KeysSettings.Frozen) S.Save(); ShowMain(); };
+            // search and the Hide codes switch (Keys' own switch: the knob on the right and green = on)
+            var bar = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+            var hide = Switch("Hide codes", S.AuthHide, on => { S.AuthHide = on; authShown.Clear(); if (!KeysSettings.Frozen) S.Save(); ShowMain(); });
+            hide.Margin = new Thickness(18, 0, 2, 0); hide.VerticalAlignment = VerticalAlignment.Center; hide.Tag = "hide-codes";
+            hide.ToolTip = "On: dots instead of codes until you click one - handy when someone can see your screen (remembered)";
             DockPanel.SetDock(hide, Dock.Right); bar.Children.Add(hide);
             var sg = new Grid();
-            var box = new TextBox { Style = St("Search"), Text = authSearch, ToolTip = "Search names, accounts and websites (never the keys)" };
+            var box = new TextBox { Style = St("Search"), Text = authSearch, ToolTip = "Search names, accounts and websites (never the keys). Down arrow: to the codes, Enter: copy the first one" };
             var mag = Icons.Make("magnifying-glass", 13, Muted); mag.HorizontalAlignment = HorizontalAlignment.Left; mag.VerticalAlignment = VerticalAlignment.Center; mag.Margin = new Thickness(13, 0, 0, 0); mag.IsHitTestVisible = false;
             var ph = new TextBlock { Text = "Search your codes", Foreground = Muted, Margin = new Thickness(36, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Visibility = authSearch.Length == 0 ? Visibility.Visible : Visibility.Collapsed };
             sg.Children.Add(box); sg.Children.Add(mag); sg.Children.Add(ph); bar.Children.Add(sg);
             sp.Children.Add(bar);
+            authBox = box;
             var list = new StackPanel();
             sp.Children.Add(list);
-            Action fill = () => AuthFill(list);
-            box.TextChanged += (s, e) => { authSearch = box.Text; ph.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; fill(); };
+            Action fill = () => AuthFill(list, () => box.Text = "");
+            box.TextChanged += (s, e) => { authSearch = box.Text; authSel = -1; ph.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; fill(); };
             box.KeyDown += (s, e) => { if (e.Key == Key.Escape && box.Text.Length > 0) { box.Text = ""; e.Handled = true; } };
+            box.PreviewKeyDown += (s, e) => { if ((e.Key == Key.Down || e.Key == Key.Enter) && AuthKey(e.Key)) e.Handled = true; };
             fill();
             if (authTimer == null)
             {
@@ -74,74 +89,88 @@ namespace HallowKeys
             return sv;
         }
 
-        void AuthFill(StackPanel list)
+        void AuthFill(StackPanel list, Action clearSearch)
         {
-            list.Children.Clear(); authTicks.Clear();
+            list.Children.Clear(); authTicks.Clear(); authCards.Clear();
             var all = Codes225.All(Scope().Items); var shown = Codes225.Search(all, authSearch);
-            if (all.Count == 0)
-            {
-                var e = new StackPanel { Margin = new Thickness(4, 8, 4, 8) };
-                e.Children.Add(new TextBlock { Text = "No 2FA codes yet", FontSize = 15, FontWeight = FontWeights.SemiBold });
-                e.Children.Add(new TextBlock { Text = "Add a code with Add a code: scan the QR code a site shows when you turn on two-step sign-in, paste its setup key, or bring your codes over from Hallow Authenticator or Google Authenticator. Codes you add to your logins show up here too.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
-                list.Children.Add(Card(e)); return;
-            }
-            if (shown.Count == 0) { list.Children.Add(new TextBlock { Text = "No code matches \"" + authSearch.Trim() + "\".", Foreground = Muted, Margin = new Thickness(4, 6, 0, 6) }); return; }
-            var card = new StackPanel();
+            authList = shown; if (authSel >= shown.Count) authSel = shown.Count - 1;
+            if (all.Count == 0) { list.Children.Add(AuthEmpty()); return; }
+            if (shown.Count == 0) { list.Children.Add(AuthNoResults(clearSearch)); return; }
             bool favs = shown.Any(c => c.Fav), others = shown.Any(c => !c.Fav);
-            if (favs && others) card.Children.Add(AuthLabel("FAVOURITES"));
-            bool labelled = false;
-            foreach (var c in shown)
+            if (favs) list.Children.Add(AuthLabel("FAVOURITES", true));
+            bool labelled = false; double codeW = shown.Any(c => c.Spec.Digits == 8) ? 132 : 104;   // one width for every code: the rings line up
+            for (int i = 0; i < shown.Count; i++)
             {
-                if (favs && others && !c.Fav && !labelled) { card.Children.Add(AuthLabel("ALL CODES")); labelled = true; }
-                card.Children.Add(AuthRow(c));
+                var c = shown[i];
+                if (favs && others && !c.Fav && !labelled) { list.Children.Add(AuthLabel("ALL CODES", false)); labelled = true; }
+                list.Children.Add(AuthRow(c, i, codeW));
             }
-            list.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(6), Child = card });
-            list.Children.Add(new TextBlock { Text = shown.Count + " of " + all.Count + " code" + (all.Count == 1 ? "" : "s") + (S.AuthHide ? "  -  codes hidden: click one to see it, again to copy it" : ""), Foreground = Muted, FontSize = 11, Margin = new Thickness(6, 8, 0, 0) });
+            AuthMark(false);
+            list.Children.Add(new TextBlock { Text = shown.Count + " of " + all.Count + " code" + (all.Count == 1 ? "" : "s") + (S.AuthHide ? "  ·  codes hidden: click one to see it, again to copy it" : "") + "  ·  ↑ ↓ to move, Enter to copy", Foreground = Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 6, 0, 0) });
         }
-        TextBlock AuthLabel(string t) { return new TextBlock { Text = t, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(10, 8, 0, 4) }; }
-
-        // one code: ring | name and account | the code (and the next one) | more
-        FrameworkElement AuthRow(AuthCode c)
+        FrameworkElement AuthLabel(string t, bool star)
         {
-            var row = new Border { Background = Brushes.Transparent, CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 6, 8), Cursor = Cursors.Hand, Tag = c.Key };
-            var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            Action<double, int, bool> setRing; var ring = Ring(34, out setRing); ring.Margin = new Thickness(0, 0, 14, 0); ring.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(ring);
+            var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 6, 0, 8) };
+            if (star) { var st = Icons.Make("star", 10, B("#F0BE5A")); st.Margin = new Thickness(0, 0, 6, 0); st.VerticalAlignment = VerticalAlignment.Center; p.Children.Add(st); }
+            p.Children.Add(new TextBlock { Text = t, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center });
+            return p;
+        }
+
+        // one code, a card: icon | name and account | ring | the code (and the next one) | Copy | more
+        FrameworkElement AuthRow(AuthCode c, int index, double codeW)
+        {
+            var panel = (Brush)FindResource("Panel"); var hi = (Brush)FindResource("PanelHi");
+            var row = new Border { Background = panel, CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 12, 8, 12), Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand, Tag = c.Key,
+                BorderThickness = new Thickness(1.5), BorderBrush = Brushes.Transparent, Focusable = true, FocusVisualStyle = null };
+            var g = new Grid { MinHeight = 46 };   // room for the next code, so a row never grows when it shows
+            foreach (var w in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+            var tile = AuthTile(c, 38); tile.Margin = new Thickness(0, 0, 14, 0); g.Children.Add(tile);
             var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(mid, 1); g.Children.Add(mid);
-            var tr = new StackPanel { Orientation = Orientation.Horizontal };
+            var tr = new DockPanel { LastChildFill = true };
             if (c.Fav) { var st = Icons.Make("star", 11, B("#F0BE5A")); st.Margin = new Thickness(0, 0, 6, 0); st.VerticalAlignment = VerticalAlignment.Center; tr.Children.Add(st); }
-            tr.Children.Add(new TextBlock { Text = c.Title.Length > 0 ? c.Title : "(no name)", FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            tr.Children.Add(new TextBlock { Text = c.Title.Length > 0 ? c.Title : "(no name)", FontSize = 14.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             mid.Children.Add(tr);
-            var sub = c.Account + (c.Kind == "code" ? "" : (c.Account.Length > 0 ? "  -  " : "") + (c.Kind == "login" ? "login" : "2FA field of " + ItemTypes.Name(c.Item.Type).ToLowerInvariant()));
-            if (sub.Length > 0) mid.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis });
-            var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(12, 0, 4, 0), MinWidth = 120 }; Grid.SetColumn(right, 2); g.Children.Add(right);
-            var code = new TextBlock { FontSize = 22, FontWeight = FontWeights.SemiBold, FontFamily = new FontFamily("Consolas"), HorizontalAlignment = HorizontalAlignment.Right };
-            var next = new TextBlock { FontSize = 11, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Right };
+            var sub = AuthSub(c);
+            if (sub.Length > 0) mid.Children.Add(new TextBlock { Text = sub, Foreground = Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) });
+            Action<double, int, bool> setRing; var ring = Ring(32, out setRing); ring.Margin = new Thickness(12, 0, 14, 0); ring.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(ring, 2); g.Children.Add(ring);
+            var right = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Width = codeW }; Grid.SetColumn(right, 3); g.Children.Add(right);
+            var code = new TextBlock { FontSize = 24, FontWeight = FontWeights.SemiBold, FontFamily = new FontFamily("Consolas"), HorizontalAlignment = HorizontalAlignment.Right, ToolTip = "Click to copy" };
+            var next = new TextBlock { FontSize = 11.5, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Right, Visibility = Visibility.Collapsed };
             right.Children.Add(code); right.Children.Add(next);
-            var more = new Button { Style = St("Ghost"), Padding = new Thickness(7, 5, 7, 5), Content = Icons.Make("ellipsis", 13, Muted), VerticalAlignment = VerticalAlignment.Center, ToolTip = "More" };
+            var copy = new Button { Content = "Copy", Style = St("Ghost"), Padding = new Thickness(10, 7, 12, 7), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Copy the code (the clipboard clears in " + SafeClip.ClearText + ")" };
+            Grid.SetColumn(copy, 4); g.Children.Add(copy);
+            var more = new Button { Style = St("Ghost"), Width = 34, Height = 34, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "More: the next code, open, edit" };
+            var dots = Icons.Make("ellipsis", 16, Muted); dots.SetBinding(Shape.FillProperty, new Binding("Foreground") { Source = more }); more.Content = dots;
             more.Click += (s, e) => { AuthMore(c, more); e.Handled = true; };
-            Grid.SetColumn(more, 3); g.Children.Add(more);
+            Grid.SetColumn(more, 5); g.Children.Add(more);
             row.Child = g;
             Func<bool> hidden = () => S.AuthHide && !authShown.Contains(c.Key);
             Action tick = () =>
             {
                 var now = AuthClock(); var left = Codes225.Left(c.Spec, now);
                 setRing(left / (double)c.Spec.Period, left, left <= Codes225.WarnSeconds);
-                if (hidden()) { code.Text = c.Spec.Digits == 8 ? "•••• ••••" : "••• •••"; code.Foreground = Muted; next.Text = "Click to reveal"; return; }
-                code.Text = Codes225.Group(Totp.Code(c.Spec, now)); code.Foreground = left <= Codes225.WarnSeconds ? B("#F0BE5A") : (Brush)FindResource("Text");
-                next.Text = Codes225.ShowNext(c.Spec, now) ? "next " + Codes225.Group(Codes225.Next(c.Spec, now)) : "";
+                if (hidden()) { code.Text = c.Spec.Digits == 8 ? "•••• ••••" : "••• •••"; code.Foreground = Muted; next.Text = "Click to reveal"; next.Visibility = Visibility.Visible; return; }
+                code.Text = Codes225.Group(Totp.Code(c.Spec, now)); code.Foreground = (Brush)FindResource("Text");
+                next.Text = Codes225.ShowNext(c.Spec, now) ? "next " + Codes225.Group(Codes225.Next(c.Spec, now)) : ""; next.Visibility = next.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             };
             tick(); authTicks.Add(tick);
+            copy.Click += (s, e) => { authSel = index; authShown.Add(c.Key); AuthCopy(c); tick(); AuthMark(false); };
             row.ToolTip = S.AuthHide ? "Click to reveal, click again to copy" : "Click to copy";
-            row.MouseEnter += (s, e) => row.Background = (Brush)FindResource("PanelHi");
-            row.MouseLeave += (s, e) => row.Background = Brushes.Transparent;
-            row.MouseLeftButtonUp += (s, e) => { AuthClick(c); tick(); };
+            row.MouseEnter += (s, e) => { if (authSel != index) row.Background = hi; };
+            row.MouseLeave += (s, e) => { if (authSel != index) row.Background = panel; };
+            row.MouseLeftButtonUp += (s, e) => { authSel = index; AuthClick(c); tick(); AuthMark(false); };
+            row.KeyDown += (s, e) => { if (AuthKey(e.Key)) e.Handled = true; };
+            authCards.Add(row);
             return row;
         }
         // a click on a code: reveal it (Hide codes), or copy it
         public void AuthClick(AuthCode c)
         {
             if (S.AuthHide && !authShown.Contains(c.Key)) { authShown.Add(c.Key); LastAuthNote = "revealed"; return; }
+            AuthCopy(c);
+        }
+        void AuthCopy(AuthCode c)
+        {
             var now = AuthClock();
             if (SafeClip.Copy(Totp.Code(c.Spec, now))) { MarkUsed(c.Item); AuthSay("Copied the code for " + c.Title + " - the clipboard clears in " + SafeClip.ClearText + ".", false); }
         }
@@ -160,24 +189,25 @@ namespace HallowKeys
             }
             m.PlacementTarget = anchor; m.Placement = PlacementMode.Bottom; m.IsOpen = true;
         }
-        // the countdown ring: a full circle in PanelHi, the time left in the accent (amber in the last seconds), the seconds in the middle
+        // the countdown ring: a full circle in Line, the time left in the accent (amber in the last seconds), the seconds in the middle
         FrameworkElement Ring(double size, out Action<double, int, bool> set)
         {
+            const double th = 3;
             var g = new Grid { Width = size, Height = size };
-            g.Children.Add(new Ellipse { Stroke = (Brush)FindResource("PanelHi"), StrokeThickness = 3 });
-            var arc = new Path { StrokeThickness = 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
+            g.Children.Add(new Ellipse { Stroke = (Brush)FindResource("Line"), StrokeThickness = th, Margin = new Thickness(0) });
+            var arc = new Path { StrokeThickness = th, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
             g.Children.Add(arc);
-            var num = new TextBlock { FontSize = 10.5, Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var num = new TextBlock { FontSize = Math.Round(size * 0.36 * 2) / 2, FontWeight = FontWeights.SemiBold, Foreground = Muted, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             g.Children.Add(num);
             var accent = B(Program.AccentHex); var warn = B("#F0BE5A");
             set = (frac, left, w) =>
             {
-                frac = Math.Max(0.001, Math.Min(0.999, frac)); double r = (size - 3) / 2, cx = size / 2, cy = size / 2;
+                frac = Math.Max(0.001, Math.Min(0.999, frac)); double r = (size - th) / 2, cx = size / 2, cy = size / 2;
                 double a = 2 * Math.PI * frac; var end = new Point(cx + r * Math.Sin(a), cy - r * Math.Cos(a));
                 var fig = new PathFigure { StartPoint = new Point(cx, cy - r), IsClosed = false };
                 fig.Segments.Add(new ArcSegment { Point = end, Size = new Size(r, r), SweepDirection = SweepDirection.Clockwise, IsLargeArc = frac > 0.5 });
                 arc.Data = new PathGeometry(new[] { fig }); arc.Stroke = w ? warn : accent;
-                num.Text = left.ToString(); num.Foreground = w ? warn : Muted;
+                num.Text = left.ToString(); num.Foreground = w ? warn : (Brush)FindResource("Text");
             };
             return g;
         }
@@ -187,13 +217,25 @@ namespace HallowKeys
         {
             var m = new ContextMenu();
             Action<string, string, Action> mi = (icon, text, go) => { var x = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, Muted) }; x.Click += (s, e) => go(); m.Items.Add(x); };
-            mi("expand", "Scan a QR code on your screen", () => { authPanel = "add"; authNote = null; ShowMain(); AuthScan(GrabScreen()); });
-            mi("clipboard", "Use a copied QR picture", () => { authPanel = "add"; authNote = null; ShowMain(); AuthScan(ClipboardPicture()); });
-            mi("keyboard", "Paste a link or type a setup key", () => { authPanel = "add"; authNote = null; authAddKey = ""; ShowMain(); });
+            mi("expand", "Scan a QR code on your screen", () => AuthGo("scan"));
+            mi("clipboard", "Use a copied QR picture", () => AuthGo("clip"));
+            mi("keyboard", "Paste a link or type a setup key", () => AuthGo("type"));
             m.Items.Add(new Separator());
-            mi("file-import", "Import from Hallow Authenticator...", AuthPickBackup);
-            mi("link", "Import a Google Authenticator export...", () => { authPanel = "add"; authNote = "Scan the export QR code (Google Authenticator: Transfer accounts > Export) or paste its otpauth-migration:// link, then Add."; authNoteBad = false; ShowMain(); });
+            mi("file-import", "Import from Hallow Authenticator...", () => AuthGo("import"));
+            mi("link", "Import a Google Authenticator export...", () => AuthGo("google"));
             m.PlacementTarget = anchor; m.Placement = PlacementMode.Bottom; m.IsOpen = true;
+        }
+        // the add menu's ways in (also the empty screen's buttons)
+        void AuthGo(string how)
+        {
+            switch (how)
+            {
+                case "scan": authPanel = "add"; authNote = null; ShowMain(); AuthScan(GrabScreen()); break;
+                case "clip": authPanel = "add"; authNote = null; ShowMain(); AuthScan(ClipboardPicture()); break;
+                case "type": authPanel = "add"; authNote = null; authAddKey = ""; ShowMain(); break;
+                case "import": AuthPickBackup(); break;
+                case "google": authPanel = "add"; authNote = "Scan the export QR code (Google Authenticator: Transfer accounts > Export) or paste its otpauth-migration:// link, then Add."; authNoteBad = false; ShowMain(); break;
+            }
         }
         string authAddKey = "", authAddName = "", authAddAccount = "", authAddAlgo = "SHA1"; int authAddDigits = 6, authAddPeriod = 30;
         UIElement AuthAddCard()

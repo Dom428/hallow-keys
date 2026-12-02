@@ -9,6 +9,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.26.2 - A BETTER-LOOKING AUTHENTICATOR
+- Each 2FA code is a card: the site's icon, the name and account, the code in big grouped digits with a Copy
+  button, the next code in the last 10 seconds and a bigger countdown ring (amber in the last 5 seconds).
+- "Hide codes" is a real on/off switch (remembered) and "+ Add code" opens the add menu (it used to show as an
+  empty orange pill). Favourites sit on top with a star; arrow keys move between codes and Enter copies.
+
 WHAT'S NEW IN 2.26.1 - PASSWORD CHANGE PAGES
 - With Hallow Browser 1.28.4: after you change a password on a page without a username box (like Google's
   change-password page), the browser asks "Update the password for <username> on google.com?" - Hallow Keys

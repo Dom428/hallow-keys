@@ -31,6 +31,7 @@ namespace HallowKeys
         void AfterUnlock20()
         {
             if (vault != null) { var k = vault.CurrentSecretKey(); Gcm.Wipe(k); }   // a Secret Key made on another PC (inside the vault) is kept on this PC
+            syncNeedKey = false; needKeyAsked = false;   // v2.27: asked again once after each unlock, if the folder's copy still wants a new Secret Key
             DateTime t; if (lastSyncOk == null && DateTime.TryParse(S.LastSync, out t)) lastSyncOk = t;
             StartSync();
         }
@@ -104,6 +105,7 @@ namespace HallowKeys
                         if (res.State == "synced") { lastSyncOk = DateTime.Now; S.LastSync = DateTime.Now.ToString("o"); S.Save(); }
                         TestLog("sync: " + res.State + " in " + res.Merge.Added + " up " + res.Merge.Updated + " del " + res.Merge.Removed + " conflicts " + res.Merge.Conflicts + " files " + res.ConflictFiles + " wrote " + res.Wrote);
                         SetSync(res.State, res.Message);
+                        AfterSync227(res);     // v2.27: a Secret Key changed on another PC (asks once), an old one refused
                         AfterPhoneSync(res);   // v2.20
                         if (madeBox != null) { TestLog("phone outbox made: " + madeBox); if (view == "settings" && editing == null && vault != null) ShowMain(); }   // v2.26.4: Settings > Sync names it
                         if (res.Merge.Conflicts > 0) Toast("Conflict merged: " + res.Merge.Conflicts + " item" + (res.Merge.Conflicts == 1 ? "" : "s") + " changed on two PCs at once - both versions are kept (look for \"conflict copy\").");
@@ -141,7 +143,7 @@ namespace HallowKeys
         void UpdateSyncLine()
         {
             if (syncLine == null) return;
-            syncLine.Text = SyncText();
+            syncLine.Text = syncNeedKey && S.SyncOn ? "Secret Key changed on another PC - click to type the new one" : SyncText();   // v2.27: short in the sidebar
             syncLine.Foreground = syncState == "error" ? B("#F0BE5A") : syncState == "waiting" ? B("#F0BE5A") : Muted;
         }
         // the sidebar: the status line (sync on) above Lock now
@@ -152,7 +154,7 @@ namespace HallowKeys
             var ic = Icons.Make("arrows-rotate", 12, Muted); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(ic);
             syncLine = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 180, VerticalAlignment = VerticalAlignment.Center };
             row.Children.Add(syncLine); UpdateSyncLine();
-            row.MouseLeftButtonUp += (s, e) => { view = "settings"; selected = null; editing = null; ShowMain(); };
+            row.MouseLeftButtonUp += (s, e) => { if (syncNeedKey) { AskNewSecretKey(); return; } view = "settings"; selected = null; editing = null; ShowMain(); };   // v2.27: "type or scan the new one" asks
             return row;
         }
         // the sidebar's offer for a 1.x vault (PBKDF2, no Secret Key)
@@ -168,7 +170,8 @@ namespace HallowKeys
             DateTime t; var last = lastSyncOk ?? (DateTime.TryParse(S.LastSync, out t) ? (DateTime?)t : null);
             return new Dictionary<string, object> { { "on", S.SyncOn }, { "state", !S.SyncOn ? "off" : vault == null ? "locked" : syncState == "off" ? "starting" : syncState },
                 { "provider", S.SyncOn ? SyncFolder.Provider(S.SyncFolder) : null }, { "lastSync", last == null ? null : Family.Time(last.Value) },
-                { "conflictsMerged", lastConflicts }, { "text", vault == null ? (S.SyncOn ? "Locked - syncs when unlocked" : "Sync is off") : SyncText() } };
+                { "conflictsMerged", lastConflicts }, { "text", vault == null ? (S.SyncOn ? "Locked - syncs when unlocked" : "Sync is off") : SyncText() },
+                { "needsSecretKey", S.SyncOn && vault != null && syncNeedKey } };   // v2.27: the folder's copy wants the new Secret Key (sync waits)
         }
 
         // ---- Settings > Sync
@@ -202,6 +205,7 @@ namespace HallowKeys
                 st.Children.Add(now);
                 var line = new TextBlock { Text = SyncText(), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = syncState == "synced" ? B("#6ED28C") : syncState == "off" ? Muted : B("#F0BE5A") };
                 st.Children.Add(line); box.Children.Add(st);
+                if (syncNeedKey) { var tk = new Button { Content = "Type the new Secret Key", Style = St("Accent"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 6) }; tk.Click += (s, e) => AskNewSecretKey(); box.Children.Add(tk); }   // v2.27
             }
             if (S.SyncFolder.Length > 0) { var mv = new Button { Content = "Move sync to another folder...", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-8, 2, 0, 4), ToolTip = "If you lose OneDrive (or leave it): copies the sync files to a new folder, checks them and switches - the old folder is left as it is" }; mv.Click += (s, e) => MoveSyncDialog(null); box.Children.Add(mv); }   // v2.26
             PhoneSyncBox(box);   // v2.20: changes from your phone, and Set up a phone

@@ -400,6 +400,11 @@ namespace HallowKeys
                 r3.Children.Add(mk);
             }
             c3.Children.Add(r3);
+            if (st.HasSecretKey && vault != null && vault.UsesSecretKey)   // v2.27: a kit (or a photo of it) someone may have seen
+            {
+                var seen = new Button { Content = "Someone may have seen my Secret Key", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-8, -2, 0, 0), ToolTip = "Get a new Secret Key (Settings > Security): the old one stops opening your vault" };
+                seen.Click += (s, e) => GetNewSecretKey(); c3.Children.Add(seen);
+            }
             if (!st.Done && !st.Snoozed)
             {
                 var later = new Button { Content = "Remind me in 7 days", Style = St("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 10) };

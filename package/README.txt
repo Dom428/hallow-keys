@@ -9,6 +9,16 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.27 - GET A NEW SECRET KEY
+- If someone may have seen your Secret Key (a photo, a screen share): Settings > Security > Get a new Secret Key.
+  Type your master password; a copy of your vault as it was is kept on this PC, the vault gets a new Secret Key
+  (items, master password and Windows Hello stay the same) and the new Emergency Kit opens - print it.
+- The old Secret Key stops opening your vault on this PC and in your sync folder. Your recovery code keeps working
+  (tick "Also make a new recovery code" if the photo showed your whole Emergency Kit).
+- Backups made before still open with the old key and your master password: the page after it offers "Back up now
+  with the new key", then "Delete the older backups..." (listed, asked first).
+- Your other PCs and your phone (Hallow Keys for Android 1.10) ask "Your Secret Key changed on another PC - type or
+  scan the new one" the next time they sync; until then they keep working and sync waits.
 WHAT'S NEW IN 2.26.4 - YOUR PHONE ALWAYS HAS AN OUTBOX FILE TO PICK
 - With sync on, Hallow Keys now keeps "Hallow Keys phone outbox.hkoutbox" waiting in your sync folder (made at
   unlock, after a sync or after moving sync, only when there's none). On the phone, tap Pick the outbox file and

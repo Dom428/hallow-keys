@@ -132,6 +132,9 @@ namespace HallowKeys
         [DataMember(EmitDefaultValue = false)] public List<NotSiteMark> NotSites;
         [DataMember(EmitDefaultValue = false)] public List<RelatedSite> RelatedOrigins;
         [DataMember(EmitDefaultValue = false)] public List<PcInfo> Pcs;
+        // v2.27 (SecretKey227.cs): the ids of Secret Keys this vault no longer uses (8-byte ids as hex - never a key). A key wrap that uses
+        // one of them is never taken from another copy again, so an old (maybe seen) Secret Key can't come back. Merged by union.
+        [DataMember(EmitDefaultValue = false)] public List<string> RetiredSecretKeys;
         [OnDeserialized] void Fix(StreamingContext c) { if (Tombstones == null) Tombstones = new List<Tombstone>(); if (Items == null) Items = new List<Item>(); if (Folders == null) Folders = new List<string>(); if (LeakedIds == null) LeakedIds = new List<string>(); if (Trash == null) Trash = new List<Item>(); if (Templates == null) Templates = new List<ItemTemplate>(); if (ExpiryNotified == null) ExpiryNotified = new List<string>(); }
     }
 
@@ -241,12 +244,14 @@ namespace HallowKeys
         // a new master wrap: kdfType KdfArgon2id (new vaults, upgrades) or KdfPbkdf2 (exports keep it simple to open anywhere: Argon2id too, see WriteExport)
         void SetMaster(byte[] password, byte[] sk, byte kdfType)
         {
+            var before = (flags & FlagSecretKey) != 0 ? (byte[])skId.Clone() : null;   // v2.27: a Secret Key that's replaced is retired
             kdf = kdfType; salt = Rng.Bytes(Kdf.SaltSize);
             if (kdf == KdfArgon2id) { argM = ArgonMemoryKiB; argT = ArgonPasses; argP = ArgonLanes; } else iterations = Kdf.MinIterations;
             flags = (byte)(flags & ~(FlagSecretKey | FlagLegacyMaster));
             if (sk != null) { flags |= FlagSecretKey; skId = SecretKey.Id(sk); } else skId = new byte[8];
             var kek = MasterKek(password, sk);
-            try { masterWrap = Gcm.Seal(kek, dataKey, AadMaster()); masterTime = DateTime.UtcNow.Ticks; } finally { Gcm.Wipe(kek); }
+            try { masterWrap = Gcm.Seal(kek, dataKey, AadMaster()); masterTime = Math.Max(DateTime.UtcNow.Ticks, masterTime + 1); } finally { Gcm.Wipe(kek); }
+            if (before != null && sk != null && !before.SequenceEqual(skId)) Retire(before);
         }
         // a new recovery code (20 random bytes, base32 in groups): a second wrapper of the data key, shown once
         public string NewRecoveryCode()
@@ -483,13 +488,23 @@ namespace HallowKeys
         // v2.0 sync: take the newer key blocks (a password change, a new recovery code or Secret Key made on another PC) - the data key is the same
         public bool AdoptKeysFrom(Vault other)
         {
-            bool changed = false;
+            bool changed = false; RefusedRetired = false;
             if (!other.vaultId.SequenceEqual(vaultId)) return false;
-            if (other.masterTime > masterTime)
+            // v2.27: a key wrap that uses a retired Secret Key (Get a new Secret Key on some PC) is never taken, however new it is - and a
+            // copy whose own wrap uses one takes the other copy's instead. Either way the kept wrap is stamped newest, so every PC converges.
+            MergeRetired(Data, other.Data);
+            bool otherOld = other.UsesSecretKey && IsRetired(other.skId), mineOld = UsesSecretKey && IsRetired(skId);
+            bool take = other.masterTime > masterTime;
+            if (take && otherOld && !mineOld) { take = false; masterTime = other.masterTime + 1; RefusedRetired = true; changed = true; }
+            else if (!take && mineOld && !otherOld && other.UsesSecretKey && !other.skId.SequenceEqual(skId)) { take = true; RefusedRetired = true; }   // this copy's own (newer) change used the retired key
+            if (take)
             {
+                var stamp = mineOld && !otherOld && other.masterTime <= masterTime ? masterTime + 1 : other.masterTime;
+                var before = UsesSecretKey ? (byte[])skId.Clone() : null;
                 kdf = other.kdf; iterations = other.iterations; argM = other.argM; argT = other.argT; argP = other.argP; salt = (byte[])other.salt.Clone(); masterWrap = (byte[])other.masterWrap.Clone();
-                flags = (byte)((flags & FlagLegacyRecovery) | (other.flags & (FlagSecretKey | FlagLegacyMaster))); skId = (byte[])other.skId.Clone(); masterTime = other.masterTime;
+                flags = (byte)((flags & FlagLegacyRecovery) | (other.flags & (FlagSecretKey | FlagLegacyMaster))); skId = (byte[])other.skId.Clone(); masterTime = stamp;
                 if (other.Data.AccountKey != null) Data.AccountKey = (byte[])other.Data.AccountKey.Clone();
+                if (before != null && UsesSecretKey && !before.SequenceEqual(skId)) Retire(before);   // replaced on another PC: never back
                 changed = true;
             }
             if (other.recTime > recTime)

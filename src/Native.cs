@@ -28,7 +28,7 @@ namespace HallowKeys
         public const string HostName = "com.hallow.keys";
         public static string Origin { get { return "chrome-extension://" + ExtensionId + "/"; } }
         public const string FirefoxId = "hallow-keys@dom428.github.io";   // v1.5: the Firefox add-on's ID (browser_specific_settings.gecko.id)
-        public static string PipeName { get { return "HallowKeys.Native." + Environment.UserName + (KeysSettings.TestDir != null ? ".test" : ""); } }
+        public static string PipeName { get { return "HallowKeys.Native." + Environment.UserName + (KeysSettings.TestDir != null ? ".test" + KeysSettings.TestInstance : ""); } }
         public static string SecretFile { get { return Path.Combine(KeysSettings.Dir, "session.key"); } }
         static readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = 64 * 1024 * 1024 };   // v2.22: room for a "totp-scan" picture
 

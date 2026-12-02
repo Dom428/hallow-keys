@@ -18,7 +18,7 @@ namespace HallowKeys
     public static class Family
     {
         // in developer tests (HALLOW_KEYS_TESTDIR) the pipes get a ".test" suffix, so tests never reach the real apps
-        public static string PipeName(string app) { return "HallowFamily." + app + "." + Environment.UserName + (KeysSettings.TestDir != null ? ".test" : ""); }
+        public static string PipeName(string app) { return "HallowFamily." + app + "." + Environment.UserName + (KeysSettings.TestDir != null ? ".test" + (app == "Keys" ? KeysSettings.TestInstance : "") : ""); }   // v2.27: a second test copy of Keys has its own
         // where another Hallow app keeps its files (Clips is the exception: local app data)
         public static string DataDir(string app)
         {

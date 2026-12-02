@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.26.4.0")]
-[assembly: AssemblyFileVersion("2.26.4.0")]
+[assembly: AssemblyVersion("2.27.0.0")]
+[assembly: AssemblyFileVersion("2.27.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.26.4";
+        public const string Version = "2.27";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -51,8 +51,8 @@ namespace HallowKeys
                 MainWindow.SnapAll(args[si + 1]); return 0;
             }
             bool created;
-            var mutex = new Mutex(true, @"Local\HallowKeys" + (KeysSettings.TestDir != null ? "Test" : ""), out created);
-            var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\HallowKeysShow" + (KeysSettings.TestDir != null ? "Test" : ""));
+            var mutex = new Mutex(true, @"Local\HallowKeys" + (KeysSettings.TestDir != null ? "Test" + KeysSettings.TestInstance : ""), out created);   // v2.27: a second test copy (the two-PC tests) has its own
+            var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\HallowKeysShow" + (KeysSettings.TestDir != null ? "Test" + KeysSettings.TestInstance : ""));
             if (!created) { showEvent.Set(); return 0; }
             Crash.Install();
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }; LoadTheme(app);
@@ -160,11 +160,20 @@ namespace HallowKeys
             {
                 sp.Children.Add(new TextBlock { Text = "Master password", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 18, 0, 6) });
                 var pb = new PasswordBox { Style = St("Pwd") }; sp.Children.Add(pb);
-                TextBox skTb = null;
+                TextBox skTb = null; lockSkOptional = false;
                 if (LockNeedsSecretKey())   // v2.0: this PC doesn't have the vault's Secret Key (yet)
                 {
                     sp.Children.Add(new TextBlock { Text = "Secret Key", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) });
                     var skb = SecretKeyBox(); skTb = skb.Item1; sp.Children.Add(skb.Item1); sp.Children.Add(skb.Item2);
+                }
+                else if (LockKeyChanged())   // v2.27: changed on another PC - the sync folder's copy wants the new one (this PC's copy still opens as it is)
+                {
+                    lockSkOptional = true;
+                    sp.Children.Insert(1, new TextBlock { Text = SecretKeyChange.Words, FontWeight = FontWeights.SemiBold, Foreground = B("#F0BE5A"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0), Tag = "lock-key-changed" });
+                    sp.Children.Add(new TextBlock { Text = "New Secret Key", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) });
+                    var skb = SecretKeyBox(); skTb = skb.Item1; sp.Children.Add(skb.Item1); sp.Children.Add(skb.Item2);
+                    sp.Children.Add(ScanKeyRow(skb.Item1, skb.Item2));
+                    sp.Children.Add(new TextBlock { Text = "It's on the new Emergency Kit. Leave it empty to open this PC's copy as it is - sync then waits for it.", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
                 }
                 var btns = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
                 var unlock = new Button { Content = "Unlock", Style = St("Accent"), IsDefault = true, MinWidth = 110, Margin = new Thickness(0, 0, 8, 0) };
@@ -237,7 +246,7 @@ namespace HallowKeys
         {
             if (pb.SecurePassword.Length == 0) return;
             byte[] sk = null;
-            if (skTb != null)
+            if (skTb != null && !(lockSkOptional && skTb.Text.Trim().Length == 0))   // v2.27: optional when it changed on another PC
             {
                 string err; sk = SecretKey.Parse(skTb.Text, out err);
                 if (sk == null) { lockStatus.Text = err; lockStatus.Foreground = B("#F0BE5A"); return; }
@@ -360,6 +369,8 @@ namespace HallowKeys
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => SafetyTestCmd(cmd, arg));   // v2.14: developer tests only (test folder)
                 case "offsitetest-state": case "offsitetest-drive": case "offsitetest-target": case "offsitetest-usb": case "offsitetest-run": case "offsitetest-age": case "offsitetest-move": case "offsitetest-restore": case "offsitetest-kitpdf": case "offsitetest-kitprint": case "offsitetest-on": case "offsitetest-keep": case "offsitetest-error":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OffsiteTestCmd(cmd, arg));   // v2.26: developer tests only (test folder)
+                case "sktest-state": case "sktest-rotate": case "sktest-dialog": case "sktest-type": case "sktest-ask": case "sktest-copies": case "sktest-deleteold": case "sktest-settings": case "sktest-changepw": case "sktest-unlock": case "sktest-lock":
+                    return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => SecretKeyTestCmd(cmd, arg));   // v2.27: developer tests only (test folder)
                 case "phonetest-outboxes": case "phonetest-newoutbox": case "phonetest-setup": case "phonetest-settings":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => PhoneTestCmd(cmd, arg));   // v2.26.4: developer tests only (test folder)
                 case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":

@@ -43,6 +43,11 @@ namespace HallowKeys
         public string Title = "", Message = "", Details;
         public string Tone = "info";   // info, question, warning, danger, error - the icon by the title (none for info / question)
         public bool Mono;              // details in a fixed-width font (fingerprints, links)
+        // v2.27: something to fill in on the card (the master password, a Secret Key) under the message - Enter in it answers EnterIndex
+        // (-1: the focused button), arrows and Left / Right stay in it, and FirstFocus gets the focus instead of the safe button
+        public FrameworkElement Extra;
+        public UIElement FirstFocus;
+        public int EnterIndex = -1;
         public readonly List<DlgButton> Buttons = new List<DlgButton>();
         public int CancelIndex;        // Esc, closing the window, locking
         public int FocusIndex;         // focused first: the safe one
@@ -166,6 +171,7 @@ namespace HallowKeys
                 if (d.Mono) { tb.FontFamily = new FontFamily("Consolas"); tb.FontSize = 12.5; }
                 body.Children.Add(new Border { Background = Res("PanelHi"), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, d.Message.Length > 0 ? 12 : 0, 0, 0), Child = tb });
             }
+            if (d.Extra != null) { if (d.Extra.Parent is Panel) ((Panel)d.Extra.Parent).Children.Remove(d.Extra); d.Extra.Margin = new Thickness(0, body.Children.Count > 0 ? 12 : 0, 0, 0); body.Children.Add(d.Extra); }   // v2.27
             var sv = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
             Grid.SetRow(sv, 1); g.Children.Add(sv);
             // buttons: right-aligned, wrapping on a narrow card; the focused one gets an accent ring (always, not only after Tab)
@@ -185,6 +191,9 @@ namespace HallowKeys
             {
                 var mods = Keyboard.Modifiers;
                 if (mods != ModifierKeys.None) return;
+                bool inExtra = d.Extra != null && d.Extra.IsKeyboardFocusWithin && !(Keyboard.FocusedElement is Button);   // v2.27: typing in the card's box
+                if (inExtra && e.Key == Key.Enter) { var i = d.EnterIndex >= 0 ? d.EnterIndex : (d.Current >= 0 ? d.Current : d.FocusIndex); if (i >= 0 && i < d.Buttons.Count && d.Buttons[i].Control != null && !d.Buttons[i].Control.IsEnabled) { e.Handled = true; return; } d.Answer(i); e.Handled = true; return; }
+                if (inExtra && e.Key != Key.Escape) return;
                 if (e.Key == Key.Escape || e.Key == Key.Enter || e.Key == Key.Left || e.Key == Key.Right || e.Key == Key.Up || e.Key == Key.Down) { if (d.Press(e.Key)) e.Handled = true; }
             };
             d.Card = card;
@@ -222,7 +231,7 @@ namespace HallowKeys
                 content.IsEnabled = false;
                 if (below != null && below.Card != null) below.Card.IsEnabled = false;
                 layer.Add(ad);
-                host.Dispatcher.BeginInvoke(new Action(() => { if (d.Result < 0) d.FocusButton(d.FocusIndex); }), DispatcherPriority.Input);
+                host.Dispatcher.BeginInvoke(new Action(() => { if (d.Result < 0) { if (d.FirstFocus != null && d.FirstFocus.IsVisible) { d.FirstFocus.Focus(); Keyboard.Focus(d.FirstFocus); } else d.FocusButton(d.FocusIndex); } }), DispatcherPriority.Input);
                 if (d.Result < 0) Dispatcher.PushFrame(frame);
             }
             finally
@@ -244,7 +253,7 @@ namespace HallowKeys
             bool closing = false;
             d.Host = w; d.Done = i => { if (!closing) w.Close(); };
             w.Closing += (s, e) => { closing = true; if (d.Result < 0) d.Answer(d.CancelIndex); };
-            w.Loaded += (s, e) => w.Dispatcher.BeginInvoke(new Action(() => { if (d.Result < 0) { w.Activate(); d.FocusButton(d.FocusIndex); } }), DispatcherPriority.Input);
+            w.Loaded += (s, e) => w.Dispatcher.BeginInvoke(new Action(() => { if (d.Result < 0) { w.Activate(); if (d.FirstFocus != null && d.FirstFocus.IsVisible) { d.FirstFocus.Focus(); Keyboard.Focus(d.FirstFocus); } else d.FocusButton(d.FocusIndex); } }), DispatcherPriority.Input);
             open.Add(d);
             try { Fit.ShowDialog(w); }
             finally { open.Remove(d); }

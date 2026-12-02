@@ -29,6 +29,7 @@ namespace HallowKeys
             else if (v == "autofill") { dock.Children.Add(AutofillPage()); handled = true; }   // v2.16
             else if (v == "fixsites") { dock.Children.Add(FixSitesPage()); handled = true; }   // v2.23
             else if (v == "codes") { dock.Children.Add(AuthPage()); handled = true; }   // v2.25
+            else if (v == "newsk") { dock.Children.Add(NewKeyPage()); handled = true; }   // v2.27: after Get a new Secret Key
         }
         partial void SnapExtra2(Action<MainWindow, string> save)
         {

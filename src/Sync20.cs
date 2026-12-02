@@ -140,8 +140,9 @@ namespace HallowKeys
     {
         public int Added, Updated, Removed, Conflicts, Kept;   // Kept: edits that won over a delete on another PC
         public bool KeysAdopted, LocalChanged, RemoteBehind;
+        public bool RetiredRefused;   // v2.27: another copy's key wrap used a retired Secret Key, so it wasn't taken
         public int Total { get { return Added + Updated + Removed + Conflicts; } }
-        public void Add(MergeReport o) { Added += o.Added; Updated += o.Updated; Removed += o.Removed; Conflicts += o.Conflicts; Kept += o.Kept; KeysAdopted |= o.KeysAdopted; LocalChanged |= o.LocalChanged; RemoteBehind |= o.RemoteBehind; }
+        public void Add(MergeReport o) { Added += o.Added; Updated += o.Updated; Removed += o.Removed; Conflicts += o.Conflicts; Kept += o.Kept; KeysAdopted |= o.KeysAdopted; LocalChanged |= o.LocalChanged; RemoteBehind |= o.RemoteBehind; RetiredRefused |= o.RetiredRefused; }
     }
 
     public static class SyncMerge
@@ -200,7 +201,7 @@ namespace HallowKeys
             if (remote.Data.MemberKey != null && remote.Data.MemberPub != null && (local.Data.MemberPub == null || string.CompareOrdinal(Passkeys.B64u(remote.Data.MemberPub), Passkeys.B64u(local.Data.MemberPub)) < 0))
             { local.Data.MemberKey = (byte[])remote.Data.MemberKey.Clone(); local.Data.MemberPub = (byte[])remote.Data.MemberPub.Clone(); if (string.IsNullOrEmpty(local.Data.MemberName)) local.Data.MemberName = remote.Data.MemberName; }
             if (remote.Data.Shared != null) { if (local.Data.Shared == null) local.Data.Shared = new List<SharedRef>(); foreach (var s in remote.Data.Shared) { var m = local.Data.Shared.FirstOrDefault(x => x.Id == s.Id); if (m == null) local.Data.Shared.Add(new SharedRef { Id = s.Id, Name = s.Name, Folder = s.Folder, Epoch = s.Epoch, Key = s.Key == null ? null : (byte[])s.Key.Clone() }); else if (s.Epoch > m.Epoch) { m.Epoch = s.Epoch; m.Key = s.Key == null ? null : (byte[])s.Key.Clone(); } } }
-            rep.KeysAdopted = local.AdoptKeysFrom(remote);
+            rep.KeysAdopted = local.AdoptKeysFrom(remote); rep.RetiredRefused = local.RefusedRetired;   // v2.27: also merges the retired Secret Keys
             var after = Digest(local.Data);
             rep.LocalChanged = after != before || rep.KeysAdopted;
             rep.RemoteBehind = after != remoteDigest || local.MasterTime > remote.MasterTime || local.RecoveryTime > remote.RecoveryTime;
@@ -274,6 +275,7 @@ namespace HallowKeys
                 sb.Append("|g").Append(string.Join(",", (d.GenHistory ?? new List<GenEntry>()).Select(e => e.Id + ":" + e.Changed.Ticks).OrderBy(x => x, StringComparer.Ordinal))).Append('|').Append(d.GenGone == null ? 0 : d.GenGone.Count).Append('|').Append(d.GenClearedAt.HasValue ? d.GenClearedAt.Value.Ticks : 0);
             sb.Append(PhoneChanges.Digest(d));   // v2.20 (nothing added for vaults no phone has changed)
             sb.Append(Shared224.Digest(d));      // v2.24 (nothing added for vaults without the shared lists)
+            if (d.RetiredSecretKeys != null && d.RetiredSecretKeys.Count > 0) sb.Append("|r").Append(string.Join(",", d.RetiredSecretKeys.OrderBy(x => x, StringComparer.Ordinal)));   // v2.27
             return sb.ToString();
         }
     }
@@ -357,6 +359,7 @@ namespace HallowKeys
         public bool Wrote;
         public DateTime When = DateTime.Now;
         public PhoneChanges.Result Phone = new PhoneChanges.Result();   // v2.20: what came from the phone this round
+        public bool NeedKey;   // v2.27: the folder's copy uses a newer Secret Key this PC doesn't have - nothing was merged or written (SecretKey227.cs)
     }
     public static class SyncFolder
     {
@@ -418,6 +421,7 @@ namespace HallowKeys
                             else problem = "unreadable";
                         }
                         else if (!hdr.VaultId.SequenceEqual(v.VaultId)) different = true;
+                        else if (SecretKeyChange.Elsewhere(v, hdr)) return SecretKeyChange.Wait(res, prov);   // v2.27: changed on another PC - nothing merged, nothing written
                         else { try { r = Vault.OpenBytes(main, bytes, null, false, key, null); } catch { problem = "unreadable"; } }
                         if (newer) { res.State = "error"; res.Message = "The vault in " + prov + " was saved by a newer Hallow Keys - update Hallow Keys on this PC"; return res; }
                         if (different) { res.State = "error"; res.Message = "The sync folder holds a different vault - nothing was changed there"; return res; }
@@ -442,6 +446,7 @@ namespace HallowKeys
                     {
                         byte[] b; try { b = Vault.ReadFile(cf); } catch { continue; }
                         var hdr = Vault.PeekHeader(b); if (hdr == null || !hdr.VaultId.SequenceEqual(v.VaultId)) continue;   // still being written, or not this vault: left alone
+                        if (SecretKeyChange.Elsewhere(v, hdr)) { res.NeedKey = true; continue; }   // v2.27: a copy with a newer Secret Key is left alone until it's typed here
                         Vault r; try { r = Vault.OpenBytes(cf, b, null, false, key, null); } catch { continue; }
                         var rep = SyncMerge.Merge(v, r, dev, devName); r.Dispose();
                         round.Add(rep); mergedFiles.Add(cf); remoteBehind = true;

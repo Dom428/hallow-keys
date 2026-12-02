@@ -25,7 +25,8 @@ namespace HallowKeys
         public static string PipeName()
         {
             var t = Environment.GetEnvironmentVariable("HALLOW_KEYS_TESTDIR");
-            return "HallowKeys.Cli." + Environment.UserName + (string.IsNullOrEmpty(t) ? "" : ".test");
+            var i = string.IsNullOrEmpty(t) ? null : Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_INSTANCE");   // v2.27: a second test copy
+            return "HallowKeys.Cli." + Environment.UserName + (string.IsNullOrEmpty(t) ? "" : ".test" + (string.IsNullOrEmpty(i) ? "" : "." + new string(i.Where(char.IsLetterOrDigit).Take(16).ToArray())));
         }
         public static bool IsCli(string[] args) { return args.Length > 0 && (args[0] == "--get" || args[0] == "--env" || args[0] == "--run"); }
         public static readonly Regex Placeholder = new Regex(@"\{\{\s*hk:([^}]+?)\s*\}\}", RegexOptions.Compiled);

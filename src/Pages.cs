@@ -229,21 +229,8 @@ namespace HallowKeys
             }));
             TwoStepSwitch(wh);   // v2.16: master password + Windows Hello
             sp.Children.Add(Card(wh));
-            // master password and recovery
-            var mp = new StackPanel();
-            mp.Children.Add(new TextBlock { Text = "Master password and recovery", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 6) });
-            var mr = new StackPanel { Orientation = Orientation.Horizontal };
-            var ch = new Button { Content = "Change master password", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0) }; ch.Click += (s, e) => ChangeMasterPassword(false);
-            var rs = new Button { Content = "Recovery sheet", Style = St("Btn"), ToolTip = "Makes a new recovery code (the old one stops working) and shows it to print" };
-            rs.Click += (s, e) =>
-            {
-                if (!Dlg.Confirm(this, "Make a new recovery code?", "The old one stops working.", "Make a new code", "Cancel", true, tone: "warning")) return;
-                IsEnabled = false; string code = null;
-                vaultBusy = true;
-                new System.Threading.Thread(() => { code = vault.NewRecoveryCode(); Dispatcher.BeginInvoke(new Action(() => { IsEnabled = true; vaultBusy = false; SaveVault(null); ShowRecoverySheet(code, false); })); }) { IsBackground = true }.Start();
-            };
-            mr.Children.Add(ch); mr.Children.Add(rs); mp.Children.Add(mr);
-            sp.Children.Add(Card(mp));
+            SecurityCardInto(sp);   // v2.27: "Security" - master password, Secret Key, recovery code
+
             // app
             var ap = new StackPanel();
             ap.Children.Add(new TextBlock { Text = "App", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 6) });
@@ -290,6 +277,26 @@ namespace HallowKeys
             "Phone copy, 2FA codes on your phone and share links: Hallow Remote and Hallow Authenticator, over your private network (Tailscale) or your home network.",
             "Site icons (only if you turn them on): fetched straight from each login's own site. QR codes are made on this PC.",
             "Icons and the built-in logos: Font Awesome Free 6.7.2 by Fonticons, Inc. (CC BY 4.0; licence in FontAwesome-LICENSE.txt). The logos are trademarks of their owners." };
+        // v2.27: Security (was "Master password and recovery"): Change master password, Recovery sheet and Get a new Secret Key
+        void SecurityCardInto(StackPanel sp)
+        {
+            var mp = new StackPanel();
+            mp.Children.Add(new TextBlock { Text = "Security", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 2) });
+            mp.Children.Add(new TextBlock { Text = "Your master password, your Secret Key and your recovery code.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+            var mr = new WrapPanel();
+            var ch = new Button { Content = "Change master password", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6) }; ch.Click += (s, e) => ChangeMasterPassword(false);
+            var rs = new Button { Content = "Recovery sheet", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 6), ToolTip = "Makes a new recovery code (the old one stops working) and shows it to print" };
+            rs.Click += (s, e) =>
+            {
+                if (!Dlg.Confirm(this, "Make a new recovery code?", "The old one stops working.", "Make a new code", "Cancel", true, tone: "warning")) return;
+                IsEnabled = false; string code = null;
+                vaultBusy = true;
+                new System.Threading.Thread(() => { code = vault.NewRecoveryCode(); Dispatcher.BeginInvoke(new Action(() => { IsEnabled = true; vaultBusy = false; SaveVault(null); ShowRecoverySheet(code, false); })); }) { IsBackground = true }.Start();
+            };
+            mr.Children.Add(ch); mr.Children.Add(rs); SecurityButtons(mr); mp.Children.Add(mr);
+            SecurityAfter(mp);
+            sp.Children.Add(Card(mp));
+        }
         void SettingsExtra(StackPanel ap) { SettingsExtraImpl(ap); }
         partial void SettingsExtraImpl(StackPanel ap);
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -304,6 +311,7 @@ namespace HallowKeys
         void ChangeMasterPassword(bool fromRecovery)
         {
             byte[] current = null;
+            if (!fromRecovery && syncNeedKey) { Toast("Your Secret Key was changed on another PC - type the new one first, then change the password.", true); AskNewSecretKey(); return; }   // v2.27
             if (!fromRecovery) { current = Ask.Password(this, "Change master password", "Your current master password:"); if (current == null) return; }
             var np = Ask.NewPassword(this, fromRecovery ? "Pick a new master password" : "Change master password");
             if (np == null) { Gcm.Wipe(current); if (fromRecovery) Toast("Keep your recovery sheet safe - you used it to unlock.", true); return; }
@@ -314,6 +322,7 @@ namespace HallowKeys
                 try
                 {
                     if (current != null) using (Vault.Open(KeysSettings.VaultPath, current)) { }   // checks the current password
+                    if (S.SyncOn) vault.PullKeysFrom(S.SyncFolder);   // v2.27: a Secret Key changed on another PC first - the new wrap never uses a retired one
                     if (fromRecovery && vault.UsesSecretKey) fresh = vault.SetPasswordAfterRecovery(np);   // v2.0: keeps the Secret Key if it's here (or inside the vault), else a new one
                     else vault.ChangePassword(np);
                     PhoneAfterPasswordChange(np);

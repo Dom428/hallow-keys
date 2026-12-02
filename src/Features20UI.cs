@@ -75,10 +75,13 @@ namespace HallowKeys
             catch (Exception e) { syncBusy = false; SetSync("error", "Couldn't sync: " + e.Message); return; }
             new Thread(() =>
             {
-                SyncResult res = null; Vault shadow = null; string err = null;
+                SyncResult res = null; Vault shadow = null; string err = null, madeBox = null;
                 try { shadow = Vault.OpenBytes(path, bytes, null, false, key, null); shadow.Path = path; res = SyncFolder.Run(shadow, folder, Device.Id, Device.Name); }
                 catch (Exception e) { err = e.Message; }
                 finally { Gcm.Wipe(key); }
+                // v2.26.4: a phone always has an outbox file to pick - one is made when the folder has none for this vault (PhoneOutbox.EnsureAuto);
+                // only after a good round (never next to a different vault, or while the folder is unreachable)
+                if (res != null && res.State == "synced" && shadow != null) { try { madeBox = PhoneOutbox.EnsureAuto(folder, shadow.VaultId, PhoneChanges.On); } catch { } }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     syncBusy = false;
@@ -102,6 +105,7 @@ namespace HallowKeys
                         TestLog("sync: " + res.State + " in " + res.Merge.Added + " up " + res.Merge.Updated + " del " + res.Merge.Removed + " conflicts " + res.Merge.Conflicts + " files " + res.ConflictFiles + " wrote " + res.Wrote);
                         SetSync(res.State, res.Message);
                         AfterPhoneSync(res);   // v2.20
+                        if (madeBox != null) { TestLog("phone outbox made: " + madeBox); if (view == "settings" && editing == null && vault != null) ShowMain(); }   // v2.26.4: Settings > Sync names it
                         if (res.Merge.Conflicts > 0) Toast("Conflict merged: " + res.Merge.Conflicts + " item" + (res.Merge.Conflicts == 1 ? "" : "s") + " changed on two PCs at once - both versions are kept (look for \"conflict copy\").");
                     }
                     finally { if (shadow != null) shadow.Dispose(); if (syncAgain && vault != null) SyncSoon(1000); }
@@ -235,7 +239,7 @@ namespace HallowKeys
                 if (d.ShowDialog() != WF.DialogResult.OK) return;
                 var f = d.SelectedPath;
                 if (IsInside(f, KeysSettings.Dir)) { Toast("Pick a folder outside Hallow Keys' own data folder.", true); return; }
-                var was = S.SyncOn; S.SyncFolder = f; S.Save();
+                var was = S.SyncOn; S.SyncFolder = f; S.Save(); PhoneOutbox.Last = new List<PhoneOutbox.Status>();   // v2.26.4: the old folder's outboxes are no longer shown
                 if (was) ToggleSync(true); else { Toast("Folder chosen - turn on \"Sync this vault through the folder\" to start."); ShowMain(); }
             }
         }

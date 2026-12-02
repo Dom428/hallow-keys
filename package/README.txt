@@ -9,6 +9,13 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.26.4 - YOUR PHONE ALWAYS HAS AN OUTBOX FILE TO PICK
+- With sync on, Hallow Keys now keeps "Hallow Keys phone outbox.hkoutbox" waiting in your sync folder (made at
+  unlock, after a sync or after moving sync, only when there's none). On the phone, tap Pick the outbox file and
+  choose it - not vault.hkvault. A phone's own outbox is never touched.
+- Settings > Sync > Changes from your phone names the file and says whether it's waiting for a phone or used by one,
+  with "Make a new outbox file" for another phone. Set up a phone's step 5 always names it.
+
 WHAT'S NEW IN 2.26.3 - QUESTIONS INSIDE THE APP
 - Every question and message (delete for good, empty trash, exports, a new recovery code and the rest) is now
   Hallow Keys' own dialog: the window dims and a card asks, in light and dark - no more plain Windows boxes.

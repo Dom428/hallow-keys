@@ -355,6 +355,7 @@ namespace HallowKeys
             var r = SyncMove.Copy(old, to, vault);
             if (r.Error != null) { TestLog("sync move refused: " + r.Error); return r; }
             S.SyncOldFolder = old; S.SyncFolder = Path.GetFullPath(to); S.SyncOn = true; S.Save();
+            PhoneOutbox.Last = new List<PhoneOutbox.Status>();   // v2.26.4: those were the old folder's; the first round in the new one reads its own (and makes one waiting for a phone if it has none)
             StopSync(); syncState = "off"; StartSync(); WriteStatus();
             TestLog("sync moved: " + r.Copied.Count + " copied, " + r.Already.Count + " already there");
             return r;

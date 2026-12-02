@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.26.3.0")]
-[assembly: AssemblyFileVersion("2.26.3.0")]
+[assembly: AssemblyVersion("2.26.4.0")]
+[assembly: AssemblyFileVersion("2.26.4.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.26.3";
+        public const string Version = "2.26.4";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -360,6 +360,8 @@ namespace HallowKeys
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => SafetyTestCmd(cmd, arg));   // v2.14: developer tests only (test folder)
                 case "offsitetest-state": case "offsitetest-drive": case "offsitetest-target": case "offsitetest-usb": case "offsitetest-run": case "offsitetest-age": case "offsitetest-move": case "offsitetest-restore": case "offsitetest-kitpdf": case "offsitetest-kitprint": case "offsitetest-on": case "offsitetest-keep": case "offsitetest-error":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OffsiteTestCmd(cmd, arg));   // v2.26: developer tests only (test folder)
+                case "phonetest-outboxes": case "phonetest-newoutbox": case "phonetest-setup": case "phonetest-settings":
+                    return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => PhoneTestCmd(cmd, arg));   // v2.26.4: developer tests only (test folder)
                 case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OrgTestCmd(cmd, arg));   // v2.15: developer tests only (test folder)
                 case "afttest-state": case "afttest-set": case "afttest-instant": case "afttest-copy": case "afttest-code": case "afttest-lock": case "afttest-unlock":

@@ -1,6 +1,6 @@
 ﻿// Hallow Keys 2.21 - one outbox file per phone, for cloud apps that only let Android apps open single files (OneDrive's and Google Drive's
 // Android apps can't hand out a folder, so Hallow Keys for Android 1.3 couldn't make phone-changes\<phone>\<n>.hkchange files there).
-// This PC makes an empty outbox in the sync folder (Set up a phone); the phone picks that one file once (with read + write access) and from
+// This PC makes an empty outbox in the sync folder (Set up a phone; since 2.26.4 also by itself - see EnsureAuto); the phone picks that one file once (with read + write access) and from
 // then on rewrites the whole file with every change it hasn't seen applied yet - the same sealed v2 records as 2.20, one after the other.
 // This PC reads every outbox during sync and applies the records exactly as 2.20 applies the files in phone-changes (PhoneSync220.cs);
 // it NEVER rewrites, renames or deletes an outbox a phone has claimed - the phone owns it and drops records once a synced vault's
@@ -108,8 +108,10 @@ namespace HallowKeys
 
         // ---- Set up a phone: an empty outbox waiting for a phone - the one already there, or a new one (never over an existing file)
         public static string NameFor(int n) { return BaseName + (n <= 1 ? "" : " " + n) + Ext; }
-        public static string EnsureFree(string folder, byte[] vaultId)
+        public static string EnsureFree(string folder, byte[] vaultId) { bool made; return EnsureFree(folder, vaultId, out made); }
+        public static string EnsureFree(string folder, byte[] vaultId, out bool made)
         {
+            made = false;
             if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder) || vaultId == null) return null;
             var hex = Hex(vaultId);
             foreach (var t in Read(folder, hex)) if (t.Item1.State == "waiting" && IsOurName(t.Item1.File)) return t.Item1.File;
@@ -121,12 +123,39 @@ namespace HallowKeys
                 {
                     using (var fs = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     { var b = Build(hex, "", NowMs(), null); fs.Write(b, 0, b.Length); }
+                    made = true;
                     return Path.GetFileName(path);
                 }
                 catch (IOException) { continue; }   // made by someone else in between: try the next name
                 catch (Exception) { return null; }
             }
             return null;
+        }
+
+        // ---- 2.26.4: a phone always has an outbox to pick. The phone's "Pick the outbox file" had nothing right to pick when this PC had never
+        // opened Set up a phone (only vault.hkvault was there, and picking that gave an error). So at unlock, after every sync round and after
+        // Move sync, this PC makes one waiting outbox - but only when the folder has no outbox for this vault at all: none waiting, none a phone
+        // has claimed, none still syncing (it could be a phone's, half-arrived). A phone's outbox and cloud conflict copies are never touched;
+        // a second outbox for another phone is made only when asked (Settings > Sync > Make a new outbox file, or Set up a phone).
+        // Why an unused one is harmless: it holds this vault's id (already readable in vault.hkvault's header), no phone, no records - nothing
+        // secret, nothing this PC ever applies; a phone that picks it can only write records sealed with this vault's change key.
+        // fresh = PhoneOutbox.Last was read in this round (changes from the phone are on), so the folder isn't read twice. Returns the file made, or null.
+        public static string EnsureAuto(string folder, byte[] vaultId, bool fresh)
+        {
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder) || vaultId == null) return null;
+            var seen = fresh ? Last : null;
+            if (seen == null) { seen = Read(folder, Hex(vaultId)).Select(t => t.Item1).ToList(); Last = seen; }
+            if (seen.Any(x => x.State == "waiting" || x.State == "ok" || x.State == "incomplete")) return null;
+            bool made; var name = EnsureFree(folder, vaultId, out made);
+            if (name != null) Last = seen.Where(x => !string.Equals(x.File, name, StringComparison.OrdinalIgnoreCase)).Concat(new[] { new Status { File = name, State = "waiting", At = NowMs() } }).ToList();
+            return made ? name : null;
+        }
+        // Settings > Sync > Make a new outbox file (for another phone): the one already waiting, or a new one; Last read again afterwards
+        public static string MakeForAnotherPhone(string folder, byte[] vaultId, out bool made)
+        {
+            var name = EnsureFree(folder, vaultId, out made);
+            try { if (vaultId != null && !string.IsNullOrEmpty(folder) && Directory.Exists(folder)) Last = Read(folder, Hex(vaultId)).Select(t => t.Item1).ToList(); } catch { }
+            return name;
         }
         // "Hallow Keys phone outbox.hkoutbox" / "... 2.hkoutbox" (not a cloud conflict copy of one)
         static bool IsOurName(string n)

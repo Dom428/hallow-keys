@@ -73,7 +73,19 @@ namespace HallowKeys
             // v2.25: a 2FA code without a login (the Authenticator, Auth225.cs) - its key is a 2FA field, so Hallow Keys 2.24 and the phone's 1.8 show its live code too
             new TypeDef { Id = "authenticator", Name = "2FA code", Lower = "2FA code", Plural = "2FA codes", Icon = "shield-halved", Sub = new[] { "account" }, Dupe = new[] { "totp" },
                 Fields = new[] { F("totp", "2FA key", "totp"), F("account", "Account", "text"), F("url", "Website", "url") } },
+            // v2.29: the Wallet's cards (Wallet229.cs) - a barcode (value + format), the card's colour, photos as the item's files
+            new TypeDef { Id = "loyalty", Name = "Loyalty card", Lower = "loyalty card", Plural = "Loyalty cards", Icon = "store", Sub = new[] { "store", "points" }, Dupe = new[] { "store", "number" },
+                Fields = new[] { F("store", "Store / brand", "text"), F("name", "Member name", "text"), F("number", "Card number", "text"), F("barcode", "Barcode value", "text"), Fmt(), F("points", "Points / tier", "text"), Exp("expires", "Expires"), Col(), F("url", "Website", "url") } },
+            new TypeDef { Id = "giftcard", Name = "Gift card", Lower = "gift card", Plural = "Gift cards", Icon = "gift", Sub = new[] { "store", "balance" }, Dupe = new[] { "store", "number" },
+                Fields = new[] { F("store", "Store / brand", "text"), F("number", "Card number", "text"), F("pin", "PIN", "hidden"), new FieldDef("balance", "Balance", "text") { Hint = "$25.00" }, F("history", "Balance history", "note"), F("barcode", "Barcode value", "text"), Fmt(), Exp("expires", "Expires"), Col() } },
+            new TypeDef { Id = "pass", Name = "Pass / ticket", Lower = "pass", Plural = "Passes and tickets", Icon = "ticket", Sub = new[] { "event", "when" }, Dupe = new[] { "org", "ref", "event", "when" },
+                Fields = new[] { new FieldDef("kind", "Kind of pass", "text") { Hint = "Flight, train, event, ticket..." }, F("org", "Issued by", "text"), F("event", "Event / flight / route", "text"), new FieldDef("when", "Date and time", "text") { Hint = "2026-12-24 18:30" },
+                    F("place", "From / venue", "text"), F("to", "To", "text"), F("seat", "Seat", "text"), F("gate", "Gate", "text"), F("ref", "Booking reference", "text"), F("name", "Name on pass", "text"), F("barcode", "Barcode value", "text"), Fmt(), Exp("expires", "Expires"), Col() } },
+            new TypeDef { Id = "idcard", Name = "ID / insurance card", Lower = "ID or insurance card", Plural = "ID and insurance cards", Icon = "id-badge", Sub = new[] { "kind", "issuer" }, Dupe = new[] { "issuer", "number" },
+                Fields = new[] { new FieldDef("kind", "Kind of card", "text") { Hint = "Health insurance, student ID, library card..." }, F("issuer", "Issued by", "text"), F("name", "Name on card", "text"), F("number", "Card number", "hidden"), F("group", "Group / plan", "text"), F("phone", "Phone", "phone"), Exp("expires", "Expires"), F("barcode", "Barcode value", "text"), Fmt(), Col() } },
         };
+        static FieldDef Fmt() { return new FieldDef("format", "Barcode format", "text") { Hint = "QR code, Code 128, EAN-13, UPC-A, Code 39, PDF417, Aztec, Data Matrix" }; }
+        static FieldDef Col() { return new FieldDef("color", "Card colour", "text") { Hint = "#2F8F6B (leave empty: the brand's or the photo's)" }; }
         // v2.3: passkeys are made by websites (through the extension), never typed in - only the names can be changed
         public static readonly TypeDef PasskeyType = new TypeDef { Id = "passkey", Name = "Passkey", Lower = "passkey", Plural = "Passkeys", Icon = "fingerprint", Sub = new[] { "userName", "rpId" }, Dupe = new[] { "credentialId" },
             Fields = new[] { C("rpId", "Website (rpId)"), F("userName", "User name", "text"), F("displayName", "Display name", "text"), C("algorithm", "Key type"), C("credentialId", "Credential ID"), C("userHandle", "User handle"),
@@ -333,7 +345,7 @@ namespace HallowKeys
         }
         static string Count(List<ExpiryEntry> es)
         {
-            var g = es.GroupBy(e => e.Item.Type).Select(x => x.Count() + " " + (x.Count() == 1 ? ItemTypes.Get(x.Key) != null ? ItemTypes.Get(x.Key).Lower : "item" : ItemTypes.Get(x.Key) != null ? ItemTypes.Get(x.Key).Plural.ToLowerInvariant().Replace("ssh", "SSH").Replace("api", "API").Replace("wi-fi", "Wi-Fi") : "items")).ToList();
+            var g = es.GroupBy(e => e.Item.Type).Select(x => x.Count() + " " + (x.Count() == 1 ? ItemTypes.Get(x.Key) != null ? ItemTypes.Get(x.Key).Lower : "item" : ItemTypes.Get(x.Key) != null ? ItemTypes.Get(x.Key).Plural.ToLowerInvariant().Replace("ssh", "SSH").Replace("api", "API").Replace("wi-fi", "Wi-Fi").Replace("id and", "ID and") : "items")).ToList();
             return g.Count == 1 ? g[0] : string.Join(", ", g.Take(g.Count - 1)) + " and " + g[g.Count - 1];
         }
         public static string Describe(int daysLeft)

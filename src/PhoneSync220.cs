@@ -132,7 +132,7 @@ namespace HallowKeys
         }
 
         // ---- checking the fields of a change (null = fine)
-        static readonly string[] Keys = { "title", "folder", "vault", "fav", "tags", "user", "pw", "urls", "totp", "notes", "cardHolder", "cardNumber", "expiry", "cvc", "pin", "name", "email", "phone", "address", "city", "postCode", "country", "fields" };
+        static readonly string[] Keys = { "title", "folder", "vault", "fav", "tags", "user", "pw", "urls", "totp", "notes", "cardHolder", "cardNumber", "expiry", "cvc", "pin", "name", "email", "phone", "address", "city", "postCode", "country", "fields", "photos" };   // v2.29: "photos" (Wallet229.cs)
         static readonly string[] Multi = { "notes", "address" };
         public static string Check(Record r, VaultData d, Item cur)
         {
@@ -154,7 +154,7 @@ namespace HallowKeys
             foreach (var k in it.Keys) if (!Keys.Contains(k)) return "Unknown field \"" + k + "\".";
             foreach (var k in it.Keys)
             {
-                if (k == "urls" || k == "fields" || k == "fav" || k == "tags") continue;
+                if (k == "urls" || k == "fields" || k == "fav" || k == "tags" || k == "photos") continue;
                 if (!(it[k] is string)) return "\"" + k + "\" isn't text.";
                 var v = (string)it[k]; int max = k == "notes" ? 100000 : k == "title" ? 300 : k == "folder" ? 200 : 4000;
                 if (v.Length > max) return "\"" + k + "\" is too long.";
@@ -235,6 +235,7 @@ namespace HallowKeys
                     if (kind == "url" && val.Trim().Length > 0 && Domain.Parse(val.Trim()) == null) return "\"" + label + "\" isn't a web address.";
                 }
             }
+            if (it.ContainsKey("photos")) { var pe = Wallet.CheckPhotos(it["photos"], type); if (pe != null) return pe; }   // v2.29: card photos from the phone
             // v2.25 (Hallow Keys for Android 1.9): a 2FA code on its own always has its key - a new one brings it, an edit never empties it
             if (type == Codes225.Type)
             {
@@ -349,6 +350,7 @@ namespace HallowKeys
                         if (ItemTypes.IsHidden(cf) && cf.Value.Length > 0) { cf.Old.Insert(0, cf.Value); cf.OldDates.Insert(0, when.ToString("o")); while (cf.Old.Count > 10) { cf.Old.RemoveAt(10); if (cf.OldDates.Count > 10) cf.OldDates.RemoveAt(10); } }
                         cf.Value = val;
                     }
+                if (has("photos")) Wallet.PutPhotos(p, (ArrayList)it["photos"]);   // v2.29: the Wallet's card photos
                 if (r.Op == "add" && p.Type == "passkey") PasskeyInto(p, it);   // v2.22
                 p.Updated = when;
             }
@@ -510,6 +512,8 @@ namespace HallowKeys
                 return "ok";
             }
             var p = PhoneVersion(r, cur, d);
+            var wp = p != null && p.Deleted == null && (r.Op == "add" || r.Op == "edit") ? Wallet.PhoneProblem(p) : null;   // v2.29: a wallet card as the phone left it (barcode, colour, balance)
+            if (wp != null) { Refuse(d, phone, r.Seq, wp); res.Refused++; if (Quarantine(r.File, r.Raw, r.InOutbox, r.Dev, "refused: " + wp)) res.Quarantined++; return "refused"; }
             var title = p != null ? p.Title : cur != null ? cur.Title : "?";
             if (p != null)
             {

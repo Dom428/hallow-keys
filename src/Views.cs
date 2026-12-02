@@ -61,6 +61,7 @@ namespace HallowKeys
             navBtn("all", "vault", "Vault", items.Count);
             navBtn("fav", "star", "Favourites", items.Count(i => i.Favorite));
             navBtn("codes", "clock", "Authenticator", AuthCount());   // v2.25: every 2FA code in one list (Auth225UI.cs)
+            navBtn("cardwallet", "wallet", "Wallet", WalletCount());   // v2.29: cards, passes and tickets with their barcodes (Wallet229UI.cs)
             navBtn("trash", "trash-can", "Trash", scope.Trash.Count);
             // folders, with a + to make one
             var fh = new DockPanel { Margin = new Thickness(10, 14, 2, 2) };
@@ -94,11 +95,13 @@ namespace HallowKeys
             toast = new TextBlock { Margin = new Thickness(16, 6, 16, 8), Foreground = B("#6ED28C"), TextTrimming = TextTrimming.CharacterEllipsis };
             DockPanel.SetDock(toast, Dock.Bottom); dock.Children.Add(toast);
             // ---- pages
+            if (view != "cardwallet") { walletOpen = null; walletBig = walletReveal = false; }   // v2.29: a card number shown in full is hidden again once you leave
             if (view != "codes") { authShown.Clear(); authSel = -1; }   // v2.25: codes revealed with "Hide codes" on are hidden again once you leave (v2.26.2: and the arrow keys start again from search)
             if (view == "health") dock.Children.Add(WatchPage());
             else if (view == "generator") dock.Children.Add(genHistoryView && vault != null ? GenHistoryPage() : GeneratorPage(null));   // v2.19: its History
             else if (view == "transfer") dock.Children.Add(TransferPage());
             else if (view == "settings") dock.Children.Add(SettingsPage());
+            else if (view == "cardwallet") dock.Children.Add(WalletPage());   // v2.29
             else if (view == "expiring") dock.Children.Add(ExpiringPage());
             else if (view == "vaults") dock.Children.Add(VaultsPage());   // v2.1
             else if (view == "sharing") dock.Children.Add(SharingPage());   // v2.4
@@ -468,14 +471,16 @@ namespace HallowKeys
                 if (e.Title.Length == 0) e.Title = e.Type == "login" ? (Domain.HostOf(e.Urls.FirstOrDefault()) ?? e.Username) : ItemTypes.IsNew(e.Type) ? ItemTypes.Subtitle(e).Split(new[] { " - " }, StringSplitOptions.None)[0] : ItemTypes.Name(e.Type);
                 if (e.Title.Length == 0) e.Title = ItemTypes.Name(e.Type);
                 if (e.Totp.Length > 0 && Totp.Parse(e.Totp) == null) { Toast("The 2FA setting isn't an otpauth:// link or a valid setup key.", true); return; }
+                var wp = Wallet.PhoneProblem(e); if (wp != null) { Toast(wp, true); return; }   // v2.29: a wallet card's barcode, colour and balance (the same checks as the phone's)
                 e.Updated = DateTime.Now;
                 if (e.Folder.Length > 0 && !vault.Data.Folders.Contains(e.Folder)) vault.Data.Folders.Add(e.Folder);
                 var old = vault.Data.Items.FirstOrDefault(x => x.Id == e.Id);
                 ItemTypes.RecordFieldChanges(old, e, DateTime.Now);   // v1.6: hidden fields keep their old values
                 if (old != null) vault.Data.Items[vault.Data.Items.IndexOf(old)] = e; else { vault.Data.Items.Add(e); AfterNewItemSaved(e); }   // v2.15: a folder suggestion for a new item
-                selected = e; editing = null; SaveVault("Saved."); ShowMain();
+                selected = e; editing = null; if (walletReturn) { walletReturn = false; view = "cardwallet"; walletOpen = e.Id; }   // v2.29: back to the card in the Wallet
+                SaveVault("Saved."); ShowMain();
             };
-            cancel.Click += (s, a) => { editing = null; ShowDetail(); FillList(); };
+            cancel.Click += (s, a) => { editing = null; if (walletReturn) { walletReturn = false; view = "cardwallet"; ShowMain(); return; } ShowDetail(); FillList(); };
             bar.Children.Add(save); bar.Children.Add(cancel); sp.Children.Add(bar);
             Dispatcher.BeginInvoke(new Action(() => title.Focus()), DispatcherPriority.Input);
             return new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };

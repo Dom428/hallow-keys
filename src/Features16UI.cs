@@ -385,8 +385,8 @@ namespace HallowKeys
         DispatcherTimer expiryTimer;
         void AfterUnlock16()
         {
-            if (expiryTimer == null) { expiryTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(6) }; expiryTimer.Tick += (s, e) => CheckExpiry(); expiryTimer.Start(); }
-            Dispatcher.BeginInvoke(new Action(CheckExpiry), DispatcherPriority.ApplicationIdle);
+            if (expiryTimer == null) { expiryTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(6) }; expiryTimer.Tick += (s, e) => CheckExpiryAndWallet(); expiryTimer.Start(); }
+            Dispatcher.BeginInvoke(new Action(CheckExpiryAndWallet), DispatcherPriority.ApplicationIdle);   // v2.29: and the Wallet's reminders
         }
         void CheckExpiry()
         {
@@ -397,6 +397,7 @@ namespace HallowKeys
             TestLog("expiry notify: " + msg);
             Notify("Hallow Keys - expiry reminder", msg);
         }
+        void CheckExpiryAndWallet() { CheckExpiry(); CheckWallet(); }   // v2.29
 
         // ---- Settings cards
         void ExpiryCard(StackPanel sp)

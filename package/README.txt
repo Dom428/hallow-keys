@@ -9,6 +9,20 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.29 - THE WALLET
+- A new Wallet page (in the sidebar, under Authenticator): your payment cards (last 4 digits, expiry, network
+  logo), loyalty and membership cards, gift cards, passes and tickets, and ID or insurance cards - each drawn as
+  a card in its brand's colour (a built-in table, the front photo's colour or the folder's).
+- Click a card: its barcode large on white (QR, Code 128, EAN-13, UPC-A, Code 39, PDF417, Aztec, Data Matrix)
+  and "Show number large" for typing it at the till.
+- Gift cards keep their balance: Spent... and Add money... change it and keep a history ("Spent $8.20 - Coffee").
+- Add a card by typing it, from a picture of its QR code, or import an Apple Wallet pass (.pkpass) - drag it onto
+  the Wallet page.
+- Reminders: cards 30 and 7 days before they expire, gift cards running low (counts only).
+- Hallow Keys for Android 1.12 has the Wallet too, and its changes come back to this PC.
+- Paying by tapping your phone at a till isn't possible here - that needs your bank's card network (Google Pay,
+  Samsung Pay or Apple Pay).
+
 WHAT'S NEW IN 2.28 - A MUCH SMARTER ORGANIZE FOR ME, AND FOLDER COLOURS AND ICONS
 - Organize for me knows 19 kinds of site (new: Developer & cloud, Work & productivity, Learning, Security & identity,
   Food & delivery, Health, Government & taxes, Utilities & telecom, Rent & home, Cars & transport, Kids & family,

@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.28.0.0")]
-[assembly: AssemblyFileVersion("2.28.0.0")]
+[assembly: AssemblyVersion("2.29.0.0")]
+[assembly: AssemblyFileVersion("2.29.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.28";
+        public const string Version = "2.29";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -406,7 +406,7 @@ namespace HallowKeys
             var t = Crash.LastTime();
             return Family.Json(new Dictionary<string, object> { { "app", "Keys" }, { "version", Program.Version }, { "updated", Family.Time(DateTime.Now) }, { "running", true },
                 { "locked", vault == null }, { "items", vault == null ? (object)null : Shown().Items.Count }, { "hallowIcon", hubHosts }, { "lastCrash", t == null ? null : Family.Time(t.Value) },
-                { "sync", SyncStatus() }, { "health", HealthStatus() }, { "safety", SafetyStatus() }, { "offsite", OffsiteStatus() } });   // v2.26: offsite = the off-PC backup (numbers, times and fixed words only)   // v2.0: sync state only - never a path, key or item; v2.8: health = counts only
+                { "sync", SyncStatus() }, { "health", HealthStatus() }, { "safety", SafetyStatus() }, { "offsite", OffsiteStatus() }, { "wallet", WalletStatus() } });   // v2.29: wallet = counts and a fixed line ("1 card expires soon") only   // v2.26: offsite = the off-PC backup (numbers, times and fixed words only)   // v2.0: sync state only - never a path, key or item; v2.8: health = counts only
         }
         public void WriteStatus() { if (!Snap.On) Family.WriteStatus(StatusJson()); }
 

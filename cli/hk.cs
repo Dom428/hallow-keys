@@ -5,8 +5,8 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Hallow Keys command line")]
 [assembly: AssemblyProduct("Hallow Keys")]
-[assembly: AssemblyVersion("2.27.0.0")]
-[assembly: AssemblyFileVersion("2.27.0.0")]
+[assembly: AssemblyVersion("2.28.0.0")]
+[assembly: AssemblyFileVersion("2.28.0.0")]
 
 namespace HallowKeys
 {

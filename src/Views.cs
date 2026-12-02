@@ -69,7 +69,7 @@ namespace HallowKeys
             DockPanel.SetDock(addF, Dock.Right); fh.Children.Add(addF);
             var fl = SideLabel("FOLDERS"); fl.Margin = new Thickness(0); fl.VerticalAlignment = VerticalAlignment.Center; fh.Children.Add(fl);
             nav.Children.Add(fh);
-            foreach (var f in vault.Data.Folders.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase)) navBtn("folder:" + f, "folder", f, items.Count(i => i.Folder == f));
+            foreach (var f in vault.Data.Folders.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase)) FolderNav(nav, navMake, f, items.Count(i => i.Folder == f));   // v2.28: its colour and icon, right-click to change them
             if (vault.Data.Folders.Count == 0) nav.Children.Add(new TextBlock { Text = "None yet - + makes one.", FontSize = 11.5, Foreground = Muted, Margin = new Thickness(10, 0, 0, 4) });
             var tags = Organize.AllTags(scope);
             if (tags.Count > 0)
@@ -114,11 +114,11 @@ namespace HallowKeys
         string lastSearch = "";
 
         // v2.17: quiet rows - a muted icon (the text colour on the open one), the label, a small muted count
-        UIElement NavContent(string icon, string label, int count, bool on = false)
+        UIElement NavContent(string icon, string label, int count, bool on = false, Brush iconBrush = null)
         {
             var d = new DockPanel { Width = 186 };
             if (count >= 0) { var c = new TextBlock { Text = count.ToString(), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
-            var ic = Icons.Make(icon, 14, on ? (Brush)FindResource("Text") : Muted); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);
+            var ic = Icons.Make(icon, 14, iconBrush ?? (on ? (Brush)FindResource("Text") : Muted)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);   // v2.28: iconBrush - a folder's own colour
             d.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal });
             return d;
         }
@@ -418,7 +418,7 @@ namespace HallowKeys
             if (vault.Data.Folders.Count > 0)
             {
                 var chips = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
-                foreach (var fn in vault.Data.Folders.OrderBy(x => x)) { var name = fn; var c = new Button { Content = name, Style = St("Btn"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 4) }; c.Click += (s, a) => folder.Text = name; chips.Children.Add(c); }
+                foreach (var fn in vault.Data.Folders.OrderBy(x => x)) { var name = fn; var c = new Button { Content = FolderLabel(name, (Brush)FindResource("Text"), 11), Style = St("Btn"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 4) }; c.Click += (s, a) => folder.Text = name; chips.Children.Add(c); }
                 var none = new Button { Content = "No folder", Style = St("Btn"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 4) }; none.Click += (s, a) => folder.Text = ""; chips.Children.Add(none);
                 sp.Children.Add(chips);
             }

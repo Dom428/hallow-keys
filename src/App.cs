@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.27.0.0")]
-[assembly: AssemblyFileVersion("2.27.0.0")]
+[assembly: AssemblyVersion("2.28.0.0")]
+[assembly: AssemblyFileVersion("2.28.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.27";
+        public const string Version = "2.28";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -334,7 +334,7 @@ namespace HallowKeys
         // ---- tray, the Hallow icon, the family pipe
         void SetupTray()
         {
-            tray = new WF.NotifyIcon { Text = "Hallow Keys", Visible = true };
+            tray = new WF.NotifyIcon { Text = "Hallow Keys", Visible = KeysSettings.TestDir == null };   // v2.28: a test copy (a test folder) never shows a tray icon
             try { tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch { tray.Icon = System.Drawing.SystemIcons.Application; }
             var menu = new WF.ContextMenuStrip();
             var open = new WF.ToolStripMenuItem("Open Hallow Keys"); open.Font = new System.Drawing.Font(open.Font, System.Drawing.FontStyle.Bold); open.Click += (s, e) => ShowFromTray(); menu.Items.Add(open);
@@ -374,6 +374,7 @@ namespace HallowKeys
                 case "phonetest-outboxes": case "phonetest-newoutbox": case "phonetest-setup": case "phonetest-settings":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => PhoneTestCmd(cmd, arg));   // v2.26.4: developer tests only (test folder)
                 case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":
+                case "orgtest-plan": case "orgtest-rename": case "orgtest-assign": case "orgtest-untick": case "orgtest-applyui": case "orgtest-where": case "orgtest-styles": case "orgtest-style": case "orgtest-newfolder": case "orgtest-lookdialog": case "orgtest-newfolderdialog": case "orgtest-sidebar":   // v2.28
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OrgTestCmd(cmd, arg));   // v2.15: developer tests only (test folder)
                 case "afttest-state": case "afttest-set": case "afttest-instant": case "afttest-copy": case "afttest-code": case "afttest-lock": case "afttest-unlock":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => AftTestCmd(cmd, arg));   // v2.16: developer tests only (test folder)
@@ -425,7 +426,7 @@ namespace HallowKeys
                 Dispatcher.BeginInvoke(new Action(() => SetHosted(on && S.UseHallowIcon)));
             });
         }
-        void SetHosted(bool on) { var was = hubHosts; hubHosts = on; if (tray != null && !balloonOwn) tray.Visible = !on; if (was != on) WriteStatus(); }
+        void SetHosted(bool on) { var was = hubHosts; hubHosts = on; if (tray != null && !balloonOwn) tray.Visible = !on && KeysSettings.TestDir == null; if (was != on) WriteStatus(); }
         public void Notify(string title, string text)
         {
             if (tray == null) return;
@@ -437,7 +438,7 @@ namespace HallowKeys
                 if (Family.Error(r, "no answer") == null) return;
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    balloonOwn = true; tray.Visible = true; tray.ShowBalloonTip(4000, title, text, WF.ToolTipIcon.None);
+                    if (KeysSettings.TestDir != null) return; balloonOwn = true; tray.Visible = true; tray.ShowBalloonTip(4000, title, text, WF.ToolTipIcon.None);
                     var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) }; t.Tick += (s, e) => { t.Stop(); balloonOwn = false; SetHosted(hubHosts); }; t.Start();
                 }));
             });

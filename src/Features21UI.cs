@@ -270,7 +270,7 @@ namespace HallowKeys
             if (!narrow)
             {
                 var fc = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-                fc.Children.Add(new TextBlock { Text = it.Folder.Length > 0 ? it.Folder : "-", Foreground = it.Folder.Length > 0 ? (Brush)FindResource("Text") : Muted, TextTrimming = TextTrimming.CharacterEllipsis });
+                fc.Children.Add(FolderLabel(it.Folder, it.Folder.Length > 0 ? (Brush)FindResource("Text") : Muted, 11));   // v2.28: with the folder's icon in its colour
                 if (showVault)
                 {
                     var v = Vaults.Of(vault.Data, it); var vr = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
@@ -426,13 +426,7 @@ namespace HallowKeys
             return t.Year == now.Year ? t.ToString("d MMM") : t.ToString("d MMM yyyy");
         }
 
-        // ---- folders
-        void NewFolder()
-        {
-            var n = Ask.Text(this, "New folder", "A name for the folder:", "Folder"); if (string.IsNullOrWhiteSpace(n)) return;
-            n = n.Trim(); if (!vault.Data.Folders.Contains(n)) vault.Data.Folders.Add(n);
-            view = "folder:" + n; selected = null; editing = null; SaveVault("Folder \"" + n + "\" is ready - move items into it with the tick boxes, or pick it when you edit an item."); ShowMain();
-        }
+        // ---- folders: NewFolder is in Features228UI.cs (v2.28: with a colour and an icon)
 
         // ---- the vault switcher (top of the sidebar)
         void VaultSwitcher(StackPanel top)

@@ -22,63 +22,35 @@ namespace HallowKeys
         public string Category, Folder; public bool NewFolder;   // folder
         public string Url; public Brand Brand;                    // website
         public List<Item> Items = new List<Item>();               // folder: the items; website: the one item; merge: the copies, newest first (the one kept)
+        public Dictionary<string, string> Why = new Dictionary<string, string>();   // v2.28 folder: item id -> why it goes there
+        public HashSet<string> Sure = new HashSet<string>();                         // v2.28 folder: the items that are a sure match
     }
 
-    public static class Tidy
+    public static partial class Tidy
     {
-        // ---- categories
-        static readonly Dictionary<string, string> Words = new Dictionary<string, string> {
-            { "bank", Brands.Money }, { "banking", Brands.Money }, { "credit", Brands.Money }, { "savings", Brands.Money }, { "invest", Brands.Money }, { "investing", Brands.Money }, { "investments", Brands.Money },
-            { "broker", Brands.Money }, { "brokerage", Brands.Money }, { "crypto", Brands.Money }, { "mortgage", Brands.Money }, { "loan", Brands.Money }, { "loans", Brands.Money }, { "pension", Brands.Money },
-            { "finance", Brands.Money }, { "financial", Brands.Money }, { "payments", Brands.Money }, { "wallet", Brands.Money }, { "card", Brands.Money },
-            { "mail", Brands.Email }, { "email", Brands.Email }, { "webmail", Brands.Email }, { "inbox", Brands.Email },
-            { "game", Brands.Gaming }, { "games", Brands.Gaming }, { "gaming", Brands.Gaming },
-            { "shop", Brands.Shopping }, { "store", Brands.Shopping }, { "shopping", Brands.Shopping },
-            { "airline", Brands.Travel }, { "airlines", Brands.Travel }, { "airways", Brands.Travel }, { "hotel", Brands.Travel }, { "hotels", Brands.Travel }, { "travel", Brands.Travel }, { "flights", Brands.Travel }, { "railway", Brands.Travel },
-            { "energy", Brands.Home }, { "electric", Brands.Home }, { "electricity", Brands.Home }, { "water", Brands.Home }, { "broadband", Brands.Home }, { "utilities", Brands.Home }, { "council", Brands.Home }, { "insurance", Brands.Home },
-            { "music", Brands.Streaming }, { "streaming", Brands.Streaming }, { "tv", Brands.Streaming },
-        };
-        // "credit" counts only in "credit union" / "credit card"
-        public static string CategoryOf(Item it)
-        {
-            if (it == null) return null;
-            if (it.Type == "card" || it.Type == "bank" || it.Type == "wallet") return Brands.Money;
-            if (it.Type != "login") return null;
-            var b = Brands.For(it);
-            if (b != null) return b.Category;
-            var words = Brands.Words(it.Title).ToList();
-            var h = it.Host;
-            if (h != null)
-            {
-                var reg = Domain.Registrable(h) ?? h; var labels = h.Split('.');
-                foreach (var l in labels.Take(Math.Max(1, labels.Length - 1))) words.AddRange(Brands.Words(l));
-                var first = reg.Split('.')[0];
-                if (first.Contains("bank") || first.Contains("creditunion")) return Brands.Money;
-            }
-            for (int i = 0; i < words.Count; i++)
-            {
-                string c; if (!Words.TryGetValue(words[i], out c)) continue;
-                if (words[i] == "credit" && !(i + 1 < words.Count && (words[i + 1] == "union" || words[i + 1] == "card"))) continue;
-                if (words[i] == "card" && it.Type == "login" && !(i > 0 && (words[i - 1] == "credit" || words[i - 1] == "debit"))) continue;
-                return c;
-            }
-            return null;
-        }
-        // a folder you already have for a category ("Games" for Gaming, "Finance" for Money) - otherwise the category's own name
+        // ---- categories (v2.28: the kinds, the built-in site list and the matching are in Organize228.cs - Classify)
+        public static string CategoryOf(Item it) { var m = Classify(it); return m == null ? null : m.Category; }
+        // a folder you already have for a category ("Games" for Gaming, "Finance" for Money, "School" for Learning) - otherwise the category's
+        // own name. v2.28: more kinds and names; names compare by their words ("💼 Work" is "work"); the 2.15 folder names still count.
         static readonly Dictionary<string, string[]> Synonyms = new Dictionary<string, string[]> {
-            { Brands.Gaming, new[] { "gaming", "games", "game", "gamer" } }, { Brands.Social, new[] { "social", "social media", "socials" } },
-            { Brands.Email, new[] { "email", "e-mail", "mail", "emails" } }, { Brands.Shopping, new[] { "shopping", "shop", "shops", "stores" } },
-            { Brands.Money, new[] { "money", "finance", "finances", "banking", "bank", "banks", "financial" } },
-            { Brands.Streaming, new[] { "streaming & music", "streaming", "music", "entertainment", "tv", "media" } },
-            { Brands.Work, new[] { "work & dev", "work", "dev", "development", "developer", "coding" } }, { Brands.Travel, new[] { "travel", "trips" } },
-            { Brands.Home, new[] { "utilities & home", "home", "utilities", "bills", "household" } } };
-        public static string FolderFor(string category, IEnumerable<string> folders)
-        {
-            string[] syn; if (!Synonyms.TryGetValue(category, out syn)) return category;
-            foreach (var s in syn) { var f = folders.FirstOrDefault(x => string.Equals(x.Trim(), s, StringComparison.CurrentCultureIgnoreCase)); if (f != null) return f; }
-            return category;
-        }
-
+            { Brands.Gaming, new[] { "gaming", "games", "game", "gamer", "gaming accounts" } }, { Brands.Social, new[] { "social", "social media", "socials", "chat", "social networks" } },
+            { Brands.Email, new[] { "email", "e-mail", "mail", "emails", "email & accounts", "accounts" } }, { Brands.Shopping, new[] { "shopping", "shop", "shops", "stores", "online shopping" } },
+            { Brands.Money, new[] { "money", "finance", "finances", "banking", "bank", "banks", "financial", "investing", "investments" } },
+            { Brands.Crypto, new[] { "crypto", "cryptocurrency", "bitcoin", "web3" } },
+            { Brands.Streaming, new[] { "streaming & music", "streaming", "music", "entertainment", "tv", "media", "movies", "video" } },
+            { Brands.Dev, new[] { "developer & cloud", "dev", "development", "developer", "coding", "code", "programming", "cloud", "tech", "it", "work & dev", "hosting" } },
+            { Brands.Work, new[] { "work & productivity", "work", "office", "business", "job", "jobs", "productivity", "work & dev", "career" } },
+            { Brands.Learning, new[] { "learning", "school", "education", "study", "studies", "university", "uni", "college", "courses", "classes", "learn", "training" } },
+            { Brands.Security, new[] { "security & identity", "security", "privacy", "vpn", "identity", "passwords", "password managers" } },
+            { Brands.Travel, new[] { "travel", "trips", "vacation", "holidays", "flights" } },
+            { Brands.Cars, new[] { "cars & transport", "cars", "car", "auto", "vehicles", "transport", "transportation" } },
+            { Brands.Food, new[] { "food & delivery", "food", "delivery", "takeaway", "takeout", "restaurants", "dining", "groceries" } },
+            { Brands.Health, new[] { "health", "medical", "fitness", "doctor", "doctors", "pharmacy", "wellness", "healthcare" } },
+            { Brands.Gov, new[] { "government & taxes", "government", "gov", "taxes", "tax", "official" } },
+            { Brands.Home, new[] { "utilities & telecom", "utilities & home", "utilities", "bills", "phone & internet", "telecom", "household" } },
+            { Brands.Rent, new[] { "rent & home", "home", "house", "housing", "rent", "apartment", "property", "real estate" } },
+            { Brands.Kids, new[] { "kids & family", "kids", "family", "children", "parenting" } } };
+        public static string FolderFor(string category, IEnumerable<string> folders) { return ExistingFolderFor(category, folders) ?? category; }
         // ---- duplicates that can be merged: logins, same site (www. ignored), same username (case, spaces), same vault, not in a shared folder
         public static string MergeKey(Item it, HashSet<string> sharedFolders)
         {
@@ -108,17 +80,12 @@ namespace HallowKeys
                 var b = Brands.SuggestSite(it); if (b == null) continue;
                 o.Add(new Proposal { Kind = "website", Key = "w|" + it.Id, Url = b.Url, Brand = b, Items = { it } });
             }
-            // folders
-            foreach (var g in list.Where(i => string.IsNullOrEmpty(i.Folder)).Select(i => new { i, c = CategoryOf(i) }).Where(x => x.c != null).GroupBy(x => x.c))
-            {
-                var folder = FolderFor(g.Key, all.Folders); bool isNew = !all.Folders.Contains(folder);
-                var items = g.Select(x => x.i).OrderBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
-                if (items.Count < (isNew ? 2 : 1)) continue;
-                o.Add(new Proposal { Kind = "folder", Key = "f|" + g.Key, Category = g.Key, Folder = folder, NewFolder = isNew, Items = items });
-            }
+            // folders (v2.28: one proposal per folder - Organize228.cs)
+            o.AddRange(FolderProposals(all, list));
+
             // merges
             foreach (var g in MergeGroups(list, SharedFolders(all))) o.Add(new Proposal { Kind = "merge", Key = "m|" + string.Join(",", g.Select(i => i.Id).OrderBy(x => x, StringComparer.Ordinal)), Items = g });
-            return o.OrderBy(p => p.Kind == "folder" ? 0 : p.Kind == "website" ? 1 : 2).ThenBy(p => Array.IndexOf(Brands.Categories, p.Category ?? "")).ToList();
+            return o.OrderBy(p => p.Kind == "folder" ? 0 : p.Kind == "website" ? 1 : 2).ThenByDescending(p => p.Kind == "folder" ? p.Items.Count : 0).ThenBy(p => CategoryOrder(p.Category)).ThenBy(p => p.Folder ?? "", StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
         // ---- merging copies of one login into the newest one; the others go to the trash. Returns the kept item.
@@ -180,7 +147,7 @@ namespace HallowKeys
             public DateTime When;
             public List<Item> Before = new List<Item>();                                   // every touched item as it was (whole copies)
             public Dictionary<string, string> After = new Dictionary<string, string>();   // id -> its content hash right after applying
-            public List<string> AddedFolders = new List<string>(), AddedLeaked = new List<string>();
+            public List<string> AddedFolders = new List<string>(), AddedLeaked = new List<string>(), AddedStyles = new List<string>();   // v2.28: folder looks Apply gave
             public int Folders, Websites, Merged, Moved;
             public string Summary
             {
@@ -208,7 +175,7 @@ namespace HallowKeys
             foreach (var p in ps.Where(p => p.Kind == "folder"))
             {
                 var items = p.Items.Where(i => d.Items.Contains(i) && string.IsNullOrEmpty(i.Folder)).ToList(); if (items.Count == 0) continue;
-                if (!d.Folders.Contains(p.Folder)) { d.Folders.Add(p.Folder); b.AddedFolders.Add(p.Folder); }
+                if (!d.Folders.Contains(p.Folder)) { d.Folders.Add(p.Folder); b.AddedFolders.Add(p.Folder); StyleNewFolder(d, p, now, b); }   // v2.28: with the kind's colour and icon
                 foreach (var it in items) { it.Folder = p.Folder; it.Updated = now; b.Moved++; }
                 b.Folders++;
             }
@@ -234,7 +201,7 @@ namespace HallowKeys
                 if (back.Deleted == null) { if (ix >= 0) d.Items.Insert(ix, back); else d.Items.Add(back); } else d.Trash.Insert(0, back);
                 done++;
             }
-            foreach (var f in b.AddedFolders) if (!d.Items.Concat(d.Trash).Any(i => i.Folder == f)) d.Folders.Remove(f);
+            foreach (var f in b.AddedFolders) if (!d.Items.Concat(d.Trash).Any(i => i.Folder == f)) { d.Folders.Remove(f); if (b.AddedStyles.Contains(f)) FolderStyles.Set(d, f, null, null, DateTime.UtcNow.Ticks, null); }
             foreach (var id in b.AddedLeaked) d.LeakedIds.Remove(id);
             return done;
         }

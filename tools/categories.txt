@@ -1,0 +1,231 @@
+# Hallow Keys 2.28 - which kind of site a login is, for "Organize for me" (no network at run time: tools\gen-categories.ps1 compiles this
+# file, plus the sections of tools\sites.txt, into src\Categories.g.cs).
+#
+#   == Category name             starts a category (the names Hallow Keys knows are listed in src\Organize228.cs)
+#   example.com other.com ...    sites of that category: registrable domains, or exact hosts ("learning.linkedin.com")
+#   example.com Name|other name  a site and the names people give it ("=name" only when it is the whole title), for logins with no
+#                                website or a site Hallow Keys doesn't know
+#   words: rent lease ...        words in a title or a site's name that point to the category (whole words only)
+#   tld: edu ac                  (Learning, Government) the end of a site's address: "edu" = *.edu and *.edu.<country>
+#
+# Order: the site first (this file, then the brand list, then the sections of sites.txt), then a name in the title, then the words.
+# A site listed under two categories: the first one wins. Keep words that are everyday English out ("built", "rewards", "power").
+# To add a site: put it under its category and run .\tools\gen-categories.ps1, then build.
+
+== Developer & cloud
+github.com gitlab.com bitbucket.org atlassian.com atlassian.net sourceforge.net codeberg.org gitea.com huggingface.co kaggle.com
+replit.com codesandbox.io codepen.io jsfiddle.net glitch.com stackblitz.com stackoverflow.com stackexchange.com dev.to
+npmjs.com pypi.org python.org nuget.org rubygems.org crates.io packagist.org hub.docker.com docker.com quay.io jfrog.com sonatype.com
+snyk.io sonarcloud.io sonarqube.org codecov.io circleci.com travis-ci.com travis-ci.org jenkins.io buildkite.com
+netlify.com netlify.app vercel.com vercel.app heroku.com render.com railway.app fly.io cloudflare.com dash.cloudflare.com
+aws.amazon.com console.aws.amazon.com signin.aws.amazon.com aws.com amazonaws.com azure.microsoft.com portal.azure.com azure.com dev.azure.com
+cloud.google.com console.cloud.google.com firebase.google.com console.firebase.google.com digitalocean.com linode.com akamai.com
+vultr.com hetzner.com hetzner.cloud ovhcloud.com ovh.com scaleway.com ionos.com oracle.com cloud.oracle.com ibm.com alibabacloud.com
+backblaze.com wasabi.com supabase.com supabase.co planetscale.com neon.tech cockroachlabs.com redis.io redis.com elastic.co
+datadoghq.com newrelic.com sentry.io grafana.com pagerduty.com opsgenie.com statuspage.io uptimerobot.com pingdom.com
+godaddy.com namecheap.com porkbun.com hover.com gandi.net dynadot.com name.com namesilo.com bluehost.com hostgator.com siteground.com
+dreamhost.com hostinger.com a2hosting.com wpengine.com kinsta.com wordpress.com wordpress.org ghost.org webflow.com framer.com
+carrd.co weebly.com jimdo.com strikingly.com squarespace.com wix.com blogger.com
+jetbrains.com youtrack.jetbrains.com visualstudio.com code.visualstudio.com sublimetext.com cursor.com zed.dev warp.dev termius.com
+insomnia.rest swagger.io rapidapi.com twilio.com sendgrid.com mailgun.com postmarkapp.com
+platform.openai.com openai.com console.anthropic.com anthropic.com replicate.com together.ai groq.com mistral.ai cohere.com x.ai
+deepseek.com stability.ai tailscale.com zerotier.com ngrok.com unity.com unity3d.com unrealengine.com godotengine.org gamemaker.io
+vmware.com virtualbox.org parallels.com chocolatey.org launchpad.net ubuntu.com redhat.com fedoraproject.org keybase.io
+developer.apple.com appstoreconnect.apple.com developer.android.com expo.dev bitrise.io codemagic.io
+hackerrank.com leetcode.com codewars.com exercism.org topcoder.com hackerone.com bugcrowd.com
+mongodb.com MongoDB|mongodb atlas|mongo atlas|=mongo
+cloud.mongodb.com MongoDB Atlas
+postman.com =Postman|postman api|postman account
+getpostman.com =Postman
+anthropic.com Anthropic console|anthropic api|claude console|claude api
+platform.openai.com OpenAI platform|openai api|openai console
+digitalocean.com DigitalOcean|digital ocean
+render.com =Render|render hosting
+fly.io Fly.io|fly io
+railway.app =Railway|railway app
+words: dev developer developers devops api apis console sandbox staging git repo repos sdk database db ssh sftp vps kubernetes k8s
+words: cpanel webhost webhosting hosting server servers cloud dns registrar localhost terraform jenkins docker
+
+== Work & productivity
+office.com microsoft365.com office365.com teams.microsoft.com teams.live.com sharepoint.com onedrive.live.com onedrive.com outlook.office.com
+slack.com zoom.us zoom.com notion.so notion.com trello.com asana.com dropbox.com box.com adobe.com stock.adobe.com adobesign.com
+figma.com sketch.com canva.com miro.com mural.co lucid.app lucidchart.com draw.io invisionapp.com zeplin.io affinity.serif.com procreate.com
+blender.org autodesk.com sketchfab.com cgtrader.com turbosquid.com shutterstock.com gettyimages.com istockphoto.com unsplash.com pexels.com
+envato.com creativemarket.com fontawesome.com fonts.google.com dribbble.com behance.net
+evernote.com onenote.com obsidian.md roamresearch.com logseq.com craft.do bear.app simplenote.com standardnotes.com joplinapp.org coda.io
+airtable.com smartsheet.com monday.com clickup.com basecamp.com wrike.com todoist.com ticktick.com any.do things.app linear.app height.app shortcut.com
+calendly.com cal.com doodle.com webex.com gotomeeting.com goto.com whereby.com loom.com vidyard.com otter.ai fireflies.ai
+grammarly.com deepl.com quillbot.com hemingwayapp.com docusign.com docusign.net hellosign.com pandadoc.com
+drive.google.com docs.google.com mega.nz mega.io pcloud.com sync.com idrive.com carbonite.com wetransfer.com sendspace.com mediafire.com
+4shared.com filen.io internxt.com nextcloud.com owncloud.com teamviewer.com anydesk.com splashtop.com remotedesktop.google.com logmein.com rustdesk.com
+zapier.com make.com ifttt.com n8n.io pipedream.com retool.com bubble.io glideapps.com typeform.com jotform.com surveymonkey.com tally.so
+forms.google.com qualtrics.com upwork.com fiverr.com freelancer.com toptal.com peopleperhour.com indeed.com glassdoor.com monster.com
+ziprecruiter.com wellfound.com dice.com reed.co.uk totaljobs.com seek.com.au xing.com greenhouse.io lever.co bamboohr.com rippling.com
+deel.com remote.com personio.com hibob.com workday.com myworkday.com adp.com workforcenow.adp.com paychex.com gusto.com expensify.com
+mattermost.com rocket.chat chanty.com flock.com twist.com zulip.com salesforce.com force.com hubspot.com pipedrive.com zendesk.com
+freshdesk.com freshworks.com intercom.com helpscout.com crisp.chat tawk.to mailchimp.com convertkit.com klaviyo.com brevo.com
+constantcontact.com chatgpt.com claude.ai gemini.google.com copilot.microsoft.com perplexity.ai poe.com character.ai midjourney.com
+leonardo.ai runwayml.com elevenlabs.io jasper.ai copy.ai writesonic.com notion.ai otter.ai descript.com
+okta-emea.com successfactors.com servicenow.com service-now.com concur.com ultipro.com ukg.com paylocity.com paycom.com
+microsoft365.com Microsoft 365|office 365|=office|microsoft teams|=teams|sharepoint|onedrive for business
+words: work office workplace workspace intranet hr payroll timesheet timesheets crm erp corporate employee employees staff meeting meetings
+words: workday productivity invoices invoicing
+
+== Learning
+pluralsight.com udemy.com coursera.org edx.org skillshare.com learning.linkedin.com masterclass.com khanacademy.org brilliant.org
+datacamp.com frontendmasters.com egghead.io laracasts.com freecodecamp.org codecademy.com treehouse.com teamtreehouse.com
+duolingo.com babbel.com busuu.com memrise.com rosettastone.com italki.com preply.com cambly.com
+instructure.com canvas.net blackboard.com moodle.org moodlecloud.com classroom.google.com schoology.com quizlet.com kahoot.com kahoot.it
+chegg.com coursehero.com studocu.com wolframalpha.com desmos.com overleaf.com zotero.org mendeley.com researchgate.net academia.edu
+orcid.org scholar.google.com jstor.org arxiv.org powerschool.com infinitecampus.com infinitecampus.org clever.com classlink.com
+collegeboard.org commonapp.org act.org ets.org ixl.com brainpop.com turnitin.com teachable.com thinkific.com kajabi.com podia.com
+skool.com mightynetworks.com study.com magoosh.com princetonreview.com kaplan.com open.edu futurelearn.com udacity.com
+cbtnuggets.com acloudguru.com linuxacademy.com itpro.tv ine.com cybrary.it tryhackme.com hackthebox.com comptia.org pearsonvue.com
+credly.com trailhead.salesforce.com learn.microsoft.com skillsoft.com percipio.com degreed.com oreilly.com safaribooksonline.com
+libbyapp.com overdrive.com hoopladigital.com
+pluralsight.com Pluralsight|plural sight
+learning.linkedin.com LinkedIn Learning|lynda|lynda com
+khanacademy.org Khan Academy|=khan
+oreilly.com =O'Reilly|oreilly learning|safari books|oreilly online learning
+words: learn learning course courses academy school schools university univ college campus student students class classes
+words: education tutor tutoring lms training lesson lessons exam exams study homework library certification elearning
+tld: edu ac sch k12
+
+== Security & identity
+aura.com nordvpn.com nordpass.com nordaccount.com nordlayer.com nordlocker.com lifelock.com norton.com my.norton.com malwarebytes.com
+1password.com bitwarden.com vault.bitwarden.com lastpass.com dashlane.com keepersecurity.com roboform.com enpass.io keepassxc.org
+yubico.com okta.com auth0.com onelogin.com duosecurity.com duo.com authy.com proton.me protonvpn.com account.proton.me
+expressvpn.com surfshark.com mullvad.net privateinternetaccess.com cyberghostvpn.com ipvanish.com windscribe.com tunnelbear.com
+hotspotshield.com ivpn.net mcafee.com avast.com avg.com kaspersky.com bitdefender.com eset.com sophos.com trendmicro.com avira.com
+haveibeenpwned.com virustotal.com identityguard.com idshield.com incogni.com deleteme.com joindeleteme.com optery.com
+privacy.com simplelogin.io anonaddy.com addy.io jumbo.app ghostery.com adguard.com nextdns.io controld.com
+aura.com =Aura|aura identity|aura security|aura identity theft
+nordvpn.com NordVPN|nord vpn
+nordpass.com NordPass|nord pass
+lifelock.com LifeLock|norton lifelock
+words: vpn antivirus security passwords sso authenticator 2fa mfa identity firewall
+
+== Social
+discord.com discordapp.com discord.gg reddit.com x.com twitter.com facebook.com instagram.com tiktok.com snapchat.com twitch.tv
+nextdoor.com meetup.com discourse.org circle.so tinder.com bumble.com hinge.co match.com okcupid.com pof.com grindr.com
+words: forum forums community chat dating social
+
+== Food & delivery
+doordash.com ubereats.com grubhub.com seamless.com postmates.com caviar.com deliveroo.com deliveroo.co.uk just-eat.com just-eat.co.uk
+justeattakeaway.com thuisbezorgd.nl lieferando.de glovoapp.com wolt.com foodpanda.com swiggy.com zomato.com menulog.com.au
+skipthedishes.com gopuff.com getir.com instacart.com shipt.com freshdirect.com ocado.com hellofresh.com hellofresh.co.uk blueapron.com
+factor75.com homechef.com gousto.co.uk everyplate.com greenchef.com sunbasket.com thrivemarket.com misfitsmarket.com imperfectfoods.com
+opentable.com resy.com thefork.com tock.com sevenrooms.com toasttab.com chownow.com slicelife.com
+starbucks.com mcdonalds.com dominos.com dominos.co.uk pizzahut.com papajohns.com subway.com burgerking.com kfc.com tacobell.com
+chipotle.com wendys.com dunkindonuts.com costa.co.uk pret.com greggs.co.uk nandos.co.uk wagamama.com panerabread.com chick-fil-a.com
+sweetgreen.com cava.com shakeshack.com fiveguys.com jimmyjohns.com jerseymikes.com wingstop.com popeyes.com arbys.com sonicdrivein.com
+dairyqueen.com littlecaesars.com olivegarden.com applebees.com chilis.com dennys.com ihop.com cheesecakefactory.com timhortons.com
+toogoodtogo.com olioapp.com kroger.com safeway.com wholefoodsmarket.com traderjoes.com heb.com publix.com wegmans.com aldi.us
+sainsburys.co.uk asda.com morrisons.com waitrose.com
+doordash.com DoorDash|door dash|dasher
+ubereats.com Uber Eats|ubereats
+instacart.com Instacart
+words: food foods pizza restaurant restaurants takeaway takeout eats burger burgers cafe coffee kitchen grill grocery groceries sushi
+words: taco tacos bakery diner bistro meal meals recipes recipe dining pizzeria
+
+== Health
+mychart.com mychart.org epic.com myuhc.com uhc.com optum.com optumrx.com anthem.com aetna.com cigna.com humana.com bcbs.com
+bluecrossma.org kaiserpermanente.org kp.org healthcare.gov centene.com ambetterhealth.com oscarhealth.com hioscar.com molinahealthcare.com
+cvs.com caremark.com walgreens.com riteaid.com boots.com express-scripts.com goodrx.com capsulecares.com
+zocdoc.com teladoc.com onemedical.com labcorp.com questdiagnostics.com followmyhealth.com athenahealth.com athenapatient.com
+deltadental.com vsp.com eyemed.com healthequity.com hsabank.com fsastore.com 23andme.com nhs.uk www.nhs.uk
+peloton.com onepeloton.com zwift.com whoop.com ouraring.com withings.com myfitnesspal.com cronometer.com noom.com weightwatchers.com ww.com headspace.com
+calm.com betterhelp.com talkspace.com strava.com fitbit.com connect.garmin.com garmin.com alltrails.com komoot.com fitbod.me
+classpass.com mindbodyonline.com puregym.com planetfitness.com anytimefitness.com equinox.com orangetheory.com crunch.com lafitness.com
+24hourfitness.com goodlife.com f45training.com hims.com forhims.com ro.co nurx.com
+mychart.com MyChart|my chart
+words: health healthcare medical medicine clinic clinics hospital pharmacy dental dentist doctor doctors patient patients mychart
+words: fitness gym wellness therapy therapist physio physiotherapy chiropractic optometry pediatrics prescription prescriptions
+
+== Government & taxes
+login.gov id.me irs.gov ssa.gov usa.gov studentaid.gov va.gov medicare.gov uscis.gov state.gov
+turbotax.intuit.com myturbotax.intuit.com turbotax.com hrblock.com taxact.com freetaxusa.com taxslayer.com taxhawk.com 1040.com
+gov.uk hmrc.gov.uk canada.ca my.gov.au ato.gov.au servicensw.gov.au tvlicensing.co.uk
+irs.gov IRS|internal revenue service|irs online account
+ssa.gov Social Security|my social security|ssa
+turbotax.intuit.com TurboTax|turbo tax
+hrblock.com H&R Block|hr block
+id.me ID.me|=idme
+words: gov government irs dmv tax taxes hmrc council election voter jury court courts passport visa uscis unemployment
+words: dmv licensing
+tld: gov mil gob gouv govt gc
+
+== Utilities & telecom
+comcast.com comcast.net cox.com optimum.net optimum.com frontier.com centurylink.com lumen.com mintmobile.com visible.com
+cricketwireless.com metrobyt-mobile.com boostmobile.com googlefi.com fi.google.com fiber.google.com starlink.com ting.com usmobile.com
+consumercellular.com straighttalk.com tracfone.com totalwireless.com earthlink.net windstream.com mediacom.com mediacomcable.com wowway.com
+sparklight.com rcn.com astound.com ziply.com
+dominionenergy.com xcelenergy.com fpl.com georgiapower.com aps.com srpnet.com dteenergy.com consumersenergy.com entergy.com aep.com
+firstenergycorp.com eversource.com pseg.com pse.com ladwp.com sdge.com socalgas.com nicorgas.com peoplesgasdelivery.com nipsco.com
+wm.com republicservices.com amwater.com duke-energy.com pge.com coned.com sce.com nationalgrid.com nationalgridus.com
+edfenergy.com eon.com eonnext.com ovoenergy.com scottishpower.co.uk thameswater.co.uk utilita.co.uk shellenergy.co.uk so.energy
+stwater.co.uk anglianwater.co.uk unitedutilities.com southernwater.co.uk
+words: electric electricity energy water utility utilities broadband internet wireless telecom fibre fiber cable isp sewer waste
+words: insurance bills
+
+== Rent & home
+bilt.com builtrewards.com zillow.com apartments.com realtor.com redfin.com trulia.com rent.com zumper.com hotpads.com padmapper.com
+rightmove.co.uk zoopla.co.uk openrent.co.uk spareroom.co.uk rentcafe.com appfolio.com appfolioproperty.com buildium.com managebuilding.com
+yardi.com rentcafe.com entrata.com residentportal.com avail.co cozy.co turbotenant.com rentredi.com payyourrent.com clickpay.com
+rentpayment.com paylease.com zego.com frontsteps.com townsq.io appfolio.com caliber.cloud cincwebaxis.com homeowner-portal.com
+greystar.com equityapartments.com avalonbay.com maac.com camdenliving.com invitationhomes.com americanhomes4rent.com
+thumbtack.com angi.com angieslist.com homeadvisor.com taskrabbit.com porch.com houzz.com publicstorage.com extraspace.com cubesmart.com
+ring.com nest.com home.google.com smartthings.com philips-hue.com meethue.com ecobee.com arlo.com wyze.com eufy.com blinkforhome.com
+simplisafe.com adt.com vivint.com lemonade.com hippo.com
+bilt.com Bilt|bilt rewards|built rewards|bilt card|=bilt
+builtrewards.com Bilt Rewards
+words: rent rents lease leasing hoa landlord tenant tenants apartment apartments realty realtor condo housing residents property
+words: properties homeowners homeowner
+
+== Cars & transport
+tesla.com rivian.com mercedes-benz.com mbusa.com bmw.com bmwusa.com vw.com ford.com toyota.com honda.com hyundaiusa.com kia.com
+nissanusa.com subaru.com mazdausa.com volvocars.com audiusa.com porsche.com chevrolet.com gm.com onstar.com mopar.com jeep.com
+polestar.com lucidmotors.com chargepoint.com zap-map.com evgo.com electrifyamerica.com blinkcharging.com
+carmax.com carvana.com autotrader.com autotrader.co.uk cars.com edmunds.com kbb.com cargurus.com truecar.com
+geico.com progressive.com statefarm.com allstate.com libertymutual.com usaa.com
+hertz.com avis.com enterprise.com budget.com sixt.com europcar.com nationalcar.com alamo.com thrifty.com rentalcars.com turo.com
+getaround.com zipcar.com parkopedia.com justpark.com ringgo.co.uk paybyphone.com spothero.com parkwhiz.com
+uber.com lyft.com bolt.eu grab.com gojek.com didiglobal.com free-now.com cabify.com olacabs.com lime.bike li.me bird.co tier.app voi.com
+citymapper.com transitapp.com waze.com maps.google.com here.com tfl.gov.uk e-zpassny.com ezpassnj.com ezpassva.com sunpass.com
+bayareafastrak.org thetollroads.com txtag.org ntta.org ipass.illinoistollway.com uhaul.com
+words: car cars auto autos automotive motors vehicle vehicles parking toll tolls ev charging dealership
+
+== Kids & family
+classdojo.com remind.com pbskids.org life360.com greenlight.com bark.us qustodio.com families.google.com familylink.google.com
+parentsquare.com mybrightwheel.com brightwheel.com care.com sittercity.com urbansitter.com abcmouse.com getepic.com
+outschool.com prodigygame.com starfall.com tocaboca.com nickjr.com disneynow.com
+babylist.com thebump.com whattoexpect.com kinedu.com huckleberrycare.com tinybeans.com
+words: kids kid family families baby babies daycare nursery childcare parent parents pta preschool kindergarten toddler
+
+== Crypto
+coinbase.com binance.com binance.us kraken.com crypto.com gemini.com bitstamp.net bitfinex.com kucoin.com okx.com bybit.com bitget.com
+gate.io htx.com mexc.com bitpanda.com blockchain.com uphold.com swissborg.com nexo.com ledger.com trezor.io metamask.io exodus.com
+trustwallet.com phantom.app opensea.io coinmarketcap.com coingecko.com koinly.io cointracker.io bitcoin.org ethereum.org
+words: crypto cryptocurrency bitcoin ethereum nft defi blockchain web3
+
+== Money
+mint.intuit.com intuit.com quickbooks.intuit.com creditkarma.com experian.com equifax.com transunion.com clearscore.com
+words: bank banking savings invest investing investments broker brokerage mortgage loan loans pension finance financial payments wallet
+
+== Email
+apple.com appleid.apple.com account.apple.com protonmail.com
+words: mail email webmail inbox
+
+== Gaming
+words: game games gaming esports
+
+== Shopping
+homedepot.com lowes.com wayfair.com costco.com samsclub.com
+words: shop store shopping outlet boutique coupons
+
+== Streaming & music
+words: music streaming tv radio podcast podcasts movies anime comics
+
+== Travel
+tsa.gov cbp.gov
+words: airline airlines airways hotel hotels travel flights flight railway rail cruise cruises vacation vacations resort resorts hostel trip trips airport

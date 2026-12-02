@@ -171,7 +171,7 @@ namespace HallowKeys
             return new VaultData
             {
                 Items = d.Items.Where(keep).ToList(), Trash = d.Trash.Where(keep).ToList(), Folders = d.Folders, LeakedIds = d.LeakedIds, PhoneSalt = d.PhoneSalt, PhoneKey = d.PhoneKey,
-                PhoneIterations = d.PhoneIterations, Templates = d.Templates, ExpiryNotified = d.ExpiryNotified, Tombstones = d.Tombstones, Vaults = d.Vaults, Usage = d.Usage
+                PhoneIterations = d.PhoneIterations, Templates = d.Templates, ExpiryNotified = d.ExpiryNotified, Tombstones = d.Tombstones, Vaults = d.Vaults, Usage = d.Usage, FolderStyles = d.FolderStyles
             };
         }
 

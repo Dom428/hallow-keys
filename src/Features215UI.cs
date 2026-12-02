@@ -162,7 +162,7 @@ namespace HallowKeys
             var cat = FolderHint(it);
             if (cat != null)
             {
-                var folder = Tidy.FolderFor(cat, vault.Data.Folders);
+                var tg = Tidy.SuggestFolder(vault.Data, it); var folder = tg != null ? tg.Folder : Tidy.FolderFor(cat, vault.Data.Folders);   // v2.28: like your own filing
                 sp.Children.Add(HintChip(Icons.Make("folder", 14, B(Program.AccentHex)), "Put in " + folder + "?", "Move", vault.Data.Folders.Contains(folder) ? "Moves it into your " + folder + " folder." : "Makes a " + folder + " folder and moves it there.",
                     () => { var n = Tidy.SetFolder(vault.Data, new List<Item> { it }, folder, DateTime.Now); folderHintFor = null; SaveVault("\"" + it.Title + "\" is in " + folder + "."); ShowMain(); },
                     () => { folderHintFor = null; ShowDetail(); }));
@@ -208,41 +208,27 @@ namespace HallowKeys
                 sp.Children.Add(Card(done));
             }
             var ps = CurrentProposals();
-            if (ps.Count == 0) { sp.Children.Add(new TextBlock { Text = vault.Data.Items.Count == 0 ? "Nothing here yet - import from NordPass or add items first." : "Nothing to tidy - your items have folders, logins have websites and there are no duplicates to merge.", Foreground = Muted, TextWrapping = TextWrapping.Wrap }); return sv; }
+            if (ps.Count == 0 && OrgRest(ps).Count == 0) { sp.Children.Add(new TextBlock { Text = vault.Data.Items.Count == 0 ? "Nothing here yet - import from NordPass or add items first." : "Nothing to tidy - your items have folders, logins have websites and there are no duplicates to merge.", Foreground = Muted, TextWrapping = TextWrapping.Wrap }); return sv; }
             // the bar: Apply selected (n), tick / untick all
             var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
             var keys = ps.SelectMany(p => p.Kind == "folder" ? p.Items.Select(i => ItemKey(p, i)) : new[] { p.Key }).ToList();
-            int on = keys.Count(k => !orgOff.Contains(k));
-            var apply = new Button { Content = "Apply selected (" + on + ")", Style = St("Accent"), IsEnabled = on > 0, Padding = new Thickness(16, 7, 16, 7) };
+            int on = keys.Count(k => !orgOff.Contains(k)); int picked228 = OrgAssigned(ps).Count;   // v2.28: and the items picked by hand under Leave the rest
+            var apply = new Button { Content = "Apply selected (" + (on + picked228) + ")", Style = St("Accent"), IsEnabled = on + picked228 > 0, Padding = new Thickness(16, 7, 16, 7) };
             apply.Click += (s, e) => ApplyOrganize(ps);
             bar.Children.Add(apply);
             var all = new Button { Content = on == keys.Count ? "Untick all" : "Tick all", Style = St("Btn"), Margin = new Thickness(8, 0, 0, 0) };
             all.Click += (s, e) => { if (on == keys.Count) foreach (var k in keys) orgOff.Add(k); else orgOff.Clear(); ShowMain(); };
-            bar.Children.Add(all);
-            bar.Children.Add(new TextBlock { Text = OrganizeSummary(ps), Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0), TextWrapping = TextWrapping.Wrap });
+            if (keys.Count > 0) bar.Children.Add(all);
             sp.Children.Add(bar);
-            // folders
+            // v2.28: how many items without a folder would get one (what is ticked, plus what you picked by hand)
+            var cov = OrgCoverage(ps);
+            var covLine = new TextBlock { Text = CoverText(cov) + (cov[1] > 0 ? "  -  " + OrganizeSummary(ps) : ""), Foreground = Muted, Margin = new Thickness(0, -4, 0, 12), TextWrapping = TextWrapping.Wrap, Tag = "org-coverage" };
+            if (cov[1] > 0) { covLine.Inlines.Clear(); covLine.Inlines.Add(new System.Windows.Documents.Run(cov[0] + " of " + cov[1]) { FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Text") }); covLine.Inlines.Add(new System.Windows.Documents.Run(" item" + (cov[1] == 1 ? "" : "s") + " without a folder would get one  -  " + OrganizeSummary(ps))); }
+            sp.Children.Add(covLine);
+            // folders (v2.28: Features228UI.cs - the name can be changed, the look, why each item goes there), then the rest
             var fps = ps.Where(p => p.Kind == "folder").ToList();
-            if (fps.Count > 0)
-            {
-                sp.Children.Add(Section("Folders", "folder", "By the kind of site. Only items that aren't in a folder yet."));
-                foreach (var p in fps)
-                {
-                    var prop = p; var box = new StackPanel();
-                    var ik = prop.Items.Select(i => ItemKey(prop, i)).ToList(); int n = ik.Count(k => !orgOff.Contains(k));
-                    var head = new CheckBox { Style = St("Tick"), IsChecked = n == ik.Count ? true : n == 0 ? false : (bool?)null, VerticalAlignment = VerticalAlignment.Center };
-                    head.Click += (s, e) => { if (n == ik.Count) foreach (var k in ik) orgOff.Add(k); else foreach (var k in ik) orgOff.Remove(k); ShowMain(); };
-                    var hr = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-                    hr.Children.Add(head);
-                    var fi = Icons.Make("folder", 15, B(Program.AccentHex)); fi.Margin = new Thickness(8, 0, 8, 0); fi.VerticalAlignment = VerticalAlignment.Center; hr.Children.Add(fi);
-                    hr.Children.Add(new TextBlock { Text = prop.Folder + "  -  " + (prop.NewFolder ? "new folder, " : "your folder, ") + prop.Items.Count + " item" + (prop.Items.Count == 1 ? "" : "s"), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-                    box.Children.Add(hr);
-                    var wrap = new WrapPanel { Margin = new Thickness(26, 0, 0, 0) };
-                    foreach (var it in prop.Items) wrap.Children.Add(ItemTick(ItemKey(prop, it), it, null, 236));
-                    box.Children.Add(wrap);
-                    sp.Children.Add(Card(box));
-                }
-            }
+            if (fps.Count > 0) OrganizeFolderCards(sp, fps);
+            OrganizeRest(sp, ps);
             // websites
             var wps = ps.Where(p => p.Kind == "website").ToList();
             if (wps.Count > 0)
@@ -308,27 +294,15 @@ namespace HallowKeys
             return row;
         }
         // what's ticked, as proposals (a folder proposal with only its ticked items)
-        List<Proposal> Chosen(List<Proposal> ps)
-        {
-            var o = new List<Proposal>();
-            foreach (var p in ps)
-            {
-                if (p.Kind == "folder")
-                {
-                    var items = p.Items.Where(i => !orgOff.Contains(ItemKey(p, i))).ToList();
-                    if (items.Count > 0) o.Add(new Proposal { Kind = p.Kind, Key = p.Key, Category = p.Category, Folder = p.Folder, NewFolder = p.NewFolder, Items = items });
-                }
-                else if (!orgOff.Contains(p.Key)) o.Add(p);
-            }
-            return o;
-        }
+        // v2.28: with the folder names typed and the items picked by hand (Features228UI.cs)
+        List<Proposal> Chosen(List<Proposal> ps) { return Chosen228(ps); }
         Tidy.Batch ApplyOrganize(List<Proposal> ps)
         {
             var chosen = Chosen(ps); if (chosen.Count == 0) return null;
             if (!Snap.On) Versions.MaybeKeep(vault.Path, true);   // an encrypted snapshot of the vault as it was (Settings > Restore an older version), besides Undo
             var b = Tidy.Apply(vault.Data, chosen, DateTime.Now);
             if (selected != null && !vault.Data.Items.Contains(selected)) selected = null;
-            lastBatch = b; orgOff.Clear(); picked.Clear();
+            lastBatch = b; ClearOrganizePicks(); picked.Clear();
             TestLog("organize: " + b.Moved + " moved, " + b.Websites + " websites, " + b.Merged + " merged");
             SaveVault(b.Summary + " Undo is on the Organize for me page."); ShowMain();
             return b;
@@ -393,8 +367,11 @@ namespace HallowKeys
                     {
                         var it = new Item { Title = arg, Type = "login", Username = "made-up-user" }; Vaults.Put(it, Vaults.DefaultFor(vault.Data, curVault, Travel));
                         vault.Data.Items.Add(it); AfterNewItemSaved(it); selected = it; SaveVault(null); ShowMain();
-                        var cat = FolderHint(it); return "ok " + (cat == null ? "none" : Tidy.FolderFor(cat, vault.Data.Folders));
+                        var cat = FolderHint(it); var tg = cat == null ? null : Tidy.SuggestFolder(vault.Data, it); return "ok " + (cat == null ? "none" : tg != null ? tg.Folder : Tidy.FolderFor(cat, vault.Data.Folders));
                     }
+                case "orgtest-plan": case "orgtest-rename": case "orgtest-assign": case "orgtest-untick": case "orgtest-applyui": case "orgtest-where": case "orgtest-styles": case "orgtest-style": case "orgtest-newfolder":
+                case "orgtest-lookdialog": case "orgtest-newfolderdialog": case "orgtest-sidebar":
+                    return OrgTestCmd228(cmd, arg);   // v2.28
                 case "orgtest-bulk":
                     {
                         var a = arg.Split('|'); if (a.Length < 3) return "error usage";

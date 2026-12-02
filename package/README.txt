@@ -9,6 +9,17 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.28 - A MUCH SMARTER ORGANIZE FOR ME, AND FOLDER COLOURS AND ICONS
+- Organize for me knows 19 kinds of site (new: Developer & cloud, Work & productivity, Learning, Security & identity,
+  Food & delivery, Health, Government & taxes, Utilities & telecom, Rent & home, Cars & transport, Kids & family,
+  Crypto) from a built-in list of about 2,000 sites - MongoDB, Pluralsight, Aura, Bilt and many more. Nothing is
+  looked up online.
+- It uses your own folders ("Dev", "School", "Bills"...) and learns from what you already filed.
+- One card per folder: change its name before applying, select or deselect all, see why each item goes there.
+  "Leave the rest" lists what it isn't sure about, with Move to folder... for each (or several ticked).
+- Folders can have a colour and an icon: right-click a folder > Colour and icon..., or pick them in New folder.
+  They sync to your other PCs. Hallow Keys for Android doesn't show them yet.
+
 WHAT'S NEW IN 2.27 - GET A NEW SECRET KEY
 - If someone may have seen your Secret Key (a photo, a screen share): Settings > Security > Get a new Secret Key.
   Type your master password; a copy of your vault as it was is kept on this PC, the vault gets a new Secret Key

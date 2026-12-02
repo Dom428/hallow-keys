@@ -30,8 +30,12 @@ namespace HallowKeys
     public static class Brands
     {
         public const string Gaming = "Gaming", Social = "Social", Email = "Email", Shopping = "Shopping", Money = "Money", Streaming = "Streaming & music",
-            Work = "Work & dev", Travel = "Travel", Home = "Utilities & home", Other = "Other";
-        public static readonly string[] Categories = { Gaming, Social, Email, Shopping, Money, Streaming, Work, Travel, Home };
+            Work = "Work & productivity", Travel = "Travel", Home = "Utilities & telecom", Other = "Other";
+        // v2.28: more kinds for Organize for me (Work & dev is now Developer & cloud + Work & productivity; Utilities & home is Utilities & telecom +
+        // Rent & home - folders with the 2.15 names are still used for them)
+        public const string Crypto = "Crypto", Dev = "Developer & cloud", Learning = "Learning", Security = "Security & identity", Cars = "Cars & transport",
+            Food = "Food & delivery", Health = "Health", Gov = "Government & taxes", Rent = "Rent & home", Kids = "Kids & family";
+        public static readonly string[] Categories = { Gaming, Social, Email, Shopping, Money, Crypto, Streaming, Dev, Work, Learning, Security, Travel, Cars, Food, Health, Gov, Home, Rent, Kids };
 
         // B(name, Font Awesome brand icon or null, colour, category or null, "sites", "names|names|=exact only")
         static Brand B(string name, string icon, string color, string cat, string domains, string aliases)

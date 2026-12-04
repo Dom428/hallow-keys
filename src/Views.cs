@@ -260,6 +260,7 @@ namespace HallowKeys
                 if (spec != null) TotpRow(sp, spec);
                 else if (!string.IsNullOrEmpty(it.TotpOnPhone)) OnPhoneRow(sp, it);   // v2.11
                 foreach (var u in it.Urls) UrlRow(sp, u);
+                NotHereRows230(sp, it);   // v2.30: the sites Hallow Browser doesn't offer it on, each with Offer again
                 AppsRow(sp, it);   // v1.5
                 LoginPasskeys(sp, it);   // v2.3
                 HistorySection(sp, it);

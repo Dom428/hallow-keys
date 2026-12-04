@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.29.0.0")]
-[assembly: AssemblyFileVersion("2.29.0.0")]
+[assembly: AssemblyVersion("2.30.0.0")]
+[assembly: AssemblyFileVersion("2.30.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.29";
+        public const string Version = "2.30";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -313,7 +313,7 @@ namespace HallowKeys
         void Unlocked(Vault v)
         {
             masterWeak = pendingWeak; pendingWeak = false; GenHistory.KeepNow = GenHistory.Keep(S);   // v2.19
-            vault = v; unlockedAt = DateTime.UtcNow; WriteStatus(); ShowMain(); OnUnlocked(); AfterUnlock13(); AfterUnlock16(); AfterUnlock17(); AfterUnlock20(); AfterUnlock21(); AfterUnlock224(); AfterUnlock226();
+            vault = v; unlockedAt = DateTime.UtcNow; WriteStatus(); ShowMain(); OnUnlocked(); AfterUnlock13(); AfterUnlock16(); AfterUnlock17(); AfterUnlock20(); AfterUnlock21(); AfterUnlock224(); AfterUnlock226(); AfterUnlock230();
         }
         DateTime unlockedAt = DateTime.UtcNow;   // v2.14: when the vault was last unlocked (the idle auto-lock counts from here at the earliest)
         partial void OnUnlocked();

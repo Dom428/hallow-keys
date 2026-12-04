@@ -16,6 +16,7 @@ namespace HallowKeys
             native.HelloOn = () => S.UseHello && Hello.Enabled; native.Prefs = () => S;   // v2.16: Autofill and autosave
             native.Log = s => TestLog(s); RelatedOrigins.Log = s => TestLog(s);   // v2.3, v2.12
             native.NotSite = (i, on) => SetNotSite(i, on);   // v2.24: "Never for this login" goes into the vault's shared list
+            Wire230();   // v2.30: "open" with an id, the Activity list, this PC's id for "Not on this site" (Browser230.cs)
             native.Start();
         }
         partial void OnQuit() { if (native != null) native.Stop(); }

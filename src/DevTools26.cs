@@ -361,7 +361,7 @@ namespace HallowKeys
             {
                 var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
                 var when = new TextBlock { Text = a.When.ToString(a.When.Date == DateTime.Today ? "HH:mm" : "d MMM HH:mm"), Foreground = Muted, Width = 90 }; DockPanel.SetDock(when, Dock.Left); row.Children.Add(when);
-                var kind = new TextBlock { Text = a.Kind == "ssh" ? "SSH" : a.Kind == "cli" ? "Command line" : a.Kind == "phone" ? "Phone" : a.Kind, Foreground = Muted, Width = 100 }; DockPanel.SetDock(kind, Dock.Left); row.Children.Add(kind);
+                var kind = new TextBlock { Text = a.Kind == "ssh" ? "SSH" : a.Kind == "cli" ? "Command line" : a.Kind == "phone" ? "Phone" : a.Kind == "browser" ? "Browser" : a.Kind, Foreground = Muted, Width = 100 }; DockPanel.SetDock(kind, Dock.Left); row.Children.Add(kind);
                 row.Children.Add(new TextBlock { Text = a.Text, TextWrapping = TextWrapping.Wrap });
                 box.Children.Add(row);
             }

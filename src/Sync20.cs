@@ -197,6 +197,7 @@ namespace HallowKeys
             PhoneChanges.Merge(local.Data, remote.Data);                     // v2.20: phones' last applied changes (the highest number) and the Activity lines
             Shared224.Merge(local.Data, remote.Data);                        // v2.24: Not a website, learned related origins, the PCs (the latest of each)
             FolderStyles.Merge(local.Data, remote.Data);                    // v2.28: folder colours and icons (the latest of each)
+            NotHere230.Merge(local.Data, remote.Data);                      // v2.30: Hallow Browser's "Not on this site" (the latest of each)
             if (local.Data.PhoneKey == null && remote.Data.PhoneKey != null && remote.Data.PhoneSalt != null) { local.Data.PhoneKey = (byte[])remote.Data.PhoneKey.Clone(); local.Data.PhoneSalt = (byte[])remote.Data.PhoneSalt.Clone(); local.Data.PhoneIterations = remote.Data.PhoneIterations; }
             // v2.4: one member identity per vault (if two PCs each made one before syncing, the same one wins on both), shared vaults joined on any PC
             if (remote.Data.MemberKey != null && remote.Data.MemberPub != null && (local.Data.MemberPub == null || string.CompareOrdinal(Passkeys.B64u(remote.Data.MemberPub), Passkeys.B64u(local.Data.MemberPub)) < 0))
@@ -277,6 +278,7 @@ namespace HallowKeys
             sb.Append(PhoneChanges.Digest(d));   // v2.20 (nothing added for vaults no phone has changed)
             sb.Append(Shared224.Digest(d));      // v2.24 (nothing added for vaults without the shared lists)
             sb.Append(FolderStyles.Digest(d));   // v2.28 (nothing added for vaults without folder colours)
+            sb.Append(NotHere230.Digest(d));     // v2.30 (nothing added for vaults without "Not on this site" marks)
             if (d.RetiredSecretKeys != null && d.RetiredSecretKeys.Count > 0) sb.Append("|r").Append(string.Join(",", d.RetiredSecretKeys.OrderBy(x => x, StringComparer.Ordinal)));   // v2.27
             return sb.ToString();
         }

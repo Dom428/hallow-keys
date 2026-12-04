@@ -9,6 +9,16 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.30 - A SMARTER AUTOFILL LIST IN HALLOW BROWSER (with Hallow Browser 1.29)
+- Hallow Browser can search all your logins from its Hallow Keys list (titles, usernames, websites - never a
+  password). Only while Keys is unlocked; Settings > Developer tools > Activity says when it searched, never what for.
+- A login saved for another site can be filled after you say yes in Hallow Browser ("This login is saved for X.
+  Fill it on Y?") - secure (https) pages only, never into a frame, never signed in by itself. Keys doesn't add the
+  site to the login; Hallow Browser offers "Also use this login on <site>" afterwards.
+- "Show in Hallow Keys" opens Keys at that login.
+- "Not on this site": Hallow Browser stops offering one login on one site. The login's details list those sites
+  with "Offer again". Synced with your other PCs; older Hallow Keys versions and the phone keep it untouched.
+
 WHAT'S NEW IN 2.29 - THE WALLET
 - A new Wallet page (in the sidebar, under Authenticator): your payment cards (last 4 digits, expiry, network
   logo), loyalty and membership cards, gift cards, passes and tickets, and ID or insurance cards - each drawn as

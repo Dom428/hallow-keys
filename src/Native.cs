@@ -7,6 +7,8 @@
 //  - v1.5: match with kind "card" / "identity" (titles, the card's last 4 digits, names - https pages only), card (one card's details,
 //    the security code only when asked for), identity (one address), totp with "sameSiteAs" (the 2FA code right after a password fill,
 //    only on the same site). Firefox starts the host as "HallowKeys.exe <manifest path> <add-on ID>" and only the pinned ID is answered.
+//  - v2.30 (Browser230.cs): "status" says proto 230; "search"; fill / totp with crossSite:true after you said yes in Hallow Browser (https,
+//    the page itself); "open" with an id; "not-here" ("Not on this site" for one login and one site); add-website action "also".
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -225,11 +227,13 @@ namespace HallowKeys
             Dictionary<string, object> m; try { m = js.Deserialize<Dictionary<string, object>>(json); } catch { return "{\"ok\":false}"; }
             if (m == null) return "{\"ok\":false}";
             var type = S(m, "type"); var v = vault(); var shown = v == null ? new List<Item>() : v.Data.Items.Where(Visible).ToList();
-            if (type == "open") { showApp(); return Json(new Dictionary<string, object> { { "ok", true }, { "running", true } }); }
-            if (type == "status") return Json(new Dictionary<string, object> { { "ok", true }, { "running", true }, { "locked", v == null } });
+            if (type == "open") { var oid = S(m, "id"); if (oid.Length > 0 && ShowItem != null) ShowItem(oid); else showApp(); return Json(new Dictionary<string, object> { { "ok", true }, { "running", true } }); }   // v2.30: with an id, at that login
+            if (type == "status") return Json(new Dictionary<string, object> { { "ok", true }, { "running", true }, { "locked", v == null }, { "proto", Proto }, { "caps", Caps } });   // v2.30: Browser protocol 230 (Browser230.cs)
+            if (type == "search") return Json(Search230(m, v, shown, via));   // v2.30: every login by title / username / website (never a secret; unlocked only)
+            if (type == "not-here") return Json(NotHereAsk230(m, v, shown, via));   // v2.30: "Not on this site" for one login and one site
             if (type.StartsWith("passkey-")) return Json(Passkeys.Answer(type, m, v, shown, Visible, Used, NewVaultId, saved, via));   // v2.3 (checks the page and rpId before "locked")
             if (type == "totp-scan" || type == "totp-scan-save" || type == "totp-scan-cancel") return Json(Scan222(type, m, v, shown, scanTexts, via));   // v2.22: Scan QR code on this page (checks https and the switches before "locked")
-            if (type == "add-website") return Json(AddWebsite223(m, v, shown));   // v2.23: learn as you go (checks https, the top page and the switches before "locked")
+            if (type == "add-website") return Json(AddWebsite223(m, v, shown, via));   // v2.23: learn as you go (checks https, the top page and the switches before "locked")
             if (type == "generate") return Json(Generate223(v));   // v2.23: one password with your generator settings (unlocked only; history only if saved into a login)
             if (type == "prefs") return Json(Prefs223(v));   // v2.23: the Autofill and autosave switches, booleans only
             if (v == null) return Json(new Dictionary<string, object> { { "ok", false }, { "running", true }, { "locked", true }, { "msg", "Hallow Keys is locked" } });
@@ -270,8 +274,9 @@ namespace HallowKeys
                 case "match":
                     if (Autofill.Off(Prefs(), "login") != null) return Json(new Dictionary<string, object> { { "ok", true }, { "off", true }, { "msg", Autofill.Off(Prefs(), "login") }, { "items", new List<object>() } });   // v2.16
                     bool codesOn = Autofill.Off(Prefs(), "totp") == null;
-                    var list = shown.Where(matches).OrderByDescending(i => i.Urls.Any(u => Domain.HostOf(u) == host)).ThenBy(i => i.Title)
-                        .Select(i => (object)new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "totp", codesOn && Totp.Parse(i.Totp) != null }, { "matched", MatchedHost(i, url, host) } }).Take(30).ToList();   // v2.25: which saved website matched
+                    var pageSite = NotHere230.SiteOf(url);   // v2.30: "Not on this site" marks leave a login out here
+                    var list = shown.Where(matches).Where(i => !NotHere230.IsOn(v.Data, i.Id, pageSite)).OrderByDescending(i => i.Urls.Any(u => Domain.HostOf(u) == host)).ThenBy(i => i.Title)
+                        .Select(i => { var o = Row230(v.Data, i, codesOn); o["matched"] = MatchedHost(i, url, host); return (object)o; }).Take(30).ToList();   // v2.25: which saved website matched; v2.30: + the main website, the folder's colour / icon
                     var mr = new Dictionary<string, object> { { "ok", true }, { "items", list } };
                     if (B(m, "learn")) { var ns = NoSiteForPage(shown, url); if (ns != null) mr["nosite"] = ns; }   // v2.23: a login without a website that looks like this page (asked for by the popup only)
                     return Json(mr);
@@ -279,17 +284,31 @@ namespace HallowKeys
                 {
                     if (Autofill.Off(Prefs(), "login") != null) return Json(new Dictionary<string, object> { { "ok", false }, { "off", true }, { "msg", Autofill.Off(Prefs(), "login") } });   // v2.16
                     var it = shown.FirstOrDefault(i => i.Id == S(m, "id"));
-                    if (it == null || !matches(it)) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
+                    if (it == null || it.Type != "login") return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
+                    var cross = !matches(it);
+                    if (cross)   // v2.30: a login saved for another site - only with crossSite:true (you said yes in Hallow Browser), https, the page itself
+                    {
+                        if (!B(m, "crossSite")) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
+                        var whyNot = CrossSiteWhy(m, url); if (whyNot != null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", whyNot } });
+                        CrossSiteLog(S(m, "purpose") == "copy" ? "copied the password of" : "filled", it, url, via);
+                    }
                     var spec = Autofill.Off(Prefs(), "totp") == null ? Totp.Parse(it.Totp) : null; Used(it.Id);   // v2.16: no code when 2FA codes are off
-                    return Json(new Dictionary<string, object> { { "ok", true }, { "username", it.Username }, { "password", it.Password }, { "totp", spec == null ? null : Totp.Code(spec, Totp.Now()) }, { "submit", Autofill.InstantAllowed(Prefs(), it, url) } });   // v2.16: Instant login
+                    return Json(new Dictionary<string, object> { { "ok", true }, { "username", it.Username }, { "password", it.Password }, { "totp", spec == null ? null : Totp.Code(spec, Totp.Now()) }, { "submit", !cross && Autofill.InstantAllowed(Prefs(), it, url) }, { "crossSite", cross } });   // v2.16: Instant login (never for another site's login)
                 }
                 case "totp":   // v1.3: only the current 2FA code of one login, only if it matches the page
                 {
                     if (Autofill.Off(Prefs(), "totp") != null) return Json(new Dictionary<string, object> { { "ok", false }, { "off", true }, { "msg", Autofill.Off(Prefs(), "totp") } });   // v2.16
                     var it = shown.FirstOrDefault(i => i.Id == S(m, "id"));
-                    if (it == null || !matches(it)) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
+                    if (it == null || it.Type != "login") return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
+                    var cross = !matches(it);
+                    if (cross)   // v2.30: as "fill" - another site's login only with crossSite:true, https, the page itself
+                    {
+                        if (!B(m, "crossSite")) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
+                        var whyNot = CrossSiteWhy(m, url); if (whyNot != null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", whyNot } });
+                    }
                     var spec = Totp.Parse(it.Totp);
                     if (spec == null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login has no 2FA code" } });
+                    if (cross) CrossSiteLog(S(m, "purpose") == "copy" ? "copied the 2FA code of" : "filled the 2FA code of", it, url, via);
                     var prev = S(m, "sameSiteAs");   // v1.5: the code right after a password fill - only on the same site as that page
                     if (prev.Length > 0 && (Domain.Parse(prev) == null || Domain.Registrable(Domain.HostOf(prev)) != Domain.Registrable(host) || (Domain.Parse(prev).Scheme == "https" && Domain.Parse(url).Scheme != "https")))
                         return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "Not the same site" } });

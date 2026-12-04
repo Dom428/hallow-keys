@@ -340,8 +340,8 @@ namespace HallowKeys
             }
             return null;
         }
-        // "add-website": { url: the tab's https address, top: true, id, action: "add" | "later" | "never" }
-        Dictionary<string, object> AddWebsite223(Dictionary<string, object> m, Vault v, List<Item> shown)
+        // "add-website": { url: the tab's https address, top: true, id, action: "add" | "later" | "never" | "also" (v2.30: Browser230.cs) }
+        Dictionary<string, object> AddWebsite223(Dictionary<string, object> m, Vault v, List<Item> shown, string via = null)
         {
             var url = S(m, "url"); var p = Domain.Parse(url);
             if (p == null) return No("Not a web page");
@@ -363,6 +363,7 @@ namespace HallowKeys
                 NotSite(it, true);   // v2.24: and the vault's list, shared with your other PCs and the phone
                 return new Dictionary<string, object> { { "ok", true }, { "state", "never" } };
             }
+            if (action == "also") return AlsoSite230(it, p, url, via);   // v2.30: "Also use this login on <host>" after a fill of another site's login
             if (action != "add") return No("Unknown request");
             if (!Tidy.MissingWebsite(it)) return new Dictionary<string, object> { { "ok", false }, { "state", "has" }, { "msg", "\"" + it.Title + "\" already has a website - nothing was changed" } };
             var gs = SiteSuggest.Guesses(it, shown);

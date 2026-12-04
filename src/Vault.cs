@@ -138,6 +138,9 @@ namespace HallowKeys
         // v2.28 (Organize228.cs): each folder's colour and icon (name, colour, icon, when) - merged folder by folder, the latest wins. Older versions
         // keep the list as unknown data when they save their own copy; a newer PC writes it back to the sync folder if an older one left it out.
         [DataMember(EmitDefaultValue = false)] public List<FolderStyle> FolderStyles;
+        // v2.30 (Browser230.cs): Hallow Browser's "Not on this site" - one login, one site (login id, site, on / off, when) - merged entry by entry,
+        // the latest wins. Older versions keep the list as unknown data; a 2.30 PC writes it back to the sync folder if an older one left it out.
+        [DataMember(EmitDefaultValue = false)] public List<NotHereMark> NotHere;
         [OnDeserialized] void Fix(StreamingContext c) { if (Tombstones == null) Tombstones = new List<Tombstone>(); if (Items == null) Items = new List<Item>(); if (Folders == null) Folders = new List<string>(); if (LeakedIds == null) LeakedIds = new List<string>(); if (Trash == null) Trash = new List<Item>(); if (Templates == null) Templates = new List<ItemTemplate>(); if (ExpiryNotified == null) ExpiryNotified = new List<string>(); }
     }
 

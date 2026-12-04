@@ -9,6 +9,15 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.31 - "NOT ON THIS SITE / APP" FROM YOUR PHONE
+- Hallow Keys now takes "Not on this site" and "Not on this app" marks made on your phone (Hallow Keys for
+  Android) through the phone's outbox, into the same synced list as Hallow Browser's. The latest change wins, so
+  "Offer again" on a PC beats an older phone mark and the other way round.
+- A login's details list the sites and apps it isn't offered on, each with "Offer again".
+- Each phone change is checked (a login you have, a real site or app, nothing else - never a password) and
+  anything else is refused with a reason. Older Hallow Keys versions refuse these changes and keep their list.
+- The phone sends them once Hallow Keys for Android is updated; until then it keeps its own marks as before.
+
 WHAT'S NEW IN 2.30 - A SMARTER AUTOFILL LIST IN HALLOW BROWSER (with Hallow Browser 1.29)
 - Hallow Browser can search all your logins from its Hallow Keys list (titles, usernames, websites - never a
   password). Only while Keys is unlocked; Settings > Developer tools > Activity says when it searched, never what for.

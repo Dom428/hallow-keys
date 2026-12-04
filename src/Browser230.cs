@@ -55,7 +55,7 @@ namespace HallowKeys
             if (m.On == on) return false;
             m.On = on; m.T = Math.Max(ticksUtc, m.T + 1); m.Dev = dev; return true;
         }
-        static void Prune(VaultData d)
+        internal static void Prune(VaultData d)
         {
             var ids = new HashSet<string>(d.Items.Concat(d.Trash).Select(i => i.Id));
             d.NotHere = d.NotHere.Where(m => ids.Contains(m.Id)).OrderByDescending(m => m.T).Take(MaxMarks - 1).ToList();
@@ -255,6 +255,7 @@ namespace HallowKeys
                 w.S.SafetySnoozeUntil = DateTime.Now.AddDays(7).ToString("o"); w.S.OrganizeCardUntil = DateTime.Now.AddDays(7).ToString("o");
                 var it = w.vault.Data.Items.First(x => x.Type == "login" && x.Urls.Count > 0);
                 NotHere230.Set(w.vault.Data, it.Id, "example.org", true, 1, "snap"); NotHere230.Set(w.vault.Data, it.Id, "shop.example", true, 2, "snap");
+                NotHere231.Apply(w.vault.Data, it.Id, "androidapp://com.example.cafe", true, 3, "snap");   // v2.31: a mark made on the phone for an app
                 w.Select230(it); Snap.Save(w, System.IO.Path.Combine(snapDir, "v230-not-here" + (width < 1000 ? "-narrow" : "") + ".png"), width, 900);
                 w.Close();
             }
@@ -263,14 +264,14 @@ namespace HallowKeys
         void NotHereRows230(StackPanel sp, Item it)
         {
             var sites = NotHere230.SitesOff(vault.Data, it.Id); if (sites.Count == 0) return;
-            sp.Children.Add(new TextBlock { Text = "Not offered in the browser on", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 10, 0, 3), ToolTip = "You chose \"Not on this site\" in Hallow Browser - it's still offered everywhere else" });
+            sp.Children.Add(new TextBlock { Text = "Not offered on", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 10, 0, 3), ToolTip = "You chose \"Not on this site\" (or \"Not on this app\") in Hallow Browser or on your phone - it's still offered everywhere else" });   // v2.31: the phone's marks too
             foreach (var s in sites)
             {
                 var site = s; var row = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
-                var again = new Button { Content = "Offer again", Style = St("Ghost"), Padding = new Thickness(8, 2, 8, 2), FontSize = 11.5, ToolTip = "Hallow Browser offers this login on " + site + " again" };
-                again.Click += (a, e) => { if (NotHere230.Set(vault.Data, it.Id, site, false, DateTime.UtcNow.Ticks, Device.Id)) SaveVault("\"" + it.Title + "\" is offered on " + site + " again."); ShowDetail(); };
+                var again = new Button { Content = "Offer again", Style = St("Ghost"), Padding = new Thickness(8, 2, 8, 2), FontSize = 11.5, ToolTip = "Offer this login on " + NotHere231.Label(site) + " again" };
+                again.Click += (a, e) => { if (NotHere230.Set(vault.Data, it.Id, site, false, DateTime.UtcNow.Ticks, Device.Id)) SaveVault("\"" + it.Title + "\" is offered on " + NotHere231.Label(site) + " again."); ShowDetail(); };
                 DockPanel.SetDock(again, Dock.Right); row.Children.Add(again);
-                row.Children.Add(new TextBlock { Text = site, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+                row.Children.Add(new TextBlock { Text = NotHere231.IsApp(site) ? "App: " + site.Substring(NotHere231.AppScheme.Length) : site, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
                 sp.Children.Add(row);
             }
         }

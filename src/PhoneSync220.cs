@@ -27,6 +27,7 @@
 // as {id, key, value}); "add" and "edit" may carry fields of your own ({id, label, kind, value} - a new 32-hex id) and rename yours; a new op
 // "notsite" ({"on": true / false}) changes the vault's shared "Not a website" list (Phone224.cs). Older PCs refuse all of these with a
 // reason (an unknown kind, op or field) - nothing is half applied - and the phone checks the vault's Pcs list before it offers them.
+// 2.31: "nothere" ({"site", "on", "t", "dev"}) - "Not on this site / app" for one login and one site or app (Phone231.cs, PhoneLevel 5).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -144,6 +145,7 @@ namespace HallowKeys
                 if (r.Item == null || r.Item.Count != 1 || !r.Item.ContainsKey("on") || !(r.Item["on"] is bool)) return "A \"not a website\" change carries only on (true / false).";
                 return cur == null ? "That item isn't on your PCs (any more)." : null;
             }
+            if (r.Op == NotHere231.Op) return NotHere231.Check(r, d, cur);   // v2.31: "Not on this site / app" from the phone (Phone231.cs)
             if (r.Op != "add" && r.Op != "edit") return "Unknown change \"" + r.Op + "\".";
             var it = r.Item; if (it == null) return "The change has no item.";
             var type = r.Op == "add" ? r.Type : cur != null ? cur.Type : r.Type;
@@ -497,7 +499,7 @@ namespace HallowKeys
                 if (!WaitedLongEnough(r.Dev + "|" + r.Seq, nowUtc)) return "wait";
                 Refuse(d, phone, r.Seq, "That item isn't on your PCs (any more)."); res.Refused++; return "refused";
             }
-            if (cur != null && r.Op != "add" && r.Op != "notsite")
+            if (cur != null && r.Op != "add" && r.Op != "notsite" && r.Op != NotHere231.Op)
             {
                 var c = VersionVector.Compare(cur.Sync == null ? "" : cur.Sync.Vv, r.Base);
                 if ((c == -1 || c == 2) && !WaitedLongEnough(r.Dev + "|" + r.Seq, nowUtc)) return "wait";   // the phone saw a newer copy than this PC has: let sync catch up first
@@ -508,6 +510,13 @@ namespace HallowKeys
             {
                 var on = (bool)r.Item["on"];
                 if (Shared224.SetNotSite(d, r.Id, on, r.When.Ticks, r.Dev)) Log(d, r.When.ToLocalTime(), "from " + r.Name + ": " + (on ? "\"" + cur.Title + "\" isn't a website" : "ask again about a website for \"" + cur.Title + "\""));
+                res.Applied++; phone.Count++; phone.Applied = nowUtc.Ticks;
+                return "ok";
+            }
+            if (r.Op == NotHere231.Op)   // v2.31: the vault's "Not on this site" list, by its merge rule (the latest wins)
+            {
+                var line = NotHere231.ApplyPhone(d, r, cur);
+                if (line != null) Log(d, r.When.ToLocalTime(), line);
                 res.Applied++; phone.Count++; phone.Applied = nowUtc.Ticks;
                 return "ok";
             }

@@ -43,7 +43,7 @@ namespace HallowKeys
         }
         public static Dictionary<string, object> Prefs(KeysSettings s)
         {
-            return new Dictionary<string, object> { { "logins", s.FillLogins }, { "totp", s.FillTotp }, { "cards", s.FillCards }, { "contacts", s.FillContacts }, { "saveNew", s.SaveNew }, { "saveUpdate", s.SaveUpdate }, { "instant", s.InstantLogin } };
+            return new Dictionary<string, object> { { "logins", s.FillLogins }, { "totp", s.FillTotp }, { "cards", s.FillCards }, { "contacts", s.FillContacts }, { "saveNew", s.SaveNew }, { "saveUpdate", s.SaveUpdate }, { "instant", s.InstantLogin }, { "autoTotp", s.AutoTotp } };   // v2.32: autoTotp
         }
         // may this fill also sign in? Instant login on, allowed for this login (or every login), an https page on the login's own registrable domain
         public static bool InstantAllowed(KeysSettings s, Item it, string pageUrl)
@@ -123,6 +123,7 @@ namespace HallowKeys
             a.Children.Add(new TextBlock { Text = "Filled only when you pick an item under a box, the key icon or the extension's popup - never on its own.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
             a.Children.Add(Switch("Logins - usernames and passwords", S.FillLogins, v => { S.FillLogins = v; S.Save(); ShowMain(); }));
             a.Children.Add(Switch("2FA codes - with the password and on the next page of the same site", S.FillTotp, v => { S.FillTotp = v; S.Save(); }));
+            AutoTotpCard(a);   // v2.32
             a.Children.Add(Switch("Cards - on secure (https) checkout pages", S.FillCards, v => { S.FillCards = v; S.Save(); }));
             a.Children.Add(Switch("Contact info - name, email, phone and address from your Contact info items, when you pick one", S.FillContacts, v => { S.FillContacts = v; S.Save(); }));
             sp.Children.Add(Card(a));
@@ -209,6 +210,7 @@ namespace HallowKeys
                             case "saveNew": S.SaveNew = on; break; case "saveUpdate": S.SaveUpdate = on; break; case "instant": S.InstantLogin = on; break; case "instantAll": S.InstantLoginAll = on; break;
                             case "twostep": S.HelloTwoStep = on; break;
                             case "learn": S.LearnSites = on; break;   // v2.23
+                            case "autoTotp": S.AutoTotp = on; break;   // v2.32
                             case "clip": { int n; if (!int.TryParse(a[1], out n)) return "error number"; S.ClipSeconds = n; break; }
                             default: return "error unknown setting";
                         }
@@ -223,6 +225,13 @@ namespace HallowKeys
                 case "afttest-copy": { SafeClip.Copy("made-up text for the clipboard test"); return "ok " + SafeClip.ClearSeconds; }
                 case "afttest-code": return TwoStepRecovery(arg);
                 case "afttest-lock": if (vault != null) Lock("Locked."); return "ok";
+                case "afttest-openfill":   // v2.32: the login's "Open and fill" button (tests never open a browser)
+                    {
+                        if (vault == null) return "error locked";
+                        var it = vault.Data.Items.FirstOrDefault(i => i.Title == arg && i.Type == "login"); if (it == null) return "error no such item";
+                        Uri u; if (it.Urls.Count == 0 || !Uri.TryCreate(it.Urls[0], UriKind.Absolute, out u)) return "error no website";
+                        OpenAndFill(it, u); return "ok";
+                    }
                 case "afttest-unlock":
                     {
                         if (vault != null) return "error unlocked";

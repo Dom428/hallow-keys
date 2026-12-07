@@ -83,8 +83,8 @@ namespace HallowKeys
 
     public partial class NativeServer
     {
-        public const int Proto = 230;
-        public static readonly string[] Caps = { "search", "crossSite", "openItem", "notHere", "alsoSite" };
+        public const int Proto = 232;   // v2.32: 232 (icons, masked addresses, automatic 2FA rules, local devices, Open and fill - Icons232.cs, Totp232.cs, Masked232.cs)
+        public static readonly string[] Caps = { "search", "crossSite", "openItem", "notHere", "alsoSite", "icons", "masked", "autoTotp", "lan", "openFill" };
         public const int SearchMax = 30, SearchBurst = 20, SearchWindowMs = 5000, QueryMax = 100;
         public Action<string> ShowItem;                       // "open" with an id (the window selects it); null = just showApp
         public Action<string, string> Activity = (k, t) => { };   // the Activity list (Settings > Developer tools)
@@ -107,7 +107,7 @@ namespace HallowKeys
         Dictionary<string, object> Row230(VaultData d, Item i, bool codesOn)
         {
             var o = new Dictionary<string, object> { { "id", i.Id }, { "title", i.Title }, { "username", i.Username }, { "site", i.Host ?? "" }, { "totp", codesOn && Totp.Parse(i.Totp) != null } };
-            FolderLook(o, d, i); return o;
+            FolderLook(o, d, i); Icon232(o, i); return o;   // v2.32: + origin, icon
         }
 
         // ---- "search"
@@ -228,6 +228,7 @@ namespace HallowKeys
             native.ShowItem = id => OpenItem230(id);
             native.Activity = (k, t) => AddActivity(k, t);
             native.DevId = () => Device.Id;
+            Wire232();   // v2.32: masked addresses, "Allow on this local device" (Totp232.cs)
         }
         // "open" with an id: unlocked - the login selected in the list; locked - remembered for 2 minutes and selected after you unlock
         void OpenItem230(string id)

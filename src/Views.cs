@@ -319,6 +319,7 @@ namespace HallowKeys
             var row = new DockPanel(); var u = Domain.Parse(url);
             var bs = new StackPanel { Orientation = Orientation.Horizontal };
             if (u != null) { var open = new Button { Content = "Open", Style = St("Ghost"), Margin = new Thickness(0, 0, 6, 0) }; open.Click += (s, e) => { try { System.Diagnostics.Process.Start(u.AbsoluteUri); if (selected != null) MarkUsed(selected); } catch { } }; bs.Children.Add(open); }
+            if (u != null && label == "Website" && selected != null && selected.Type == "login" && selected.Password.Length > 0) { var it0 = selected; var of = new Button { Content = "Open and fill", Style = St("Ghost"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "Opens the site; the Hallow Keys extension or Hallow Browser fills this login there (and its 2FA code on the next page)" }; of.Click += (s, e) => OpenAndFill(it0, u); bs.Children.Add(of); }   // v2.32
             var copy = new Button { Content = "Copy", Style = St("Ghost") }; copy.Click += (s, e) => { Clipboard.SetText(url); Toast("Address copied."); }; bs.Children.Add(copy);
             DockPanel.SetDock(bs, Dock.Right); row.Children.Add(bs); row.Children.Add(new TextBlock { Text = url, FontSize = 13.5, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
             sp.Children.Add(row);
@@ -351,7 +352,7 @@ namespace HallowKeys
         {
             isNew = fresh;
             // edit a copy (every field, including ones this version doesn't know), so Cancel leaves the item as it was
-            editing = ItemTypes.Clone(it, false); ItemTypes.Ensure(editing);
+            editing = ItemTypes.Clone(it, false); ItemTypes.Ensure(editing); maskedForEditor = null;
             if (detail == null) { view = "all"; tab = Vaults.TabOfType(it.Type); ShowMain(); }
             bool wasOpen = detail.Visibility == Visibility.Visible;
             ShowDetailPanel(true); detail.Child = Editor(editing);
@@ -371,7 +372,7 @@ namespace HallowKeys
             var title = text("Title", e.Title, v => e.Title = v);
             if (e.Type == "login")
             {
-                text("Username or email", e.Username, v => e.Username = v);
+                var userBox = text("Username or email", e.Username, v => e.Username = v); MaskedEditorRow(sp, userBox, e);   // v2.32: Use a masked email (Hallow Email)
                 sp.Children.Add(new TextBlock { Text = "Password", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 8, 0, 3) });
                 var prow = new DockPanel();
                 var gen = new Button { Content = "Generate", Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) };
@@ -468,6 +469,7 @@ namespace HallowKeys
             save.Click += (s, a) =>
             {
                 foreach (var f in fields) f();
+                MaskedOnEditorSave(e);   // v2.32
                 var problem = PrepareFields(e); if (problem != null) { Toast(problem, true); return; }   // v1.6: dates, 2FA fields, SSH fingerprint
                 if (e.Title.Length == 0) e.Title = e.Type == "login" ? (Domain.HostOf(e.Urls.FirstOrDefault()) ?? e.Username) : ItemTypes.IsNew(e.Type) ? ItemTypes.Subtitle(e).Split(new[] { " - " }, StringSplitOptions.None)[0] : ItemTypes.Name(e.Type);
                 if (e.Title.Length == 0) e.Title = ItemTypes.Name(e.Type);

@@ -56,6 +56,7 @@ namespace HallowKeys
         public static string Refuse(string type, string client, string kind, bool strict)
         {
             if (client == BrowserClient && kind != "browser") return "Only Hallow Browser can ask as Hallow Browser";
+            if (strict && (type == "masked-new" || type == "allow-local") && kind != "browser" && kind != "keys") return "Only the Hallow Keys extension and Hallow Browser can ask for this";   // v2.32
             if (strict && (type ?? "").StartsWith("passkey-") && kind != "browser" && kind != "keys") return "Passkey requests are only answered for the Hallow Keys extension and Hallow Browser";
             return null;
         }

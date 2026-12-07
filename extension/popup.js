@@ -5,10 +5,35 @@
 // after you pick the login here, keeps the key in it; this popup only shows titles, usernames and the current code (and can Fill it).
 // v1.10 (Hallow Keys 2.23): learn as you go - "Add example.com to <title>?" for a login without a website that this https page looks like,
 // or that you just signed in with: Add / Not now / Never for this login. Nothing changes without your click; Hallow Keys checks it again.
+// v1.11 (Hallow Keys 2.32): "For this site" with each login's site icon / built-in logo (else a coloured letter), and "Search all logins"
+// (Hallow Keys 2.30+): a result saved for this site fills; another site's opens in Hallow Keys.
 'use strict';
 const $ = id => document.getElementById(id);
 function send(m) { return new Promise(r => chrome.runtime.sendMessage(m, r)); }
 function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.className = cls; if (t !== undefined) e.textContent = t; return e; }
+// v1.11: a login's picture - the icon Hallow Keys sent (data:image/png only) or a letter tile in a colour from its site's name
+const TILE = ['#C8414B', '#D9822B', '#C9A227', '#3FA34D', '#2E9E8F', '#2F80C8', '#5B5FC7', '#8E4EC6', '#C2408F', '#7A6A58'];
+function tile(it) {
+  const s = el('span', 'ic');
+  if (typeof it.icon === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(it.icon) && it.icon.length <= 12000) { const im = el('img'); im.alt = ''; im.src = it.icon; s.appendChild(im); s.dataset.icon = it.iconKind === 'logo' ? 'logo' : 'site'; return s; }
+  const key = String(it.site || it.title || '?').toLowerCase(); let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  s.style.background = TILE[h % TILE.length]; s.textContent = (String(it.title || it.site || '?').trim().match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase(); s.dataset.icon = 'letter';
+  return s;
+}
+function loginRow(tab, it, sub, say, other) {
+  const row = el('div', 'row'); const b = el('button', 'item');
+  b.appendChild(tile(it)); const t = el('span', 'tx'); t.appendChild(el('b', null, it.title)); t.appendChild(el('small', null, sub)); b.appendChild(t);
+  b.onclick = other ? async () => { await send({ type: 'popup-show', tabId: tab.id, id: it.id }); window.close(); }
+    : async () => { const f = await send({ type: 'popup-fill', tabId: tab.id, id: it.id }); if (f && f.ok) window.close(); else say((f && f.msg) || 'Couldn\'t fill'); };
+  if (other) b.title = 'Saved for ' + (it.site || 'another site') + ' - opens it in Hallow Keys';
+  row.appendChild(b);
+  if (it.totp && !other) {   // v1.3: fill only the 2FA code (for the page that asks for it after you sign in)
+    const c = el('button', 'btn code', '2FA'); c.title = 'Fill the 2FA code';
+    c.onclick = async () => { const f = await send({ type: 'popup-totp', tabId: tab.id, id: it.id }); if (f && f.ok) window.close(); else say((f && f.msg) || 'Couldn\'t fill the code'); };
+    row.appendChild(c);
+  }
+  return row;
+}
 (async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   let url = tab && tab.url; let host = ''; let https = false;
@@ -38,20 +63,11 @@ function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.cla
   if (r.nosite && !learnShown && https) learnBox(tab, r.nosite, null);   // v1.10: a login without a website that looks like this page
   const say = t => { const m = el('div', 'msg', t); list.prepend(m); };
   const items = r.remembered ? r.items.slice().sort((a, b) => (b.id === r.remembered) - (a.id === r.remembered)) : r.items;
-  if (!items.length) list.appendChild(el('div', 'msg', 'No logins for this site.'));
-  for (const it of items) {
-    const row = el('div', 'row');
-    const b = el('button', 'item');
-    b.appendChild(el('b', null, it.title)); b.appendChild(el('small', null, (it.id === r.remembered ? 'Continue as ' : '') + (it.username || '')));
-    b.onclick = async () => { const f = await send({ type: 'popup-fill', tabId: tab.id, id: it.id }); if (f && f.ok) window.close(); else say((f && f.msg) || 'Couldn\'t fill'); };
-    row.appendChild(b);
-    if (it.totp) {   // v1.3: fill only the 2FA code (for the page that asks for it after you sign in)
-      const c = el('button', 'btn code', '2FA'); c.title = 'Fill the 2FA code';
-      c.onclick = async () => { const f = await send({ type: 'popup-totp', tabId: tab.id, id: it.id }); if (f && f.ok) window.close(); else say((f && f.msg) || 'Couldn\'t fill the code'); };
-      row.appendChild(c);
-    }
-    list.appendChild(row);
-  }
+  searchBox(tab, list, say);   // v1.11
+  const mine = el('div', 'mine'); list.appendChild(mine);
+  mine.appendChild(el('div', 'sec', 'For this site'));
+  if (!items.length) mine.appendChild(el('div', 'msg', 'No logins for this site.'));
+  for (const it of items) mine.appendChild(loginRow(tab, it, (it.id === r.remembered ? 'Continue as ' : '') + (it.username || ''), say, false));
   // v1.9: a site's 2FA setup QR code into its login (https pages)
   if (https) list.appendChild(scanButton(tab));
   // v1.5: cards and addresses - any https page
@@ -76,6 +92,26 @@ function el(tag, cls, t) { const e = document.createElement(tag); if (cls) e.cla
     }
   }
 })();
+// v1.11: "Search all logins" - Hallow Keys' search (titles, usernames, websites; never a secret). This site's results fill, others open in Keys.
+function searchBox(tab, list, say) {
+  const box = el('input', 'search'); box.type = 'search'; box.placeholder = 'Search all logins'; box.setAttribute('aria-label', 'Search all logins');
+  const out = el('div', 'found'); list.appendChild(box); list.appendChild(out);
+  let seq = 0, timer = 0;
+  box.oninput = () => {
+    clearTimeout(timer); const q = box.value.trim(); const mine = list.querySelector('.mine');
+    if (!q) { out.replaceChildren(); if (mine) mine.style.display = ''; return; }
+    timer = setTimeout(async () => {
+      const my = ++seq; const r = await send({ type: 'popup-search', tabId: tab.id, q: q });
+      if (my !== seq) return;
+      out.replaceChildren(); if (mine) mine.style.display = 'none';
+      if (!r || !r.ok) { out.appendChild(el('div', 'msg', (r && r.msg) || (r && r.locked ? 'Hallow Keys is locked.' : 'Update Hallow Keys to 2.30 to search all logins.'))); return; }
+      const here = (r.items || []).filter(i => i.forPage), other = (r.items || []).filter(i => !i.forPage);
+      if (!here.length && !other.length) { out.appendChild(el('div', 'msg', 'No logins found.')); return; }
+      if (here.length) { out.appendChild(el('div', 'sec', 'For this site')); for (const it of here) out.appendChild(loginRow(tab, it, it.username || '', say, false)); }
+      if (other.length) { out.appendChild(el('div', 'sec', 'Other logins')); for (const it of other) out.appendChild(loginRow(tab, it, (it.username ? it.username + ' · ' : '') + (it.site || ''), say, true)); }
+    }, 180);
+  };
+}
 // v1.5 settings: kept in this browser (chrome.storage.local)
 function settings() {
   chrome.storage.local.get({ inline: true, cvcWithCard: false }, s => {

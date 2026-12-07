@@ -398,7 +398,7 @@ namespace HallowKeys
         FrameworkElement Tile(Item it, double size)
         {
             var host = S.SiteIcons ? SiteIcons.HostFor(it) : null;
-            var img = host != null ? IconImage(host) : null;
+            var img = host != null ? (IconImage(host) ?? VaultIconImage(it, host)) : null;   // v2.32: or the icon another PC fetched (stored on the login)
             if (img != null)
                 return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = B("#F4F2F8"), Child = new Image { Source = img, Width = size * 0.7, Height = size * 0.7, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, VerticalAlignment = VerticalAlignment.Center };
             var bt = BrandTile(it, size); if (bt != null) return bt;   // v2.15: a built-in logo for popular sites (no network)
@@ -707,7 +707,7 @@ namespace HallowKeys
             cache.Keep(hosts);
             var todo = hosts.Where(h => { bool k, f; cache.Get(h, out k, out f); return !f; }).ToList();
             TestLog("icons: " + hosts.Count + " sites, " + todo.Count + " to fetch");
-            if (todo.Count == 0) { try { cache.Save(); } catch { } return; }
+            if (todo.Count == 0) { try { cache.Save(); } catch { } SaveIconsToVault232(); return; }   // v2.32: onto the logins too
             iconBusy = true;
             var th = new Thread(() =>
             {
@@ -726,7 +726,7 @@ namespace HallowKeys
                         Thread.Sleep(250);
                     }
                     if (gen == iconGen) try { cache.Save(); } catch { }
-                    Dispatcher.BeginInvoke(new Action(() => TestLog("icons: fetched " + done + ", with an icon " + got)));
+                    Dispatcher.BeginInvoke(new Action(() => { TestLog("icons: fetched " + done + ", with an icon " + got); if (gen == iconGen) SaveIconsToVault232(); }));   // v2.32: onto the logins too
                 }
                 finally { if (gen == iconGen) iconBusy = false; }
             }) { IsBackground = true, Name = "site icons" };
@@ -745,7 +745,7 @@ namespace HallowKeys
             {
                 S.SiteIcons = on; S.Save();
                 if (on) { StartIcons(); Toast("Fetching icons from your logins' sites in the background..."); }
-                else { StopIcons(); IconCache.Delete(IconCachePath); Toast("Site icons are off and their cache is deleted."); }
+                else { StopIcons(); IconCache.Delete(IconCachePath); ClearVaultIcons232(); Toast("Site icons are off and their cache is deleted (and the icons stored on your logins)."); }   // v2.32
                 ShowMain();
             }));
             sp.Children.Add(Card(box));

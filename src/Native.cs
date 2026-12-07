@@ -72,7 +72,7 @@ namespace HallowKeys
             {
                 c.Connect(2000);
                 var line = Encoding.UTF8.GetBytes(secret + " " + json.Replace("\r", " ").Replace("\n", " ") + "\n"); c.Write(line, 0, line.Length); c.Flush(); Array.Clear(line, 0, line.Length);
-                var wait = (t as string ?? "").StartsWith("passkey-") ? 130000 : t as string == "totp-scan" ? 30000 : 5000;   // v2.3: a passkey may wait for Windows Hello; v2.22: reading a picture
+                var wait = (t as string ?? "").StartsWith("passkey-") ? 130000 : t as string == "masked-new" ? 100000 : t as string == "allow-local" ? 130000 : t as string == "totp-scan" ? 30000 : 5000;   // v2.32: Hallow Email's 90-second question; Keys' own "Allow on this local device"   // v2.3: a passkey may wait for Windows Hello; v2.22: reading a picture
                 var r = new StreamReader(c, new UTF8Encoding(false)); var t2 = r.ReadLineAsync(); if (!t2.Wait(wait)) return "{\"ok\":false,\"msg\":\"Hallow Keys didn't answer\"}";
                 return t2.Result ?? "{\"ok\":false}";
             }
@@ -176,6 +176,7 @@ namespace HallowKeys
                     if (!SameSecret(given)) reply = "{\"ok\":false,\"msg\":\"not allowed\"}";
                     else if (refused != null) reply = Json(new Dictionary<string, object> { { "ok", false }, { "error", "NotAllowedError" }, { "msg", refused } });
                     else if (Prepare212(body) && !HelloFirst(body, via)) reply = Json(new Dictionary<string, object> { { "ok", false }, { "error", "NotAllowedError" }, { "msg", "Windows Hello didn't confirm it's you" } });
+                    else if (type == "masked-new") reply = MaskedNew(body, via);   // v2.32: may wait 90 s for you in Hallow Email - on this pipe thread, never the window's
                     else { if (type == "totp-scan") body = QrScan.Prepare(body, out scanTexts);   // v2.22: the QR codes are read here, off the window's thread
                         var b2 = body; var st = scanTexts; reply = onUi(() => Answer(b2, via, st)); }
                 }
@@ -226,7 +227,7 @@ namespace HallowKeys
         {
             Dictionary<string, object> m; try { m = js.Deserialize<Dictionary<string, object>>(json); } catch { return "{\"ok\":false}"; }
             if (m == null) return "{\"ok\":false}";
-            var type = S(m, "type"); var v = vault(); var shown = v == null ? new List<Item>() : v.Data.Items.Where(Visible).ToList();
+            var type = S(m, "type"); iconsWanted = B(m, "icons"); var v = vault(); var shown = v == null ? new List<Item>() : v.Data.Items.Where(Visible).ToList();
             if (type == "open") { var oid = S(m, "id"); if (oid.Length > 0 && ShowItem != null) ShowItem(oid); else showApp(); return Json(new Dictionary<string, object> { { "ok", true }, { "running", true } }); }   // v2.30: with an id, at that login
             if (type == "status") return Json(new Dictionary<string, object> { { "ok", true }, { "running", true }, { "locked", v == null }, { "proto", Proto }, { "caps", Caps } });   // v2.30: Browser protocol 230 (Browser230.cs)
             if (type == "search") return Json(Search230(m, v, shown, via));   // v2.30: every login by title / username / website (never a secret; unlocked only)
@@ -236,6 +237,8 @@ namespace HallowKeys
             if (type == "add-website") return Json(AddWebsite223(m, v, shown, via));   // v2.23: learn as you go (checks https, the top page and the switches before "locked")
             if (type == "generate") return Json(Generate223(v));   // v2.23: one password with your generator settings (unlocked only; history only if saved into a login)
             if (type == "prefs") return Json(Prefs223(v));   // v2.23: the Autofill and autosave switches, booleans only
+            if (type == "allow-local") return Json(AllowLocal232(m, v, shown, via));   // v2.32: "Allow on this local device" (Keys asks in its own window)
+            if (type == "open-fill") return Json(OpenFill232(m, v, shown));   // v2.32: the login you opened with "Open and fill" (once, 2 minutes)
             if (v == null) return Json(new Dictionary<string, object> { { "ok", false }, { "running", true }, { "locked", true }, { "msg", "Hallow Keys is locked" } });
             var url = S(m, "url");
             if (Domain.Parse(url) == null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "Not a web page" } });
@@ -292,7 +295,7 @@ namespace HallowKeys
                         var whyNot = CrossSiteWhy(m, url); if (whyNot != null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", whyNot } });
                         CrossSiteLog(S(m, "purpose") == "copy" ? "copied the password of" : "filled", it, url, via);
                     }
-                    var spec = Autofill.Off(Prefs(), "totp") == null ? Totp.Parse(it.Totp) : null; Used(it.Id);   // v2.16: no code when 2FA codes are off
+                    var spec = Autofill.Off(Prefs(), "totp") == null && Lan232.TotpPageWhyNot(it, url) == null ? Totp.Parse(it.Totp) : null; Used(it.Id);   // v2.16: no code when 2FA codes are off; v2.32: nor on a public http page
                     return Json(new Dictionary<string, object> { { "ok", true }, { "username", it.Username }, { "password", it.Password }, { "totp", spec == null ? null : Totp.Code(spec, Totp.Now()) }, { "submit", !cross && Autofill.InstantAllowed(Prefs(), it, url) }, { "crossSite", cross } });   // v2.16: Instant login (never for another site's login)
                 }
                 case "totp":   // v1.3: only the current 2FA code of one login, only if it matches the page
@@ -306,14 +309,8 @@ namespace HallowKeys
                         if (!B(m, "crossSite")) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login isn't for this site" } });
                         var whyNot = CrossSiteWhy(m, url); if (whyNot != null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", whyNot } });
                     }
-                    var spec = Totp.Parse(it.Totp);
-                    if (spec == null) return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "That login has no 2FA code" } });
-                    if (cross) CrossSiteLog(S(m, "purpose") == "copy" ? "copied the 2FA code of" : "filled the 2FA code of", it, url, via);
-                    var prev = S(m, "sameSiteAs");   // v1.5: the code right after a password fill - only on the same site as that page
-                    if (prev.Length > 0 && (Domain.Parse(prev) == null || Domain.Registrable(Domain.HostOf(prev)) != Domain.Registrable(host) || (Domain.Parse(prev).Scheme == "https" && Domain.Parse(url).Scheme != "https")))
-                        return Json(new Dictionary<string, object> { { "ok", false }, { "msg", "Not the same site" } });
-                    var now = Totp.Now(); Used(it.Id);
-                    return Json(new Dictionary<string, object> { { "ok", true }, { "totp", Totp.Code(spec, now) }, { "left", spec.Period - now % spec.Period } });
+                    if (Totp.Parse(it.Totp) != null && cross) CrossSiteLog(S(m, "purpose") == "copy" ? "copied the 2FA code of" : "filled the 2FA code of", it, url, via);
+                    return Json(Totp232(m, it, url, cross));   // v1.5 sameSiteAs; v2.32: http only on a local device's exact address, automatic fills, frames (Totp232.cs)
                 }
                 case "save-check":
                 case "save":
@@ -333,7 +330,7 @@ namespace HallowKeys
                     {
                         var u = Domain.Parse(url);
                         var ni = new Item { Type = "login", Title = host, Username = user, Password = pw, Urls = { u.Scheme + "://" + u.Authority } };
-                        Vaults.Put(ni, NewVaultId()); v.Data.Items.Add(ni);
+                        Vaults.Put(ni, NewVaultId()); MaskedOnSave(ni, url); v.Data.Items.Add(ni);   // v2.32: a masked address handed out for this sign-up
                     }
                     if (TakeGenerated(pw)) GenHistory.Record(v.Data, pw, host + " - saved from " + (via ?? "Browser extension"), GenHistory.KeepNow, DateTime.Now);   // v2.23: one "generate" handed out, now in a login
                     GenHistory.MarkUsed(v.Data, pw, host + " - saved from " + (via ?? "Browser extension"), DateTime.Now);   // v2.19: a generated password that went into a login

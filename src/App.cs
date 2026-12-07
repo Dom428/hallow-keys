@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.31.0.0")]
-[assembly: AssemblyFileVersion("2.31.0.0")]
+[assembly: AssemblyVersion("2.32.0.0")]
+[assembly: AssemblyFileVersion("2.32.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.31";
+        public const string Version = "2.32";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -376,7 +376,7 @@ namespace HallowKeys
                 case "orgtest-state": case "orgtest-apply": case "orgtest-undo": case "orgtest-sort": case "orgtest-addsite": case "orgtest-nosite": case "orgtest-newitem": case "orgtest-bulk":
                 case "orgtest-plan": case "orgtest-rename": case "orgtest-assign": case "orgtest-untick": case "orgtest-applyui": case "orgtest-where": case "orgtest-styles": case "orgtest-style": case "orgtest-newfolder": case "orgtest-lookdialog": case "orgtest-newfolderdialog": case "orgtest-sidebar":   // v2.28
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => OrgTestCmd(cmd, arg));   // v2.15: developer tests only (test folder)
-                case "afttest-state": case "afttest-set": case "afttest-instant": case "afttest-copy": case "afttest-code": case "afttest-lock": case "afttest-unlock":
+                case "afttest-state": case "afttest-set": case "afttest-instant": case "afttest-copy": case "afttest-code": case "afttest-lock": case "afttest-unlock": case "afttest-openfill":
                     return KeysSettings.TestDir == null ? "error unknown command" : OnUi(() => AftTestCmd(cmd, arg));   // v2.16: developer tests only (test folder)
                 case "authtest-send": case "authtest-state": case "authtest-mirror-on": case "authtest-mirror": return OnUi(() => AuthTestCmd(cmd, arg));   // v2.11: developer tests only (test folder)   // v2.7: a sealed change from the phone, passed on by Hallow Remote
                 case "quit": new Thread(() => { Thread.Sleep(300); Dispatcher.BeginInvoke(new Action(Quit)); }) { IsBackground = true }.Start(); return "ok";

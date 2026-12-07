@@ -94,9 +94,11 @@ namespace HallowKeys
             var list = new ListBox { Background = Brushes.Transparent, BorderThickness = new Thickness(0), MaxHeight = 300 };
             foreach (var it in items)
             {
-                var row = new StackPanel { Margin = new Thickness(4, 3, 4, 3) };
-                row.Children.Add(new TextBlock { Text = it.Title, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Text") });
-                row.Children.Add(new TextBlock { Text = it.Username, Foreground = Muted, FontSize = 11.5 });
+                var row = new DockPanel { Margin = new Thickness(4, 3, 4, 3) };
+                var tile = Tile(it, 26); tile.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(tile, Dock.Left); row.Children.Add(tile);   // v2.32: the same icon as the main list
+                var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; row.Children.Add(tx);
+                tx.Children.Add(new TextBlock { Text = it.Title, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Text") });
+                tx.Children.Add(new TextBlock { Text = it.Username, Foreground = Muted, FontSize = 11.5 });
                 list.Items.Add(new ListBoxItem { Content = row, Tag = it });
             }
             list.SelectedIndex = 0; sp.Children.Add(list);

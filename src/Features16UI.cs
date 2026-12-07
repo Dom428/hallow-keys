@@ -32,7 +32,8 @@ namespace HallowKeys
             foreach (var f in ItemTypes.Ordered(it))
             {
                 if (string.IsNullOrEmpty(f.Value)) continue;
-                if (Passkeys.IsKeyField(it, f)) { PasskeyKeyRow(sp); continue; }   // v2.3: never shown or copied
+                if (Passkeys.IsKeyField(it, f)) { PasskeyKeyRow(sp); continue; }
+                if (MaskedRow(sp, it, f)) continue;   // v2.32: Masked address - Open in Hallow Email   // v2.3: never shown or copied
                 var label = string.IsNullOrEmpty(f.Label) ? ItemTypes.KindName[f.Kind] : f.Label;
                 if (it.Type == Codes225.Type && f.Key == "totp") label = "2FA code";   // v2.25: the code it makes, not its key
                 bool seed = ItemTypes.IsSeed(it, f);

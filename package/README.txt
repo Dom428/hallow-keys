@@ -9,6 +9,20 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.32 - LOGOS EVERYWHERE, 2FA CODES FILLED EVERYWHERE, MASKED EMAILS
+- Every autofill list shows the site's logo: the extension's suggestions and popup (now with "Search all logins"),
+  Hallow Browser's list (Hallow Browser 1.30), Quick search and the Authenticator. With Site icons on, each icon is also
+  kept on the login and synced, so your other PCs and your phone show it.
+- 2FA codes go in by themselves in many more places: six separate digit boxes, a 2FA step that appears in the same page
+  (a UGREEN NAS), a 2FA box in a frame of the same site. A code about to change waits for the next one. Settings >
+  Autofill and autosave > "Fill 2FA codes automatically" (off: a one-click "Fill 2FA code" instead). Never another
+  site's code, never on a public http page.
+- Your NAS, router or home server: its login matches only its exact address and port. On plain http the 2FA code goes
+  in only after you said "Allow on this local device" once.
+- "Open and fill" on a login's website opens the site and fills its sign-in page once.
+- Masked email addresses with Hallow Email 2.1: "Use a masked email" on sign-up forms; the login keeps the address.
+- Browser extension 1.11.0: reload it on your browser's extensions page after updating.
+
 WHAT'S NEW IN 2.31 - "NOT ON THIS SITE / APP" FROM YOUR PHONE
 - Hallow Keys now takes "Not on this site" and "Not on this app" marks made on your phone (Hallow Keys for
   Android) through the phone's outbox, into the same synced list as Hallow Browser's. The latest change wins, so

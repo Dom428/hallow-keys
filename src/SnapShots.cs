@@ -63,6 +63,7 @@ namespace HallowKeys
             if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "227") { new MainWindow(false, true).Snap227(null); return; }   // v2.27: Get a new Secret Key
             if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "229") { new MainWindow(false, true).Snap229(null); return; }   // v2.29: the Wallet
             if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "230") { new MainWindow(false, true).Snap230(null); return; }   // v2.30: "Not on this site" in a login's details
+            if (KeysSettings.TestDir != null && Environment.GetEnvironmentVariable("HALLOW_KEYS_TEST_SNAPONLY") == "232") { new MainWindow(false, true).Snap232(null); return; }   // v2.32: 2FA settings and local devices, Open and fill, a masked address   // v2.30: "Not on this site" in a login's details
             Action<MainWindow, string> save = (w, n) => Snap.Save(w, System.IO.Path.Combine(dir, n), 1060, 700);
             var w1 = new MainWindow(false, true); w1.snapVaultExists = true; w1.ShowLock(); save(w1, "lock.png");
             var w2 = new MainWindow(false, true); w2.snapVaultExists = false; w2.ShowLock(); save(w2, "create.png");

@@ -89,6 +89,7 @@ namespace HallowKeys
         [DataMember(EmitDefaultValue = false)] public string VaultId;          // v2.1: the vault it belongs to (null = Personal; see Vaults21.cs). Part of its content: a move is an edit
         [DataMember(EmitDefaultValue = false)] public bool InstantLogin;       // v2.16: Instant login allowed for this login (not written when off, so other items serialise as before)
         [DataMember(EmitDefaultValue = false)] public string TotpOnPhone;      // v2.11: when its 2FA key was MOVED to Hallow Authenticator on the phone (the key is no longer here)
+        [DataMember(EmitDefaultValue = false)] public SiteIconData SiteIcon;   // v2.32: the site's fetched icon (Icons232.cs) - not part of its content (not in the hash; the latest wins on sync)
         [OnDeserialized] void Fix(StreamingContext c)
         {
             if (Urls == null) Urls = new List<string>(); if (Files == null) Files = new List<Attachment>(); if (OldPasswords == null) OldPasswords = new List<string>();

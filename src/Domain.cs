@@ -20,7 +20,7 @@ namespace HallowKeys
             "com.ar", "com.co", "com.pe", "com.ve", "com.tr", "org.tr", "gov.tr", "com.pl", "net.pl", "org.pl", "co.il", "org.il", "ac.il", "com.ua", "co.th",
             "com.ph", "com.vn", "com.eg", "com.sa", "com.pk", "co.id", "or.id", "com.ng", "co.ke", "com.gr", "co.at", "or.at", "com.es", "com.pt",
             "github.io", "gitlab.io", "herokuapp.com", "azurewebsites.net", "cloudfront.net", "appspot.com", "blogspot.com", "netlify.app", "vercel.app",
-            "pages.dev", "workers.dev", "firebaseapp.com", "web.app", "s3.amazonaws.com", "duckdns.org", "ddns.net", "no-ip.org" };
+            "pages.dev", "workers.dev", "firebaseapp.com", "web.app", "s3.amazonaws.com", "duckdns.org", "ddns.net", "no-ip.org", "ug.link" };   // v2.32: ug.link - one UGREEN link name per NAS
 
         // "https://Accounts.Example.com:443/login" -> "accounts.example.com" (ASCII/punycode, lower case); null if it isn't a web address
         public static string HostOf(string url)
@@ -58,9 +58,10 @@ namespace HallowKeys
         {
             var s = Parse(savedUrl); var p = Parse(pageUrl);
             if (s == null || p == null) return false;
-            if (p.Scheme != "https" && s.Scheme == "https") return false;     // never send a https password to a http page
+            if (p.Scheme != "https" && s.Scheme == "https" && !(Lan232.IsPrivateHost(s.Host) && !savedUrl.Trim().Contains("://"))) return false;     // never send a https password to a http page (v2.32: a private address typed without http(s):// fits either)
             var sh = Ascii(s.Host); var ph = Ascii(p.Host);
             if (sh == null || ph == null) return false;
+            if (Lan232.IsLanHost(sh) || Lan232.IsLanHost(ph)) return Lan232.ExactMatch(savedUrl, pageUrl);   // v2.32: a device on your network - its exact host and port only
             bool sPort = HasExplicitPort(savedUrl), pPort = HasExplicitPort(pageUrl);
             if ((sPort || pPort) && s.Port != p.Port) return false;
             if (sh == ph) return true;
@@ -68,7 +69,7 @@ namespace HallowKeys
             System.Net.IPAddress ip; if (System.Net.IPAddress.TryParse(sh.Trim('[', ']'), out ip)) return false;   // IPs: exact only
             return sr != null && sr == pr && sr.Contains('.');
         }
-        static bool HasExplicitPort(string url)
+        public static bool HasExplicitPort(string url)
         {
             var s = url.Trim(); var i = s.IndexOf("://"); if (i >= 0) s = s.Substring(i + 3);
             var end = s.IndexOfAny(new[] { '/', '?', '#' }); if (end >= 0) s = s.Substring(0, end);

@@ -9,6 +9,10 @@
 // username box start with the site's passkeys from Hallow Keys.
 // v1.8 (Hallow Keys 2.16): what Hallow Keys turned off (Autofill and autosave) isn't offered; Instant login - after a fill that Hallow Keys
 // marked as allowed, the form is sent too, but only in the top page and only when the whole page has exactly one visible password box.
+// v1.11 (Hallow Keys 2.32): 2FA boxes found better - split boxes without maxlength (a row of 4-8 small boxes), "security code" / "6-digit
+// code" boxes, a 2FA step that appears without a new page (shown by CSS: the page is watched for that too); a 2FA box in a frame of the same
+// https site; a one-click "Fill the 2FA code" suggestion when Hallow Keys' "Fill 2FA codes automatically" is off; site icons / built-in logos
+// in the suggestions; "Use a masked email (Hallow Email)" under a sign-up form's email box; "Open and fill" from Hallow Keys.
 'use strict';
 (function () {
   if (window.__hallowKeysLoaded) return; window.__hallowKeysLoaded = true;
@@ -51,7 +55,7 @@
 
   // ---- logins: the visible password boxes, and for each the visible text/email box just before it in the same form
   function fields() {
-    const pw = [...document.querySelectorAll('input[type=password]')].filter(visible);
+    const pw = [...document.querySelectorAll('input[type=password]')].filter(p => visible(p) && p.maxLength !== 1 && !looksOtp(p));
     const all = [...document.querySelectorAll('input')];
     const pairs = pw.map(p => {
       const scope = p.form ? [...p.form.querySelectorAll('input')] : all;
@@ -60,7 +64,7 @@
       return { user: user, pass: p };
     });
     if (pairs.length === 0) {   // a "username first" page: just the user box
-      const u = all.find(c => userTypes.includes(typeOf(c)) && visible(c) && (/user|mail|login|account|ident/i.test((c.name || '') + ' ' + (c.id || '') + ' ' + (c.autocomplete || '')) || ac(c).includes('username')) && !idOnlyForm(c));
+      const u = all.find(c => userTypes.includes(typeOf(c)) && visible(c) && (/user|mail|login|account|ident/i.test((c.name || '') + ' ' + (c.id || '') + ' ' + (c.autocomplete || '')) || ac(c).includes('username')) && !idOnlyForm(c) && !looksOtp(c));   // v1.11: "login_code" is a 2FA box
       if (u) pairs.push({ user: u, pass: null });
     }
     return pairs;
@@ -69,17 +73,33 @@
   // an email box inside an address form isn't a "username first" page
   function idOnlyForm(c) { const f = c.form; if (!f) return false; return [...f.querySelectorAll('input,select,textarea')].filter(x => x !== c && visible(x) && idField(x)).length >= 2; }
 
-  // ---- 2FA code boxes (v1.3)
-  const otpRe = /one.?time|\botp|totp|2fa|mfa|two.?factor|verification.?code|verify.?code|auth\w*.?code|passcode|sms.?code|login.?code/i;
+  // ---- 2FA code boxes (v1.3; v1.11: split boxes without maxlength, "security code" / "6-digit code" boxes, never mistaken for a username)
+  const otpRe = /one.?time|\botp|totp|2fa|mfa|two.?factor|verification.?code|verify.?code|auth\w*.?code|passcode|sms.?code|login.?code|security.?code|digit.?code|\bcode\b|token|verif|authenticat|dynamic.?(code|password)|\u9a8c\u8bc1\u7801|\u52a8\u6001/i;
+  const notOtpRe = /captcha|promo|coupon|voucher|gift|zip|post.?code|postal|referr|invite|discount|country|area|phone|tel(ephone)?\b|card|cvc|cvv|search/i;
+  const numericish = i => /numeric|decimal/.test((i.getAttribute('inputmode') || '').toLowerCase()) || ['tel', 'number'].includes(typeOf(i)) || /\\d|\[0-9\]/.test(i.getAttribute('pattern') || '');
+  function looksOtp(i) {
+    if (!i || i.tagName !== 'INPUT') return false;
+    if (ac(i).includes('one-time-code')) return true;
+    const d = [i.name, i.id, i.placeholder, i.getAttribute('aria-label') || '', i.getAttribute('autocomplete') || '', i.getAttribute('data-testid') || ''].join(' ');
+    if (notOtpRe.test(d)) return false;
+    if (/one.?time|\botp|totp|2fa|mfa|two.?factor|verification.?code|verify.?code|auth\w*.?code|passcode|login.?code|security.?code|digit.?code/i.test(d)) return true;
+    return /\bcode\b|token|verif/i.test(d) && (numericish(i) || (i.maxLength >= 4 && i.maxLength <= 8));
+  }
+  HK.looksOtp = looksOtp;
+  const smallBox = i => { const r = i.getBoundingClientRect(); return r.width > 0 && r.width <= 72; };
   function otpFields() {
     const login = new Set(); for (const f of fields()) { if (f.user) login.add(f.user); }
-    const vis = [...document.querySelectorAll('input')].filter(i => ['text', 'tel', 'number', ''].includes(typeOf(i)) && !login.has(i) && !cardField(i) && visible(i));
-    const one = vis.find(i => ac(i).includes('one-time-code') && i.maxLength !== 1);
+    const cards = [...document.querySelectorAll('input')].some(x => visible(x) && cardField(x) === 'number');   // "security code" is a card's only next to a card number
+    const vis = [...document.querySelectorAll('input')].filter(i => ['text', 'tel', 'number', 'password', ''].includes(typeOf(i)) && !login.has(i) && !(cards && cardField(i)) && visible(i));
+    const one = vis.find(i => ac(i).includes('one-time-code') && i.maxLength !== 1 && !smallBox(i) && typeOf(i) !== 'password');
     if (one) return [one];
-    const groups = new Map();
-    for (const i of vis.filter(x => x.maxLength === 1)) { const k = i.form || (i.parentElement && i.parentElement.parentElement) || document.body; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); }
+    const groups = new Map();   // split boxes: 4-8 single-digit boxes side by side (maxlength 1, or small boxes in a row)
+    for (const i of vis.filter(x => x.maxLength === 1 || (x.maxLength < 0 || x.maxLength > 1) && smallBox(x) && (numericish(x) || looksOtp(x) || ac(x).includes('one-time-code')))) {
+      const k = i.parentElement && i.parentElement.children.length >= 4 && [...i.parentElement.children].filter(c => c.tagName === 'INPUT').length >= 4 ? i.parentElement : (i.parentElement && i.parentElement.parentElement) || i.form || document.body;
+      if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i);
+    }
     for (const g of groups.values()) if (g.length >= 4 && g.length <= 8) return g;
-    const named = vis.find(i => i.maxLength !== 1 && otpRe.test([i.name, i.id, i.placeholder, i.getAttribute('aria-label') || '', i.getAttribute('autocomplete') || ''].join(' ')));
+    const named = vis.find(i => i.maxLength !== 1 && typeOf(i) !== 'password' && looksOtp(i));
     return named ? [named] : [];
   }
   HK.otpFields = otpFields;
@@ -179,7 +199,7 @@
   const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
   function fillTotp(code) {
-    if (!sameOriginAsTop() || !code) return 0;
+    if (!(sameOriginAsTop() || secure()) || !code) return 0;   // v1.11: a frame of the same https site too (the extension checked which)
     const boxes = otpFields(); if (!boxes.length) return 0;
     if (boxes.length === 1) { setValue(boxes[0], code); return 1; }
     for (let i = 0; i < boxes.length && i < code.length; i++) setValue(boxes[i], code[i]);
@@ -278,7 +298,7 @@
   if (api && api.runtime.onMessage) {
     api.runtime.onMessage.addListener((m, sender, send2) => {
       if (!m || typeof m.type !== 'string' || !m.type.startsWith('hk-fill') || sender.id !== api.runtime.id) return false;
-      if (m.origin !== location.origin || !sameOriginAsTop()) return false;
+      if (m.origin !== location.origin || !(sameOriginAsTop() || (m.type === 'hk-fill-totp' && secure()))) return false;   // v1.11: 2FA codes also in a same-site https frame
       let r = { filled: 0 };
       if (m.type === 'hk-fill-totp') { r = { filled: fillTotp(m.totp) }; m.totp = null; }
       else if (m.type === 'hk-fill') { r = fill(m.username, m.password, m.totp, m.submit === true); m.password = null; m.totp = null; }
@@ -345,7 +365,9 @@
   HK.kindOf = kindOf;
   const css = ':host{all:initial}.box{position:absolute;min-width:240px;max-width:380px;background:#211b2a;border:1px solid #3a3248;border-radius:9px;padding:4px;box-shadow:0 6px 24px rgba(0,0,0,.45);font:13px "Segoe UI",system-ui,sans-serif;color:#ece8f4;z-index:2147483647}' +
     '.row{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer}.row.on,.row:hover{background:#3a2f4a}.row b{display:block;font-weight:600}.row small{display:block;color:#8f88a0;font-size:11px}' +
-    '.k{color:#f07820;font-size:13px}.head{padding:4px 8px 2px;color:#8f88a0;font-size:11px;letter-spacing:.3px}';
+    '.k{color:#f07820;font-size:13px}.head{padding:4px 8px 2px;color:#8f88a0;font-size:11px;letter-spacing:.3px}' +
+    '.ic{flex:none;width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px "Segoe UI",system-ui,sans-serif;overflow:hidden}.ic img{width:20px;height:20px;display:block}' +
+    '.mk{margin-top:2px;border-top:1px solid #3a3248;padding-top:6px}';
   function ensureHost() {
     if (UI.host && UI.host.isConnected) return;
     UI.host = document.createElement('hallow-keys-suggest'); UI.root = UI.host.attachShadow({ mode: 'closed' });
@@ -367,7 +389,9 @@
     if (head) { const h = document.createElement('div'); h.className = 'head'; h.textContent = head; UI.box.appendChild(h); }
     rows.forEach((r, i) => {
       const d = document.createElement('div'); d.className = 'row' + (i === 0 ? ' on' : ''); d.setAttribute('data-hk', r.hk || 'row-' + i);
-      const k = document.createElement('span'); k.className = 'k'; k.textContent = r.icon || '\u{1F511}'; d.appendChild(k);
+      if (r.tile) d.appendChild(tileOf(r.tile));   // v1.11: the site's icon / built-in logo, else a coloured letter
+      else { const k = document.createElement('span'); k.className = 'k'; k.textContent = r.icon || '\u{1F511}'; d.appendChild(k); }
+      if (r.cls) d.classList.add(r.cls);
       const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = r.title; t.appendChild(b);
       if (r.sub) { const s = document.createElement('small'); s.textContent = r.sub; t.appendChild(s); }
       d.appendChild(t);
@@ -376,6 +400,16 @@
     });
     place();
   }
+  // v1.11: a row's picture - Hallow Keys' icon (a data:image/png URI it sent) or a letter tile in a colour from the site's name
+  const TILE = ['#C8414B', '#D9822B', '#C9A227', '#3FA34D', '#2E9E8F', '#2F80C8', '#5B5FC7', '#8E4EC6', '#C2408F', '#7A6A58'];
+  function tileOf(t) {
+    const s = document.createElement('span'); s.className = 'ic';
+    if (typeof t.img === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(t.img) && t.img.length <= 12000) { const im = document.createElement('img'); im.alt = ''; im.src = t.img; s.appendChild(im); s.setAttribute('data-hk-icon', t.kind === 'logo' ? 'logo' : 'site'); return s; }
+    const key = String(t.site || t.title || '?').toLowerCase(); let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    s.style.background = TILE[h % TILE.length]; s.textContent = (String(t.title || t.site || '?').trim().match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase(); s.setAttribute('data-hk-icon', 'letter');
+    return s;
+  }
+  HK.tileOf = tileOf;
   function highlight(i) { if (!UI.box) return; UI.sel = i; [...UI.box.querySelectorAll('.row')].forEach((d, j) => d.classList.toggle('on', j === i)); }
   async function pick(i) {
     const r = UI.rows[i]; if (!r) return;
@@ -388,7 +422,7 @@
     if (!UI.inline && !force) return;
     if ((kind === 'card' || kind === 'identity') && !secure()) return;
     const my = ++UI.seq; UI.field = field; UI.kind = kind;
-    const r = await send({ type: 'inline-match', kind: kind === 'otp' ? 'login' : kind });
+    const r = await send({ type: 'inline-match', kind: kind === 'otp' ? 'login' : kind, otp: kind === 'otp' });
     if (my !== UI.seq || document.activeElement !== field && !force) return;
     UI.field = field; UI.kind = kind;
     if (!r || r.running === false) { if (force) render(null, [{ title: (r && r.msg) || 'Hallow Keys isn\'t running', sub: null }]); else close(); return; }
@@ -399,7 +433,7 @@
     const rows = [];
     if (kind === 'otp') {
       items = items.filter(it => it.totp);
-      items.forEach(it => rows.push({ title: it.title, sub: (it.username ? it.username + ' - ' : '') + '2FA code', action: async () => { close(); await send({ type: 'inline-totp', id: it.id }); } }));
+      items.forEach(it => rows.push({ title: it.title, sub: (it.username ? it.username + ' - ' : '') + '2FA code', tile: { img: it.icon, kind: it.iconKind, site: it.site, title: it.title }, action: async () => { close(); await send({ type: 'inline-totp', id: it.id }); } }));
       if (!rows.length) { if (force) render(null, [{ title: 'No 2FA codes for this site', sub: 'Add the 2FA key to the login in Hallow Keys' }]); else close(); return; }
       render('Hallow Keys - 2FA code', rows); return;
     }
@@ -411,7 +445,8 @@
         if (pr && pr.ok) (pr.items || []).forEach((it, i) => rows.push({ hk: 'passkey-' + i, icon: '\u{1F464}', title: it.userName || it.displayName || it.title, sub: 'Passkey - ' + it.title, action: async () => { close(); await PK.pick(it.id); } }));
       }
       if (r.remembered) items = items.slice().sort((a, b) => (b.id === r.remembered) - (a.id === r.remembered));
-      items.forEach(it => rows.push({ title: it.title, sub: (it.id === r.remembered ? 'Continue as ' : '') + (it.username || ''), action: async () => { close(); await send({ type: 'inline-fill', id: it.id }); } }));
+      items.forEach(it => rows.push({ title: it.title, sub: (it.id === r.remembered ? 'Continue as ' : '') + (it.username || ''), tile: { img: it.icon, kind: it.iconKind, site: it.site, title: it.title }, action: async () => { close(); await send({ type: 'inline-fill', id: it.id }); } }));
+      if (signupEmail(field)) rows.push(maskedRow(field));   // v1.11: a sign-up form's email box
       if (!rows.length) { if (force) render(null, [{ title: 'No logins for this site', sub: null }]); else close(); return; }
       render(rows.some(x => x.hk) ? 'Hallow Keys - passkeys and logins' : 'Hallow Keys', rows); return;
     }
@@ -430,6 +465,26 @@
     render('Hallow Keys - addresses', rows);
   }
   HK.open = open;
+  // ---- v1.11 masked addresses: under a sign-up form's email box (a "new password" box, or two password boxes, in the same form), top page only
+  function signupEmail(el) {
+    if (!el || el.tagName !== 'INPUT' || window.top !== window || typeOf(el) === 'password') return false;
+    if (!(typeOf(el) === 'email' || ac(el).includes('email') || ac(el).includes('username') || /e.?mail/.test(desc(el)))) return false;
+    const scope = el.form || document;
+    const pws = [...scope.querySelectorAll('input[type=password]')].filter(visible);
+    return pws.some(p => ac(p).includes('new-password') || /\bnew|confirm|repeat|retype|again|create|choose/.test(desc(p))) || pws.length >= 2 || /sign.?up|register|create.?account|join/i.test((el.form && (el.form.id + ' ' + el.form.className + ' ' + (el.form.getAttribute('action') || ''))) || '');
+  }
+  HK.signupEmail = signupEmail;
+  function maskedRow(field) {
+    return { title: 'Use a masked email (Hallow Email)', sub: 'Hallow Email asks you first, then makes a new address for this site', icon: '\u2709', cls: 'mk', hk: 'masked', action: async () => {
+      UI.field = field; render('Hallow Keys - masked email', [{ title: 'Waiting for Hallow Email...', sub: 'Answer its question there (up to 90 seconds)', icon: '\u2709' }]);
+      const my = UI.seq;
+      const r = await send({ type: 'inline-masked' });
+      if (my !== UI.seq && UI.field !== field) return;
+      if (r && r.ok && r.address) { setValue(field, r.address); close(); return; }
+      UI.field = field; render('Hallow Keys - masked email', [{ title: (r && r.msg) || 'Hallow Email didn\'t answer', sub: null, icon: '\u2709' }]);
+    } };
+  }
+  HK.maskedRow = maskedRow;
 
   // the key icon in password, 2FA and card number boxes: a click (a real one, not a script's) opens the same list
   function addIcon(p, otp) {
@@ -449,19 +504,30 @@
       p.focus(); open(p, true);
     });
   }
-  let otpAsked = null;
+  let otpAsked = null, loginAsked = null;
   function scan() {
-    if (!sameOriginAsTop()) return;
-    document.querySelectorAll('input[type=password]').forEach(p => { if (visible(p)) addIcon(p); });
+    const top = sameOriginAsTop();
+    if (!top && !secure()) return;   // v1.11: a frame of another origin: only 2FA boxes, only https (the extension checks it's the same site)
+    if (top) document.querySelectorAll('input[type=password]').forEach(p => { if (visible(p) && p.maxLength !== 1) addIcon(p); });
     const o = otpFields();
     if (o.length) {
       addIcon(o[o.length - 1], true);
       // v1.5: a 2FA box appeared - if you just filled a login with a 2FA key on this site, the extension fills the code
-      const key = location.href + '|' + o.length; if (otpAsked !== key) { otpAsked = key; send({ type: 'otp-ready' }); }
+      const key = location.href + '|' + o.length; if (otpAsked !== key) { otpAsked = key; send({ type: 'otp-ready' }).then(r => { if (r && r.suggest) suggestCode(o, r.id); }); }
     }
+    if (!top) return;
+    // v1.11: "Open and fill" in Hallow Keys - the first sign-in page of that site (the top page only)
+    if (window.top === window && fields().some(f => f.pass)) { const k = location.href; if (loginAsked !== k) { loginAsked = k; send({ type: 'login-ready' }); } }
     if (secure()) { const c = cardForm(); if (c) addIcon(c.number[0]); }
   }
   HK.scan = scan;
+  // v1.11: "Fill 2FA codes automatically" is off in Hallow Keys - one click fills it
+  function suggestCode(boxes, id) {
+    const f = boxes[0]; if (!f || !f.isConnected || !visible(f) || typeof id !== 'string') return;
+    UI.field = f; UI.kind = 'otp'; ++UI.seq;
+    render('Hallow Keys - 2FA code', [{ title: 'Fill the 2FA code', sub: 'Your login was just filled - click to fill its 2FA code too', action: async () => { close(); await send({ type: 'inline-totp', id: id }); } }]);
+  }
+  HK.suggestCode = suggestCode;
 
   // saving: when a form with a password is sent, offer to save it (the popup asks - nothing is saved without your OK).
   // v1.5: sign-up and change-password forms (a "new password" box, or a password typed twice) offer the new password.
@@ -515,7 +581,12 @@
       else if (e.key === 'Tab') close();
     }, true);
     window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
-    scan(); let pend = 0; new MutationObserver(() => { if (!pend) pend = setTimeout(() => { pend = 0; scan(); }, 250); }).observe(document.documentElement, { childList: true, subtree: true });
+    scan(); let pend = 0; new MutationObserver(() => { if (!pend) pend = setTimeout(() => { pend = 0; scan(); }, 250); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'aria-hidden', 'type'] });   // v1.11: a 2FA step shown by CSS (no new page) too
+  } else if (api && secure()) {
+    // v1.11: a frame of another origin on an https page: only its 2FA box (the extension answers only for a frame of the same site)
+    document.addEventListener('focusin', e => { if (!e.isTrusted) return; const t = e.target; if (t && t.tagName === 'INPUT' && t !== UI.field && otpFields().includes(t)) { close(); open(t, false); } }, true);
+    document.addEventListener('focusout', e => { if (!e.isTrusted || e.target !== UI.field) return; setTimeout(() => { if (UI.field && document.activeElement !== UI.field) close(); }, 150); }, true);
+    scan(); let pend = 0; new MutationObserver(() => { if (!pend) pend = setTimeout(() => { pend = 0; scan(); }, 250); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'aria-hidden', 'type'] });
   }
   if (window.__hallowKeysTest) window.__hallowKeysTest(HK);
 })();

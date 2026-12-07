@@ -308,6 +308,7 @@ namespace HallowKeys
             known = e != null; fresh = e != null && DateTime.UtcNow.Ticks - e.Time < SiteIcons.RefreshAfter.Ticks;
             return e == null ? null : e.Png;
         }
+        public bool TryGet(string host, out byte[] png, out long ticksUtc) { Entry e; lock (map) map.TryGetValue(Name(host), out e); png = e == null ? null : e.Png; ticksUtc = e == null ? 0 : e.Time; return e != null; }   // v2.32
         public void Put(string host, byte[] png, DateTime utc) { lock (map) map[Name(host)] = new Entry { Time = utc.Ticks, Png = png }; }
         // keeps only these sites (logins deleted or changed since)
         public void Keep(IEnumerable<string> hosts) { var names = new HashSet<string>(hosts.Select(Name)); lock (map) foreach (var k in map.Keys.ToList()) if (!names.Contains(k)) map.Remove(k); }

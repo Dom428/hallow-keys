@@ -92,7 +92,7 @@ namespace HallowKeys
         // the item's content hash - the same on every PC (dates are compared in UTC, whatever the time zone)
         public static string ItemHash(Item it)
         {
-            var s = it.Sync; it.Sync = null;
+            var s = it.Sync; it.Sync = null; var si = it.SiteIcon; it.SiteIcon = null;   // v2.32: the icon isn't content either
             try
             {
                 string json;
@@ -100,7 +100,7 @@ namespace HallowKeys
                 json = dateOffset.Replace(json, "\\/Date($1)\\/");
                 using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(json)), 0, 16).Replace("-", "").ToLowerInvariant();
             }
-            finally { it.Sync = s; }
+            finally { it.Sync = s; it.SiteIcon = si; }
         }
 
         // brings every item's revision up to date: new items, edited items (content changed since last time), items deleted for good (tombstones)
@@ -164,6 +164,7 @@ namespace HallowKeys
                 Item l, r; Tombstone lt, rt; L.TryGetValue(id, out l); R.TryGetValue(id, out r); LT.TryGetValue(id, out lt); RT.TryGetValue(id, out rt);
                 var tomb = MergeTombs(lt, rt);
                 var item = MergeItems(l, r, devName, copies, rep);
+                Icons232.MergeOnto(item, l, r);   // v2.32: the latest icon, whichever copy's content won
                 Resolve(id, ref item, ref tomb, rep);
                 if (item != null) { outItems[id] = item; outOrder.Add(id); }
                 if (tomb != null) outTombs[id] = tomb;
@@ -279,6 +280,7 @@ namespace HallowKeys
             sb.Append(Shared224.Digest(d));      // v2.24 (nothing added for vaults without the shared lists)
             sb.Append(FolderStyles.Digest(d));   // v2.28 (nothing added for vaults without folder colours)
             sb.Append(NotHere230.Digest(d));     // v2.30 (nothing added for vaults without "Not on this site" marks)
+            sb.Append(Icons232.Digest(d));       // v2.32 (nothing added for vaults without stored site icons)
             if (d.RetiredSecretKeys != null && d.RetiredSecretKeys.Count > 0) sb.Append("|r").Append(string.Join(",", d.RetiredSecretKeys.OrderBy(x => x, StringComparer.Ordinal)));   // v2.27
             return sb.ToString();
         }

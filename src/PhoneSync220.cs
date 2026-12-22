@@ -28,6 +28,7 @@
 // "notsite" ({"on": true / false}) changes the vault's shared "Not a website" list (Phone224.cs). Older PCs refuse all of these with a
 // reason (an unknown kind, op or field) - nothing is half applied - and the phone checks the vault's Pcs list before it offers them.
 // 2.31: "nothere" ({"site", "on", "t", "dev"}) - "Not on this site / app" for one login and one site or app (Phone231.cs, PhoneLevel 5).
+// 2.33: "folderstyle" ({"name", "color", "icon"}) - a folder's colour and icon; "order" on an edit - your own fields' order (Phone233.cs, PhoneLevel 6).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -133,7 +134,7 @@ namespace HallowKeys
         }
 
         // ---- checking the fields of a change (null = fine)
-        static readonly string[] Keys = { "title", "folder", "vault", "fav", "tags", "user", "pw", "urls", "totp", "notes", "cardHolder", "cardNumber", "expiry", "cvc", "pin", "name", "email", "phone", "address", "city", "postCode", "country", "fields", "photos" };   // v2.29: "photos" (Wallet229.cs)
+        static readonly string[] Keys = { "title", "folder", "vault", "fav", "tags", "user", "pw", "urls", "totp", "notes", "cardHolder", "cardNumber", "expiry", "cvc", "pin", "name", "email", "phone", "address", "city", "postCode", "country", "fields", "photos", "order" };   // v2.29: "photos" (Wallet229.cs); v2.33: "order" (Phone233.cs)
         static readonly string[] Multi = { "notes", "address" };
         public static string Check(Record r, VaultData d, Item cur)
         {
@@ -146,6 +147,7 @@ namespace HallowKeys
                 return cur == null ? "That item isn't on your PCs (any more)." : null;
             }
             if (r.Op == NotHere231.Op) return NotHere231.Check(r, d, cur);   // v2.31: "Not on this site / app" from the phone (Phone231.cs)
+            if (r.Op == Phone233.FolderOp) return Phone233.CheckFolder(r);   // v2.33: a folder's colour and icon from the phone (Phone233.cs)
             if (r.Op != "add" && r.Op != "edit") return "Unknown change \"" + r.Op + "\".";
             var it = r.Item; if (it == null) return "The change has no item.";
             var type = r.Op == "add" ? r.Type : cur != null ? cur.Type : r.Type;
@@ -157,6 +159,7 @@ namespace HallowKeys
             foreach (var k in it.Keys)
             {
                 if (k == "urls" || k == "fields" || k == "fav" || k == "tags" || k == "photos") continue;
+                if (k == "order") { var oe = Phone233.CheckOrder(it[k], r.Op); if (oe != null) return oe; continue; }   // v2.33
                 if (!(it[k] is string)) return "\"" + k + "\" isn't text.";
                 var v = (string)it[k]; int max = k == "notes" ? 100000 : k == "title" ? 300 : k == "folder" ? 200 : 4000;
                 if (v.Length > max) return "\"" + k + "\" is too long.";
@@ -352,6 +355,7 @@ namespace HallowKeys
                         if (ItemTypes.IsHidden(cf) && cf.Value.Length > 0) { cf.Old.Insert(0, cf.Value); cf.OldDates.Insert(0, when.ToString("o")); while (cf.Old.Count > 10) { cf.Old.RemoveAt(10); if (cf.OldDates.Count > 10) cf.OldDates.RemoveAt(10); } }
                         cf.Value = val;
                     }
+                if (has("order")) Phone233.ApplyOrder(p, ((ArrayList)it["order"]).Cast<string>());   // v2.33: your own fields in the phone's order
                 if (has("photos")) Wallet.PutPhotos(p, (ArrayList)it["photos"]);   // v2.29: the Wallet's card photos
                 if (r.Op == "add" && p.Type == "passkey") PasskeyInto(p, it);   // v2.22
                 p.Updated = when;
@@ -493,6 +497,15 @@ namespace HallowKeys
             if (r.When > nowUtc.AddMinutes(10)) return "wait";
             var cur = d.Items.Concat(d.Trash).FirstOrDefault(i => i.Id == r.Id);
             var tomb = d.Tombstones.FirstOrDefault(t => t.Id == r.Id);
+            if (r.Op == Phone233.FolderOp)   // v2.33: a folder's look - about no item: checked, then merged into the vault's list (the latest wins)
+            {
+                var fe = Check(r, d, null);
+                if (fe != null) { Refuse(d, phone, r.Seq, fe); res.Refused++; if (Quarantine(r.File, r.Raw, r.InOutbox, r.Dev, "refused: " + fe)) res.Quarantined++; return "refused"; }
+                var fl = Phone233.ApplyFolder(d, r);
+                if (fl != null) Log(d, r.When.ToLocalTime(), fl);
+                res.Applied++; phone.Count++; phone.Applied = nowUtc.Ticks;
+                return "ok";
+            }
             if (r.Op != "add" && cur == null && tomb == null)
             {
                 // the phone saw an item this PC hasn't got yet (made on another PC): wait for sync to bring it

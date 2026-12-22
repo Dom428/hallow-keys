@@ -52,7 +52,7 @@ namespace HallowKeys
 
     public static class Shared224
     {
-        public const int PhoneLevel = 5;           // 1 = 2.22 / 2.23 (passkey adds only, never written down); 2 = 2.24; 3 = 2.25 (2FA codes on their own); 4 = 2.29 (the Wallet: its cards and their photos); 5 = 2.31 ("Not on this site / app" marks - Phone231.cs)
+        public const int PhoneLevel = 6;           // 1 = 2.22 / 2.23 (passkey adds only, never written down); 2 = 2.24; 3 = 2.25 (2FA codes on their own); 4 = 2.29 (the Wallet: its cards and their photos); 5 = 2.31 ("Not on this site / app" marks - Phone231.cs); 6 = 2.33 (folder colours / icons and your fields' order - Phone233.cs)
         public const int MaxMarks = 5000, MaxSites = 200, MaxOrigins = 64, MaxPcs = 20;
         public const string HintPrefix = "site:";
 

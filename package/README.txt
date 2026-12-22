@@ -9,6 +9,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.33 - FOLDER LOOKS AND FIELD ORDER FROM YOUR PHONE
+- With Hallow Keys for Android 1.22 your phone can give a folder a colour and an icon (the same ones as here) and put
+  your own fields on an item in another order. They reach this PC through your sync folder like every other change
+  from the phone, are checked first, and show in Activity. A newer change made on a PC wins over an older one from the
+  phone. Hallow Keys 2.32 and older can't take them, so your phone only offers them once your PCs have 2.33.
+
 WHAT'S NEW IN 2.32 - LOGOS EVERYWHERE, 2FA CODES FILLED EVERYWHERE, MASKED EMAILS
 - Every autofill list shows the site's logo: the extension's suggestions and popup (now with "Search all logins"),
   Hallow Browser's list (Hallow Browser 1.30), Quick search and the Authenticator. With Site icons on, each icon is also

@@ -140,7 +140,7 @@ namespace HallowKeys
             }
             // Apply / Skip / Not a website
             var right = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, MinWidth = 112 }; Grid.SetColumn(right, 2); g.Children.Add(right);
-            var tick = new CheckBox { Content = "Apply", Style = St("Tick"), IsChecked = r.On && !r.Skipped, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Add this website when you click Apply all" };
+            var tick = new SwitchBox { Content = "Apply", Style = St("Tick"), IsChecked = r.On && !r.Skipped, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Add this website when you click Apply all" };
             var tickRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 4), Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
             var tickText = new TextBlock { Text = "Apply", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
             tickRow.Children.Add(tick); tickRow.Children.Add(tickText);

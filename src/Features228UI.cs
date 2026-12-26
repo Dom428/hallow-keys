@@ -197,7 +197,7 @@ namespace HallowKeys
                 var prop = p; var box = new StackPanel();
                 var ik = prop.Items.Select(i => ItemKey(prop, i)).ToList(); int n = ik.Count(k => !orgOff.Contains(k));
                 var hr = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-                var head = new CheckBox { Style = St("Tick"), IsChecked = n == ik.Count ? true : n == 0 ? false : (bool?)null, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick or untick all of this folder" };
+                var head = new SwitchBox { Style = St("Tick"), IsChecked = n == ik.Count ? true : n == 0 ? false : (bool?)null, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick or untick all of this folder" };
                 head.Click += (s, e) => { if (n == ik.Count) foreach (var k in ik) orgOff.Add(k); else foreach (var k in ik) orgOff.Remove(k); ShowMain(); };
                 hr.Children.Add(head);
                 var selAll = new Button { Style = St("Ghost"), Padding = new Thickness(8, 4, 8, 4), VerticalAlignment = VerticalAlignment.Center, Content = new TextBlock { Text = n == ik.Count ? "Deselect all" : "Select all", FontSize = 12 } };
@@ -237,7 +237,7 @@ namespace HallowKeys
             sp.Children.Add(Section("Leave the rest", "box-archive", rest.Count + " item" + (rest.Count == 1 ? "" : "s") + " no folder fits for sure. They stay as they are - or pick a folder for some (tick several to move them together). Nothing moves until you apply."));
             var box = new StackPanel();
             var top = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var all = new CheckBox { Style = St("Tick"), IsChecked = restPicked.Count == 0 ? false : restPicked.Count == rest.Count ? true : (bool?)null, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick or untick them all" };
+            var all = new SwitchBox { Style = St("Tick"), IsChecked = restPicked.Count == 0 ? false : restPicked.Count == rest.Count ? true : (bool?)null, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick or untick them all" };
             all.Click += (s, e) => { if (restPicked.Count == rest.Count) restPicked.Clear(); else foreach (var i in rest) restPicked.Add(i.Id); ShowMain(); };
             top.Children.Add(all);
             var move = new Button { Style = St("Btn"), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), IsEnabled = restPicked.Count > 0, Tag = "rest-move",
@@ -250,7 +250,7 @@ namespace HallowKeys
             foreach (var it in restAll ? rest : rest.Take(RestShown))
             {
                 var item = it; var row = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
-                var t = new CheckBox { Style = St("Tick"), IsChecked = restPicked.Contains(item.Id), VerticalAlignment = VerticalAlignment.Center };
+                var t = new SwitchBox { Style = St("Tick"), IsChecked = restPicked.Contains(item.Id), VerticalAlignment = VerticalAlignment.Center };
                 t.Click += (s, e) => { if (!restPicked.Remove(item.Id)) restPicked.Add(item.Id); ShowMain(); };
                 row.Children.Add(t);
                 string f; orgAssign.TryGetValue(item.Id, out f);

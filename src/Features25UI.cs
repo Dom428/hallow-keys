@@ -35,9 +35,9 @@ namespace HallowKeys
             var cb = cardBox; cb.TextChanged += (s, e) => { string why; var c = Members.Parse(cb.Text, out why); fp.Text = c == null ? (cb.Text.Trim().Length == 0 ? "" : why) : "For " + c.Name + " - fingerprint " + c.Fingerprint + " (it must match theirs)"; fp.Foreground = c == null ? B("#F0BE5A") : B("#6ED28C"); };
             sp.Children.Add(new TextBlock { Text = "2. The vaults it holds (as they are today):", Margin = new Thickness(0, 12, 0, 4) });
             picks = new List<CheckBox>();
-            foreach (var v in VisibleVaults()) { var c = new CheckBox { Content = new TextBlock { Text = v.Name + "  (" + vault.Data.Items.Count(i => Vaults.IdOf(vault.Data, i) == v.Id) + " items)" }, Tag = v.Id, Style = St("Switch"), IsChecked = v.Id == Vaults.PersonalId, Margin = new Thickness(0, 2, 0, 2) }; picks.Add(c); sp.Children.Add(c); }
+            foreach (var v in VisibleVaults()) { var c = new SwitchBox { Content = new TextBlock { Text = v.Name + "  (" + vault.Data.Items.Count(i => Vaults.IdOf(vault.Data, i) == v.Id) + " items)" }, Tag = v.Id, Style = St("Switch"), IsChecked = v.Id == Vaults.PersonalId, Margin = new Thickness(0, 2, 0, 2) }; picks.Add(c); sp.Children.Add(c); }
             sp.Children.Add(new TextBlock { Text = "3. Extra lock (recommended):", Margin = new Thickness(0, 12, 0, 4) });
-            needCode = new CheckBox { Content = new TextBlock { Text = "Also needs my recovery code - the package can't be opened with their Hallow Keys alone", TextWrapping = TextWrapping.Wrap }, Style = St("Switch"), IsChecked = true }; sp.Children.Add(needCode);
+            needCode = new SwitchBox { Content = new TextBlock { Text = "Also needs my recovery code - the package can't be opened with their Hallow Keys alone", TextWrapping = TextWrapping.Wrap }, Style = St("Switch"), IsChecked = true }; sp.Children.Add(needCode);
             codeBox = new PasswordBox { Style = St("Pwd"), Margin = new Thickness(0, 6, 0, 0), ToolTip = "Your recovery code (from your recovery sheet / Emergency Kit) - checked against your vault" }; sp.Children.Add(codeBox);
             var nc = needCode; var cbx = codeBox; nc.Click += (s, e) => cbx.IsEnabled = nc.IsChecked == true;
             sp.Children.Add(new TextBlock { Text = "Your recovery code (checked against your vault, never stored)", Foreground = Muted, FontSize = 11.5 });

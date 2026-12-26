@@ -8,7 +8,7 @@ $out = Join-Path $PSScriptRoot 'HallowKeys.exe'
 # "last resort, allowed" is KeysGuard.Refuse: a test build started without its test folder, before there is any window or theme)
 $mb = @(Select-String -Path "$src\*.cs" -Pattern 'MessageBox\.Show' | Where-Object { $_.Line -notmatch '// last resort, allowed' })
 if ($mb.Count) { $mb | ForEach-Object { "$($_.Filename):$($_.LineNumber): MessageBox.Show - use Dlg.Confirm / Dlg.Info instead" }; throw "Build stopped: MessageBox.Show in src" }
-$refs = "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$fw\System.Xaml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll",
+$refs = "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$wpf\UIAutomationProvider.dll", "$wpf\UIAutomationTypes.dll", "$fw\System.Xaml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll",
     "$fw\System.Runtime.Serialization.dll", "$fw\System.Core.dll", "$fw\System.IO.Compression.dll", "$fw\System.IO.Compression.FileSystem.dll", "$fw\System.Web.Extensions.dll",
     "$fw\System.Xml.dll", "$fw\System.Security.dll", "$fw\System.Numerics.dll", "$fw\System.Runtime.dll", "$fw\System.Runtime.WindowsRuntime.dll", "$fw\Microsoft.VisualBasic.dll", "$wpf\ReachFramework.dll", "$wpf\System.Printing.dll",
     "$wm\Windows.Foundation.winmd", "$wm\Windows.Security.winmd"

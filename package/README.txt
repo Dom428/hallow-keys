@@ -9,6 +9,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.34
+- Switches, tabs and option buttons work for screen readers and other accessibility tools (before, they only looked switched: nothing was saved).
+
 WHAT'S NEW IN 2.33 - FOLDER LOOKS AND FIELD ORDER FROM YOUR PHONE
 - With Hallow Keys for Android 1.22 your phone can give a folder a colour and an icon (the same ones as here) and put
   your own fields on an item in another order. They reach this PC through your sync folder like every other change

@@ -83,7 +83,7 @@ namespace HallowKeys
             foreach (var o in new[] { new[] { Look.Follow, "Follow Hallow" }, new[] { Look.Light, "Light" }, new[] { Look.Dark, "Dark" } })
             {
                 var key = o[0];
-                var b = new ToggleButton { Content = o[1], Style = St("Chip"), IsChecked = key == cur, Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 4, 12, 4) };
+                var b = new SwitchToggle { Content = o[1], Style = St("Chip"), IsChecked = key == cur, Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(12, 4, 12, 4) };
                 b.Click += (s, e) => { S.Look = key; S.Save(); ApplyAccent(); if (view == "settings" && !Snap.On) ShowMain(); };
                 row.Children.Add(b);
             }

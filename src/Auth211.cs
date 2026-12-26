@@ -254,15 +254,15 @@ namespace HallowKeys
             var root = new DockPanel { Margin = new Thickness(20, 16, 20, 16) }; w.Content = root;
             var head = new StackPanel(); DockPanel.SetDock(head, Dock.Top); root.Children.Add(head);
             head.Children.Add(new TextBlock { Text = "Pick the logins whose 2FA codes go to Hallow Authenticator on your phone:", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
-            var mv = new RadioButton { Content = new TextBlock { Text = "Move (recommended): after your phone confirms it has them, the 2FA keys are taken out of Hallow Keys. Keys stops filling those codes and shows \"on your phone\". Your password and code are then on different devices.", TextWrapping = TextWrapping.Wrap }, IsChecked = true, Margin = new Thickness(0, 2, 0, 4), Foreground = (Brush)FindResource("Text") };
-            var cp = new RadioButton { Content = new TextBlock { Text = "Copy: the phone gets them and Hallow Keys keeps filling them too (both places hold the key).", TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(0, 2, 0, 8), Foreground = (Brush)FindResource("Text") };
+            var mv = new SwitchRadio { Content = new TextBlock { Text = "Move (recommended): after your phone confirms it has them, the 2FA keys are taken out of Hallow Keys. Keys stops filling those codes and shows \"on your phone\". Your password and code are then on different devices.", TextWrapping = TextWrapping.Wrap }, IsChecked = true, Margin = new Thickness(0, 2, 0, 4), Foreground = (Brush)FindResource("Text") };
+            var cp = new SwitchRadio { Content = new TextBlock { Text = "Copy: the phone gets them and Hallow Keys keeps filling them too (both places hold the key).", TextWrapping = TextWrapping.Wrap }, Margin = new Thickness(0, 2, 0, 8), Foreground = (Brush)FindResource("Text") };
             head.Children.Add(mv); head.Children.Add(cp);
             var foot = new StackPanel(); DockPanel.SetDock(foot, Dock.Bottom); root.Children.Add(foot);
             var list = new StackPanel(); var boxes = new List<Tuple<CheckBox, AuthLink.Code>>();
             foreach (var c in codes.OrderBy(x => x.Item.Title, StringComparer.CurrentCultureIgnoreCase))
             {
-                var cb = new CheckBox { Content = new TextBlock { Text = c.Item.Title + (c.Item.Username.Length > 0 ? "  -  " + c.Item.Username : "") + (c.Ref.EndsWith("|main") ? "" : "  (" + c.Label + ")"), TextTrimming = TextTrimming.CharacterEllipsis }, IsChecked = true, Margin = new Thickness(0, 3, 0, 3), Foreground = (Brush)FindResource("Text") };
-                list.Children.Add(cb); boxes.Add(Tuple.Create(cb, c));
+                var cb = new SwitchBox { Content = new TextBlock { Text = c.Item.Title + (c.Item.Username.Length > 0 ? "  -  " + c.Item.Username : "") + (c.Ref.EndsWith("|main") ? "" : "  (" + c.Label + ")"), TextTrimming = TextTrimming.CharacterEllipsis }, IsChecked = true, Margin = new Thickness(0, 3, 0, 3), Foreground = (Brush)FindResource("Text") };
+                list.Children.Add(cb); boxes.Add(Tuple.Create((CheckBox)cb, c));
             }
             root.Children.Add(new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };

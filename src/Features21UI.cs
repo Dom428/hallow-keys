@@ -223,7 +223,7 @@ namespace HallowKeys
         {
             var g = Columns(narrow); g.Margin = new Thickness(4, 0, 8, 2);
             bool all = list.Count > 0 && list.All(i => picked.Contains(i.Id));
-            var tick = new CheckBox { Style = St("Tick"), IsChecked = all ? true : picked.Count > 0 ? (bool?)null : false, VerticalAlignment = VerticalAlignment.Center, ToolTip = all ? "Untick all" : "Tick everything in the list (Ctrl+A)" };
+            var tick = new SwitchBox { Style = St("Tick"), IsChecked = all ? true : picked.Count > 0 ? (bool?)null : false, VerticalAlignment = VerticalAlignment.Center, ToolTip = all ? "Untick all" : "Tick everything in the list (Ctrl+A)" };
             tick.Click += (s, e) => { if (all) picked.Clear(); else foreach (var i in list) picked.Add(i.Id); FillList(); };
             g.Children.Add(tick);
             Action<string, string, int> head = (key, label, col) =>
@@ -251,7 +251,7 @@ namespace HallowKeys
             var item = it;
             var b = new Button { Style = St("Nav"), Tag = selected == it ? "on" : null, Padding = new Thickness(4, 6, 8, 6), HorizontalContentAlignment = HorizontalAlignment.Stretch, Focusable = false };
             var g = Columns(narrow);
-            var tick = new CheckBox { Style = St("Tick"), IsChecked = picked.Contains(it.Id), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick to move, tag or delete several items at once" };
+            var tick = new SwitchBox { Style = St("Tick"), IsChecked = picked.Contains(it.Id), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Tick to move, tag or delete several items at once" };
             tick.Click += (s, e) => { if (tick.IsChecked == true) picked.Add(item.Id); else picked.Remove(item.Id); pickAnchor = item.Id; FillBulkBar(); RefreshHeader(); ShowTicks(); };
             g.Children.Add(tick);
             // v2.17: the tick box shows under the mouse, and on every row once something is ticked

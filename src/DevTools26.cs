@@ -214,7 +214,7 @@ namespace HallowKeys
             sp.Children.Add(new TextBlock { Text = "Only allow it if you just started this yourself. No answer in 60 seconds counts as no.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Margin = new Thickness(0, 0, 0, 10) });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
             CheckBox cb = null;
-            if (offerRemember) { cb = new CheckBox { Content = "Don't ask again for " + S.ApproveMinutes + " minutes for this program", Foreground = (Brush)FindResource("Text"), Margin = new Thickness(0, 0, 0, 10) }; sp.Children.Add(cb); }
+            if (offerRemember) { cb = new SwitchBox { Content = "Don't ask again for " + S.ApproveMinutes + " minutes for this program", Foreground = (Brush)FindResource("Text"), Margin = new Thickness(0, 0, 0, 10) }; sp.Children.Add(cb); }
             var deny = new Button { Content = "Don't allow", Style = St("Btn"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true }; deny.Click += (s, e) => w.Close();
             var allow = new Button { Content = "Allow", Style = St("Btn"), IsDefault = false };
 
@@ -316,7 +316,7 @@ namespace HallowKeys
             {
                 var item = it; string why = null; string desc = "";
                 try { using (var k = AgentKey.Parse(ItemTypes.Val(it, "privateKey"))) { var info = SshKeys.Describe(k.Blob); desc = info == null ? k.Type : info.Pretty + "  " + info.Fingerprint; } } catch (Exception e) { why = e.Message; }
-                var cb = new CheckBox { Content = it.Title + (desc.Length > 0 ? "   (" + desc + ")" : ""), IsChecked = why == null && S.SshKeyIds.Contains(it.Id), IsEnabled = why == null, Foreground = (Brush)FindResource("Text"), Margin = new Thickness(4, 2, 0, 2) };
+                var cb = new SwitchBox { Content = it.Title + (desc.Length > 0 ? "   (" + desc + ")" : ""), IsChecked = why == null && S.SshKeyIds.Contains(it.Id), IsEnabled = why == null, Foreground = (Brush)FindResource("Text"), Margin = new Thickness(4, 2, 0, 2) };
                 cb.Checked += (s, e) => { if (!S.SshKeyIds.Contains(item.Id)) S.SshKeyIds.Add(item.Id); S.Save(); };
                 cb.Unchecked += (s, e) => { S.SshKeyIds.Remove(item.Id); S.Save(); };
                 box.Children.Add(cb);

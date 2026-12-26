@@ -24,7 +24,7 @@ namespace HallowKeys
         Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 10), Child = child }; }
         CheckBox Switch(string text, bool on, Action<bool> set)
         {
-            var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = St("Switch"), Margin = new Thickness(0, 4, 0, 4) };
+            var c = new SwitchBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = St("Switch"), Margin = new Thickness(0, 4, 0, 4) };
             c.Click += (s, e) => set(c.IsChecked == true); return c;
         }
 
@@ -427,7 +427,7 @@ namespace HallowKeys
             sp.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
             var pb = new PasswordBox { Style = (Style)Application.Current.FindResource("Pwd") }; sp.Children.Add(pb);
             CheckBox cb = null;
-            if (tick != null) { cb = new CheckBox { Content = new TextBlock { Text = tick, TextWrapping = TextWrapping.Wrap }, IsChecked = false, Style = (Style)Application.Current.FindResource("Switch"), Margin = new Thickness(0, 10, 0, 0) }; sp.Children.Add(cb); }
+            if (tick != null) { cb = new SwitchBox { Content = new TextBlock { Text = tick, TextWrapping = TextWrapping.Wrap }, IsChecked = false, Style = (Style)Application.Current.FindResource("Switch"), Margin = new Thickness(0, 10, 0, 0) }; sp.Children.Add(cb); }
             sp.Children.Add(Buttons(w, () => pb.SecurePassword.Length > 0));
             w.Loaded += (s, e) => pb.Focus();
             var r = Open(w) == true ? Utf8(pb) : null; pb.Clear(); ticked = r != null && cb != null && cb.IsChecked == true; return r;

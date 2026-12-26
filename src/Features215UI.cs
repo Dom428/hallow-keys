@@ -247,7 +247,7 @@ namespace HallowKeys
                 {
                     var prop = p; var box = new StackPanel();
                     var hr = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-                    var t = new CheckBox { Style = St("Tick"), IsChecked = !orgOff.Contains(prop.Key), VerticalAlignment = VerticalAlignment.Center };
+                    var t = new SwitchBox { Style = St("Tick"), IsChecked = !orgOff.Contains(prop.Key), VerticalAlignment = VerticalAlignment.Center };
                     t.Click += (s, e) => { if (!orgOff.Remove(prop.Key)) orgOff.Add(prop.Key); ShowMain(); };
                     hr.Children.Add(t);
                     var tile = Tile(prop.Items[0], 24); tile.Margin = new Thickness(8, 0, 10, 0); hr.Children.Add(tile);
@@ -281,7 +281,7 @@ namespace HallowKeys
         {
             var row = new DockPanel { Margin = new Thickness(0, 3, 12, 3) };
             if (width > 0) row.Width = width;
-            var t = new CheckBox { Style = St("Tick"), IsChecked = !orgOff.Contains(key), VerticalAlignment = VerticalAlignment.Center };
+            var t = new SwitchBox { Style = St("Tick"), IsChecked = !orgOff.Contains(key), VerticalAlignment = VerticalAlignment.Center };
             t.Click += (s, e) => { if (!orgOff.Remove(key)) orgOff.Add(key); ShowMain(); };
             row.Children.Add(t);
             var tile = Tile(it, 22); tile.Margin = new Thickness(8, 0, 8, 0); row.Children.Add(tile);

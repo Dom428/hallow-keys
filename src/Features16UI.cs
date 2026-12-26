@@ -229,7 +229,7 @@ namespace HallowKeys
             }
             if (e.Type == "wallet")
             {
-                var c = new CheckBox { Content = new TextBlock { Text = "Put this wallet's recovery phrase in the phone copy (off: the phone never gets it)", TextWrapping = TextWrapping.Wrap }, IsChecked = e.SeedOnPhone, Style = St("Switch"), Margin = new Thickness(0, 8, 0, 0) };
+                var c = new SwitchBox { Content = new TextBlock { Text = "Put this wallet's recovery phrase in the phone copy (off: the phone never gets it)", TextWrapping = TextWrapping.Wrap }, IsChecked = e.SeedOnPhone, Style = St("Switch"), Margin = new Thickness(0, 8, 0, 0) };
                 c.Click += (s, a) => e.SeedOnPhone = c.IsChecked == true; sp.Children.Add(c);
             }
         }
@@ -268,7 +268,7 @@ namespace HallowKeys
                     panel.Children.Add(ValueInput(e, f));
                     if (f.Kind == "date")
                     {
-                        var ex = new CheckBox { Content = new TextBlock { Text = "It's an expiry date (shows in Expiring, with a reminder)" }, IsChecked = f.Expires, Style = St("Switch"), Margin = new Thickness(0, 4, 0, 0) };
+                        var ex = new SwitchBox { Content = new TextBlock { Text = "It's an expiry date (shows in Expiring, with a reminder)" }, IsChecked = f.Expires, Style = St("Switch"), Margin = new Thickness(0, 4, 0, 0) };
                         ex.Click += (s, a) => f.Expires = ex.IsChecked == true; panel.Children.Add(ex);
                     }
                 }

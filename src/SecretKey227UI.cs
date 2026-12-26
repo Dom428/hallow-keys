@@ -54,7 +54,7 @@ namespace HallowKeys
             var sp = new StackPanel { Tag = "rotate-extra" };
             sp.Children.Add(new TextBlock { Text = "Master password", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
             pb = new PasswordBox { Style = St("Pwd"), Tag = "rotate-password" }; sp.Children.Add(pb);
-            cb = new CheckBox { Content = new TextBlock { Text = "Also make a new recovery code (if the photo showed your whole Emergency Kit)", TextWrapping = TextWrapping.Wrap }, IsChecked = false, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0), Tag = "rotate-newcode" };
+            cb = new SwitchBox { Content = new TextBlock { Text = "Also make a new recovery code (if the photo showed your whole Emergency Kit)", TextWrapping = TextWrapping.Wrap }, IsChecked = false, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0), Tag = "rotate-newcode" };
             sp.Children.Add(cb);
             note = new TextBlock { Foreground = B("#F0BE5A"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Tag = "rotate-note" }; sp.Children.Add(note);
             sp.Children.Add(new TextBlock { Text = "A copy of your vault as it is now is kept on this PC first. Next you print the new Emergency Kit.", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });

@@ -443,7 +443,7 @@ namespace HallowKeys
                 }
                 sp.Children.Add(tchips);
             }
-            var favC = new CheckBox { Content = new TextBlock { Text = "Favourite" }, IsChecked = e.Favorite, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0) }; sp.Children.Add(favC); fields.Add(() => e.Favorite = favC.IsChecked == true);
+            var favC = new SwitchBox { Content = new TextBlock { Text = "Favourite" }, IsChecked = e.Favorite, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0) }; sp.Children.Add(favC); fields.Add(() => e.Favorite = favC.IsChecked == true);
             // files
             sp.Children.Add(new TextBlock { Text = "Files (up to 10 MB each, kept encrypted in the vault)", Foreground = Muted, FontSize = 11.5, Margin = new Thickness(0, 12, 0, 3) });
             var filesPanel = new StackPanel(); sp.Children.Add(filesPanel);

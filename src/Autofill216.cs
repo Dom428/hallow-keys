@@ -134,8 +134,8 @@ namespace HallowKeys
             if (S.InstantLogin)
             {
                 // v2.17: themed radio buttons (Theme.xaml), lined up under the switch's text
-                var only = new RadioButton { Content = "Only for logins where I allow it (Edit a login > Instant login on this site)", IsChecked = !S.InstantLoginAll, Margin = new Thickness(52, 6, 0, 4) };
-                var all = new RadioButton { Content = "On all sites", IsChecked = S.InstantLoginAll, Margin = new Thickness(52, 4, 0, 4) };
+                var only = new SwitchRadio { Content = "Only for logins where I allow it (Edit a login > Instant login on this site)", IsChecked = !S.InstantLoginAll, Margin = new Thickness(52, 6, 0, 4) };
+                var all = new SwitchRadio { Content = "On all sites", IsChecked = S.InstantLoginAll, Margin = new Thickness(52, 4, 0, 4) };
                 only.Checked += (s, e) => { S.InstantLoginAll = false; S.Save(); }; all.Checked += (s, e) => { S.InstantLoginAll = true; S.Save(); };
                 il.Children.Add(only); il.Children.Add(all);
                 var n = vault == null ? 0 : vault.Data.Items.Count(i => i.InstantLogin);
@@ -171,7 +171,7 @@ namespace HallowKeys
         // the per-login switch in the editor
         void InstantEditor(StackPanel sp, Item e, List<Action> fields)
         {
-            var cb = new CheckBox { Content = new TextBlock { Text = "Instant login on this site - fill and sign in with one click" + (S.InstantLogin ? "" : " (turn on Instant login in Autofill and autosave)"), TextWrapping = TextWrapping.Wrap }, IsChecked = e.InstantLogin, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0) };   // v2.17: a switch, like Favourite
+            var cb = new SwitchBox { Content = new TextBlock { Text = "Instant login on this site - fill and sign in with one click" + (S.InstantLogin ? "" : " (turn on Instant login in Autofill and autosave)"), TextWrapping = TextWrapping.Wrap }, IsChecked = e.InstantLogin, Style = St("Switch"), Margin = new Thickness(0, 10, 0, 0) };   // v2.17: a switch, like Favourite
             sp.Children.Add(cb); fields.Add(() => e.InstantLogin = cb.IsChecked == true);
         }
         // two-step unlock (Settings > Windows Hello)

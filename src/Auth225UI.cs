@@ -376,7 +376,7 @@ namespace HallowKeys
             foreach (var r in rows)
             {
                 var row = r; var line = new DockPanel { Margin = new Thickness(0, 3, 0, 3) };
-                var t = new CheckBox { Style = St("Tick"), IsChecked = r.On && AuthImport225.CanTick(r), IsEnabled = AuthImport225.CanTick(r), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 10, 0) };
+                var t = new SwitchBox { Style = St("Tick"), IsChecked = r.On && AuthImport225.CanTick(r), IsEnabled = AuthImport225.CanTick(r), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 10, 0) };
                 t.Click += (x, y) => { row.On = t.IsChecked == true; ShowMain(); };
                 line.Children.Add(t);
                 if (AuthImport225.CanTick(r) && r.Candidates.Count > 0)

@@ -24,7 +24,7 @@ namespace HallowKeys
         void PasskeyHead(StackPanel sp, Item it)
         {
             var rp = ItemTypes.Val(it, "rpId");
-            var b = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 0, 0, 6) };
+            var b = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 0, 0, 6) };
             b.Child = new TextBlock { Text = "Sign in to " + rp + " with this passkey: click the username box or the site's passkey button in your browser, then pick it in Hallow Keys' prompt. Made " + it.Created.ToString("d MMM yyyy") + ".", TextWrapping = TextWrapping.Wrap };
             sp.Children.Add(b);
             var login = vault == null ? null : vault.Data.Items.Where(IsShown).FirstOrDefault(i => i.Type == "login" && Passkeys.OfLogin(new[] { it }, i).Count > 0);
@@ -46,7 +46,7 @@ namespace HallowKeys
                 var pk = k; var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
                 var open = new Button { Content = "Open", Style = St("Btn") }; open.Click += (s, e) => { selected = pk; FillList(); ShowDetail(); };
                 DockPanel.SetDock(open, Dock.Right); row.Children.Add(open);
-                var ic = Icons.Make("fingerprint", 13, B(Program.AccentHex)); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); row.Children.Add(ic);
+                var ic = Icons.Make("fingerprint", 13, B("#C8CCD3")); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); row.Children.Add(ic);
                 var u = ItemTypes.Val(pk, "userName");
                 row.Children.Add(new TextBlock { Text = (u.Length > 0 ? u : "(no user name)") + "  -  " + ItemTypes.Val(pk, "rpId"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
                 sp.Children.Add(row);

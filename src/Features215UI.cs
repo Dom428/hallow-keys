@@ -115,14 +115,14 @@ namespace HallowKeys
                 second = "Not now"; go2 = () => { S.OrganizeCardUntil = DateTime.Now.AddDays(14).ToString("o"); S.Save(); ShowMain(); };
             }
             if (text == null) return;
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
             var d = new DockPanel(); card.Child = d;
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
             if (button != null) { var b1 = new Button { Content = button, Style = St("Btn") }; b1.Click += (s, e) => go(); btns.Children.Add(b1); }   // v2.17: Create item is the one accent here
             if (second != null) { var b2 = new Button { Content = second, Style = St("Ghost"), Margin = new Thickness(6, 0, 0, 0) }; b2.Click += (s, e) => go2(); btns.Children.Add(b2); }
             DockPanel.SetDock(btns, Dock.Right); d.Children.Add(btns);
             FoldButtons(card, d, btns);   // v2.17: the buttons go under the text when the card is narrow
-            var ic = Icons.Make(icon, 18, B(Program.AccentHex)); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
+            var ic = Icons.Make(icon, 18, B("#C8CCD3")); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             if (head != null) tx.Children.Add(new TextBlock { Text = head, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             tx.Children.Add(new TextBlock { Text = text, Foreground = Muted, TextWrapping = TextWrapping.Wrap });
@@ -155,7 +155,7 @@ namespace HallowKeys
             {
                 var g = SiteSuggest.Best(it, SiteSuggest.MakeIndex(Scope().Items));
                 if (g != null && g.Score >= SiteSuggest.Sure)
-                    sp.Children.Add(HintChip(Icons.Make("link", 14, B(Program.AccentHex)), "Add the website " + g.Host + "?", "Add", g.Why + ". So it fills in your browser. Nothing changes unless you click Add.",
+                    sp.Children.Add(HintChip(Icons.Make("link", 14, B("#C8CCD3")), "Add the website " + g.Host + "?", "Add", g.Why + ". So it fills in your browser. Nothing changes unless you click Add.",
                         () => { if (SiteSuggest.Missing(it)) { it.Urls.RemoveAll(u => u.Trim().Length == 0); it.Urls.Add(g.Url); it.Updated = DateTime.Now; SaveVault("Added " + g.Host + " to \"" + it.Title + "\"."); ShowMain(); } },
                         () => { SetNotSite(it, true); ShowDetail(); }));
             }
@@ -163,7 +163,7 @@ namespace HallowKeys
             if (cat != null)
             {
                 var tg = Tidy.SuggestFolder(vault.Data, it); var folder = tg != null ? tg.Folder : Tidy.FolderFor(cat, vault.Data.Folders);   // v2.28: like your own filing
-                sp.Children.Add(HintChip(Icons.Make("folder", 14, B(Program.AccentHex)), "Put in " + folder + "?", "Move", vault.Data.Folders.Contains(folder) ? "Moves it into your " + folder + " folder." : "Makes a " + folder + " folder and moves it there.",
+                sp.Children.Add(HintChip(Icons.Make("folder", 14, B("#C8CCD3")), "Put in " + folder + "?", "Move", vault.Data.Folders.Contains(folder) ? "Moves it into your " + folder + " folder." : "Makes a " + folder + " folder and moves it there.",
                     () => { var n = Tidy.SetFolder(vault.Data, new List<Item> { it }, folder, DateTime.Now); folderHintFor = null; SaveVault("\"" + it.Title + "\" is in " + folder + "."); ShowMain(); },
                     () => { folderHintFor = null; ShowDetail(); }));
             }
@@ -187,7 +187,7 @@ namespace HallowKeys
             add.Click += (s, e) => yes(); DockPanel.SetDock(add, Dock.Right); d.Children.Add(add);
             icon.Margin = new Thickness(0, 0, 9, 0); icon.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(icon);
             d.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-            return new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 6, 6, 6), Margin = new Thickness(0, 0, 0, 10), Child = d, ToolTip = tip };
+            return new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 6, 6, 6), Margin = new Thickness(0, 0, 0, 10), Child = d, ToolTip = tip };
         }
 
         // ---- the Organize for me page

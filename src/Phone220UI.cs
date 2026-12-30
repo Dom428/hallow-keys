@@ -117,7 +117,7 @@ namespace HallowKeys
             var mr = new WrapPanel(); mr.Children.Add(mk);
             mr.Children.Add(new TextBlock { Text = "for another phone", Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) });
             card.Children.Add(mr);
-            b.Children.Add(new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10, 14, 8), Margin = new Thickness(0, 6, 0, 4), Child = card });
+            b.Children.Add(new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 8), Margin = new Thickness(0, 6, 0, 4), Child = card });
             foreach (var n in viaFolder)
                 b.Children.Add(new TextBlock { Text = char.ToUpper(n[0]) + n.Substring(1) + "  -  sends changes through the phone-changes folder", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) });
         }
@@ -205,7 +205,7 @@ namespace HallowKeys
             sp.Children.Add(new TextBlock { Text = "Set up a phone", FontSize = 17, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(new TextBlock { Text = "Hallow Keys for Android opens this vault from your sync folder, works offline and can send changes back here.", Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
             var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var qr = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Padding = new Thickness(6), Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Top, Child = new Image { Source = QrImage(secretKey, 5), Width = 170, Height = 170, SnapsToDevicePixels = true } };
+            var qr = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(6), Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Top, Child = new Image { Source = QrImage(secretKey, 5), Width = 170, Height = 170, SnapsToDevicePixels = true } };
             RenderOptions.SetBitmapScalingMode(qr.Child, BitmapScalingMode.NearestNeighbor);
             grid.Children.Add(qr);
             var steps = new StackPanel(); Grid.SetColumn(steps, 1);
@@ -229,7 +229,7 @@ namespace HallowKeys
             var block = new StackPanel();
             block.Children.Add(new TextBlock { Text = "SECRET KEY", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 0, 2) });
             block.Children.Add(new TextBox { Text = secretKey, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = (Brush)FindResource("Text"), Padding = new Thickness(0), TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"), FontSize = 17, FontWeight = FontWeights.Bold });
-            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 12, 0, 0), Child = block });
+            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 12, 0, 0), Child = block });
             sp.Children.Add(new TextBlock { Text = "Only your Secret Key is in the code - on its own it opens nothing. Close this when your phone has it.", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
             var done = new Button { Content = "Done", Style = St("Accent"), HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 90, Margin = new Thickness(0, 12, 0, 0) }; done.Click += (s, e) => w.Close();
             sp.Children.Add(done);

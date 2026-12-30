@@ -226,7 +226,7 @@ namespace HallowKeys
         FrameworkElement BarcodePanel(Item it, double maxW, double maxH)
         {
             string fmt, val;
-            var box = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 16, 18, 12), HorizontalAlignment = HorizontalAlignment.Left, Width = maxW, Tag = "wallet-barcode" };
+            var box = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 16, 18, 12), HorizontalAlignment = HorizontalAlignment.Left, Width = maxW, Tag = "wallet-barcode" };
             var sp = new StackPanel(); box.Child = sp;
             if (!Wallet.BarcodeOf(it, out fmt, out val))
             {
@@ -352,7 +352,7 @@ namespace HallowKeys
         }
         FrameworkElement WalletEmpty()
         {
-            var b = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(28, 26, 28, 26), Tag = "wallet-empty" };
+            var b = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(28, 26, 28, 26), Tag = "wallet-empty" };
             var sp = new StackPanel(); b.Child = sp;
             var icons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
             foreach (var n in new[] { "credit-card", "store", "gift", "ticket", "id-badge" }) { var ic = Icons.Make(n, 22, Muted); ic.Margin = new Thickness(0, 0, 16, 0); icons.Children.Add(ic); }
@@ -396,7 +396,7 @@ namespace HallowKeys
             double rw = wide ? Math.Max(320, avail - faceW - 28) : avail;
             if (walletBig && number.Length > 0)
             {
-                var big = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(24, 22, 24, 22), Tag = "wallet-bignumber", HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = rw };
+                var big = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(16), Padding = new Thickness(24, 22, 24, 22), Tag = "wallet-bignumber", HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = rw };
                 var bs = new StackPanel(); big.Child = bs;
                 bs.Children.Add(new TextBlock { Text = it.Type == Wallet.Pass ? "BOOKING REFERENCE" : "CARD NUMBER", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x6A, 0x6F, 0x76)) });
                 bs.Children.Add(new TextBlock { Text = Wallet.Grouped(number), FontSize = Math.Max(26, Math.Min(46, rw / Math.Max(8, Wallet.Grouped(number).Length) * 1.55)), FontFamily = new FontFamily("Consolas"), FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x14, 0x18)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
@@ -412,7 +412,7 @@ namespace HallowKeys
             var panel = (Brush)FindResource("Panel");
             Func<string, StackPanel> section = title =>
             {
-                var b = new Border { Background = panel, CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 14, 0, 0), Width = Math.Min(w, 640), HorizontalAlignment = HorizontalAlignment.Left };
+                var b = new Border { Background = panel, CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 14, 0, 0), Width = Math.Min(w, 640), HorizontalAlignment = HorizontalAlignment.Left };
                 var s = new StackPanel(); b.Child = s; s.Children.Add(new TextBlock { Text = title, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(0, 0, 0, 6) }); sp.Children.Add(b); return s;
             };
             Action<StackPanel, string, string> row = (s, l, v) =>
@@ -478,8 +478,8 @@ namespace HallowKeys
             {
                 var w2 = which; var ph = Wallet.Photo(it, which);
                 var cell = new StackPanel { Margin = new Thickness(0, 4, 14, 4) };
-                if (ph != null) { var im = Decode(ph.Data, 320); if (im != null) cell.Children.Add(new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = new Image { Source = im, Width = 150, Height = 95, Stretch = Stretch.UniformToFill } }); }
-                else cell.Children.Add(new Border { Width = 150, Height = 95, CornerRadius = new CornerRadius(8), Background = (Brush)FindResource("PanelHi"), Child = new TextBlock { Text = which == "front" ? "Front" : "Back", Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+                if (ph != null) { var im = Decode(ph.Data, 320); if (im != null) cell.Children.Add(new Border { CornerRadius = new CornerRadius(12), ClipToBounds = true, Child = new Image { Source = im, Width = 150, Height = 95, Stretch = Stretch.UniformToFill } }); }
+                else cell.Children.Add(new Border { Width = 150, Height = 95, CornerRadius = new CornerRadius(12), Background = (Brush)FindResource("PanelHi"), Child = new TextBlock { Text = which == "front" ? "Front" : "Back", Foreground = Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
                 var b = new Button { Content = ph == null ? "Add photo..." : "Change...", Style = St("Ghost"), Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(-8, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Tag = "wallet-photo-" + which };
                 b.Click += (x, y) => WalletPickPhoto(it, w2); cell.Children.Add(b);
                 pr.Children.Add(cell);

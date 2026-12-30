@@ -20,14 +20,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Keys")]
 [assembly: AssemblyProduct("Hallow Keys")]
 [assembly: AssemblyDescription("A personal password manager that keeps everything on your PC")]
-[assembly: AssemblyVersion("2.34.0.0")]
-[assembly: AssemblyFileVersion("2.34.0.0")]
+[assembly: AssemblyVersion("2.35.0.0")]
+[assembly: AssemblyFileVersion("2.35.0.0")]
 
 namespace HallowKeys
 {
     public static class Program
     {
-        public const string Version = "2.34";
+        public const string Version = "2.35";
         public static string AccentHex = Accent.Default;
         [STAThread]
         public static int Main(string[] args)
@@ -152,7 +152,7 @@ namespace HallowKeys
         void ShowLock(string message)
         {
             var exists = snapVaultExists ?? System.IO.File.Exists(KeysSettings.VaultPath);
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(30, 26, 30, 26), Width = 440, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(30, 26, 30, 26), Width = 440, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var sp = new StackPanel(); card.Child = sp;
             sp.Children.Add(TitleRow(26));
             lockStatus = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), Foreground = B("#F0BE5A") };
@@ -226,8 +226,7 @@ namespace HallowKeys
         {
             var t = new StackPanel { Orientation = Orientation.Horizontal };
             try { t.Children.Add(new Image { Source = AppIcon(), Width = size + 6, Height = size + 6, Margin = new Thickness(0, 0, 10, 0) }); } catch { }
-            t.Children.Add(new TextBlock { Text = "HALLOW", FontSize = size * 0.85, FontWeight = FontWeights.Bold, Foreground = B(Program.AccentHex), VerticalAlignment = VerticalAlignment.Center });
-            t.Children.Add(new TextBlock { Text = " KEYS", FontSize = size * 0.85, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center });
+            t.Children.Add(new TextBlock { Text = "Hallow Keys", FontSize = size * 0.8, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });   // 2.35: plain
             return t;
         }
         // the password's UTF-8 bytes from a PasswordBox (wiped by the caller)

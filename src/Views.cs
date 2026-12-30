@@ -25,39 +25,32 @@ namespace HallowKeys
             Vaults.All(vault.Data); NormalizeView();   // v2.1: Personal is always there; old type views become category tabs
             detail = null; listPanel = null; search = null;
             var dock = new DockPanel();
-            // ---- sidebar (v2.1: vault switcher, Vault / Favourites / Trash, folders with +, tools at the bottom)
-            var side = new DockPanel { Width = 240, Background = (Brush)FindResource("Panel") };
-            var top = new StackPanel { Margin = new Thickness(16, 16, 12, 0) };
-            top.Children.Add(TitleRow(20));
-            if (pending != null) { var ub = new Button { Content = "Update to v" + Updater.Show(pending.Version), Style = St("Accent"), Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left }; ub.Click += (s, e) => InstallUpdate(); top.Children.Add(ub); }
-            UpgradeOffer(top);   // v2.0: a 1.x vault is offered Argon2id + a Secret Key
+            // ---- 2.35 (Graphite): the pages are icons in a bar on the left (Rail.cs), the tools used now and then behind More, Settings and Lock
+            // at its bottom. The list pages have a slim column next to it: the vault switcher, Vault / Favourites / Trash, folders, tags, smart views
+            var rail = new Rail(Icon, "Hallow Keys " + Program.Version); DockPanel.SetDock(rail, Dock.Left); dock.Children.Add(rail);
+            bool lists = ListView(view);
+            var side = new DockPanel { Width = 200 };
+            var top = new StackPanel { Margin = new Thickness(12, 2, 8, 0) };
             VaultSwitcher(top);  // v2.1
+            UpgradeOffer(top);   // v2.0: a 1.x vault is offered Argon2id + a Secret Key
             TravelBanner(top);   // v2.1
             DockPanel.SetDock(top, Dock.Top); side.Children.Add(top);
-            // v2.17: Settings and Lock now stay at the bottom, always in view
-            var bottom = new StackPanel { Margin = new Thickness(8, 6, 8, 12) };
-            bottom.Children.Add(SyncSidebar());   // v2.0: "Synced 2 min ago"
             Func<string, string, string, int, Button> navMake = (id, icon, label, count) =>
             {
                 var b = new Button { Style = St("Nav"), Tag = id == view ? "on" : null, Content = NavContent(icon, label, count, id == view) };
                 b.Click += (s, e) => { view = id; selected = null; editing = null; picked.Clear(); ShowMain(); };
                 return b;
             };
-            var brow = new DockPanel();
-            var lockBtn = new Button { Content = "Lock now", Style = St("Ghost"), Padding = new Thickness(10, 7, 10, 7), ToolTip = "Lock Hallow Keys now" }; lockBtn.Click += (s, e) => Lock("Locked.");
-            DockPanel.SetDock(lockBtn, Dock.Right); brow.Children.Add(lockBtn);
-            var setB = navMake("settings", "gear", "Settings", -1); ((FrameworkElement)setB.Content).Width = double.NaN; brow.Children.Add(setB);
-            bottom.Children.Add(brow);
-            DockPanel.SetDock(bottom, Dock.Bottom); side.Children.Add(bottom);
-            var nav = new StackPanel { Margin = new Thickness(8, 10, 8, 8) };
+            var nav = new StackPanel { Margin = new Thickness(8, 10, 4, 8) };
             var scope = Scope(); var items = scope.Items;
-            var moreBtns = new Dictionary<string, Button>(); var navCounts = new Dictionary<string, int>();
+            var more = new Dictionary<string, MenuItem>(); int left = 0;
             Action<string, string, string, int> navBtn = (id, icon, label, count) =>
             {
-                var b = navMake(id, icon, label, count); navCounts[id] = count;
-                if (MoreTools.Contains(id)) moreBtns[id] = b;   // v2.17: rarely used tools fold into "More tools"
-                else nav.Children.Add(b);
+                if (MoreTools.Contains(id)) { more[id] = MoreItem(id, icon, label, count); if (id == "safety") left = count; }   // v2.17: rarely used tools fold into "More tools"
+                else if (RailTools.Contains(id)) rail.Pages.Children.Add(RailPage(id, icon, label, count));
+                else nav.Children.Add(navMake(id, icon, label, count));
             };
+            var home = RailPage("all", "vault", "Vault", -1); home.IsChecked = lists; rail.Pages.Children.Add(home);
             navBtn("all", "vault", "Vault", items.Count);
             navBtn("fav", "star", "Favourites", items.Count(i => i.Favorite));
             navBtn("codes", "clock", "Authenticator", AuthCount());   // v2.25: every 2FA code in one list (Auth225UI.cs)
@@ -79,7 +72,6 @@ namespace HallowKeys
                 foreach (var t in tags) { var tag = t; navBtn("tag:" + tag, "tag", tag, items.Count(i => Organize.HasTag(i, tag))); }
             }
             SmartNav(nav, navBtn, scope);   // v2.15: Recently used, Missing website, Duplicates, Not in a folder
-            nav.Children.Add(SideLabel("TOOLS"));
             navBtn("generator", "dice", "Password Generator", -1);
             var watch = WatchReport();   // v1.7: everything Password Health checks
             navBtn("health", "heart-pulse", "Password Health", watch.Rows.Count(x => x.Points > 0));
@@ -88,12 +80,23 @@ namespace HallowKeys
             navBtn("sharing", "users", "Sharing", vault.Data.Shared == null ? -1 : vault.Data.Shared.Count);   // v2.4
             navBtn("transfer", "file-import", "Import and export", -1);
             ExtraNav(nav, navBtn);
-            MoreToolsNav(nav, moreBtns, navCounts);   // v2.17
-            side.Children.Add(new ScrollViewer { Content = nav, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            DockPanel.SetDock(side, Dock.Left); dock.Children.Add(side);
+            if (pending != null)
+            {
+                var ub = new RailButton("Update to v" + Updater.Show(pending.Version), "download", null) { Badge = "1" }; ub.Click += (s, e) => { ub.IsChecked = false; InstallUpdate(); }; rail.End.Children.Add(ub);
+            }
+            rail.End.Children.Add(MoreButton(more, left));   // v2.17
+            rail.End.Children.Add(RailPage("settings", "gear", "Settings", -1));
+            var lockBtn = new RailButton("Lock now", "lock", "Lock Hallow Keys now"); lockBtn.Click += (s, e) => Lock("Locked."); rail.End.Children.Add(lockBtn);
+            if (lists)
+            {
+                side.Children.Add(new ScrollViewer { Content = nav, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+                var sb = new Border { Child = side, BorderBrush = (Brush)FindResource("BarLine"), BorderThickness = new Thickness(0, 0, 1, 0) }; DockPanel.SetDock(sb, Dock.Left); dock.Children.Add(sb);
+            }
             // ---- toast line at the bottom
-            toast = new TextBlock { Margin = new Thickness(16, 6, 16, 8), Foreground = B("#6ED28C"), TextTrimming = TextTrimming.CharacterEllipsis };
-            DockPanel.SetDock(toast, Dock.Bottom); dock.Children.Add(toast);
+            toast = new TextBlock { Margin = new Thickness(24, 6, 16, 8), Foreground = B("#6ED28C"), TextTrimming = TextTrimming.CharacterEllipsis };
+            var foot = new DockPanel { MinHeight = 30 }; var sync = (FrameworkElement)SyncSidebar(); sync.Margin = new Thickness(12, 4, 20, 6); DockPanel.SetDock(sync, Dock.Right); foot.Children.Add(sync); foot.Children.Add(toast);   // v2.0: "Synced 2 min ago" - 2.35: at the bottom right of every page
+            DockPanel.SetDock(foot, Dock.Bottom); dock.Children.Add(foot);
+            if (!lists) VaultStrip(dock);
             // ---- pages
             if (view != "cardwallet") { walletOpen = null; walletBig = walletReveal = false; }   // v2.29: a card number shown in full is hidden again once you leave
             if (view != "codes") { authShown.Clear(); authSel = -1; }   // v2.25: codes revealed with "Hide codes" on are hidden again once you leave (v2.26.2: and the arrow keys start again from search)
@@ -108,7 +111,50 @@ namespace HallowKeys
             else if (ExtraPage(view, dock)) { }
             else ListArea(dock);   // v2.1: search, title, category tabs, the sortable table and the details panel
             root.Child = dock;
-        }        partial void ExtraNavImpl(StackPanel nav, Action<string, string, string, int> navBtn);
+        }
+        // ---- 2.35: the bar on the left
+        static bool ListView(string v) { return v == "all" || v == "fav" || v == "trash" || v.StartsWith("folder:") || v.StartsWith("tag:") || v.StartsWith("smart:"); }
+        static readonly string[] RailTools = { "codes", "cardwallet", "generator", "health", "expiring", "organize", "autofill" };
+        RailButton RailPage(string id, string icon, string label, int count)
+        {
+            var b = new RailButton(label, icon, count > 0 ? label + "  (" + count + ")" : label) { Tag = id, IsChecked = id == view };
+            if (id == "health" || id == "expiring") b.Badge = RailButton.Count(count);   // only what needs you gets a number on the icon
+            b.Click += (s, e) => { view = id; selected = null; editing = null; picked.Clear(); ShowMain(); };
+            return b;
+        }
+        MenuItem MoreItem(string id, string icon, string label, int count)
+        {
+            var mi = new MenuItem { Header = count > 0 ? label + (id == "safety" ? "  -  " + count + " to do" : "  (" + count + ")") : label, Icon = Icons.Make(icon, 13, id == "safety" && count > 0 ? B("#F0BE5A") : Muted), FontWeight = id == view ? FontWeights.SemiBold : FontWeights.Normal };
+            mi.Click += (s, e) => { view = id; selected = null; editing = null; picked.Clear(); ShowMain(); };
+            return mi;
+        }
+        // v2.17: tools used now and then, behind "More tools" (its number: safety steps left, see "Don't lose access")
+        static readonly string[] MoreTools = { "passkeys-windows", "sharing", "vaults", "browser", "transfer", "safety" };
+        RailButton MoreButton(Dictionary<string, MenuItem> items, int left)
+        {
+            bool on = MoreTools.Contains(view);
+            var b = new RailButton("More tools", "ellipsis", "Passkeys on Windows, Sharing, Vaults and travel, Browser, Import and export, Don't lose access" + (left > 0 ? "\n" + left + " safety step" + (left == 1 ? "" : "s") + " left" : "")) { IsChecked = on, Badge = RailButton.Count(left) };
+            var m = new ContextMenu(); foreach (var id in MoreTools) { MenuItem mi; if (items.TryGetValue(id, out mi)) m.Items.Add(mi); }
+            b.Click += (s, e) => { b.IsChecked = on; m.PlacementTarget = b; m.Placement = PlacementMode.Right; m.IsOpen = true; };
+            return b;
+        }
+        // the pages without the folder column still say when they show one vault only, or that Travel Mode is on
+        static readonly string[] WholeVault = { "settings", "generator", "vaults", "sharing", "browser", "autofill", "safety", "passkeys-windows" };
+        void VaultStrip(DockPanel dock)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(24, 0, 16, 0) };
+            if (curVault != null && !WholeVault.Contains(view)) { var sw = new StackPanel { Margin = new Thickness(0, 0, 12, 0) }; VaultSwitcher(sw); row.Children.Add(sw); }
+            if (Travel && view != "vaults")
+            {
+                var t = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) };
+                var ic = Icons.Make("suitcase", 13, B("#F0BE5A")); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; t.Children.Add(ic);
+                t.Children.Add(new TextBlock { Text = "Travel Mode is on", FontWeight = FontWeights.SemiBold, Foreground = B("#F0BE5A"), VerticalAlignment = VerticalAlignment.Center });
+                var off = new Button { Content = "Turn off...", Style = St("Ghost"), Margin = new Thickness(8, 0, 0, 0) }; off.Click += (s, e) => TravelOff(); t.Children.Add(off); row.Children.Add(t);
+            }
+            if (row.Children.Count == 0) return;
+            DockPanel.SetDock(row, Dock.Top); dock.Children.Add(row);
+        }
+        partial void ExtraNavImpl(StackPanel nav, Action<string, string, string, int> navBtn);
         void ExtraNav(StackPanel nav, Action<string, string, string, int> navBtn) { ExtraNavImpl(nav, navBtn); }
         bool ExtraPage(string v, DockPanel dock) { bool handled = false; ExtraPageImpl(v, dock, ref handled); return handled; }
         partial void ExtraPageImpl(string v, DockPanel dock, ref bool handled);
@@ -119,7 +165,7 @@ namespace HallowKeys
         // v2.17: quiet rows - a muted icon (the text colour on the open one), the label, a small muted count
         UIElement NavContent(string icon, string label, int count, bool on = false, Brush iconBrush = null)
         {
-            var d = new DockPanel { Width = 186 };
+            var d = new DockPanel { Width = 162 };
             if (count >= 0) { var c = new TextBlock { Text = count.ToString(), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
             var ic = Icons.Make(icon, 14, iconBrush ?? (on ? (Brush)FindResource("Text") : Muted)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);   // v2.28: iconBrush - a folder's own colour
             d.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal });
@@ -127,36 +173,7 @@ namespace HallowKeys
         }
         // v2.17: small uppercase section labels in the sidebar (FOLDERS, TAGS, SMART, TOOLS)
         TextBlock SideLabel(string text) { return new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Muted, Margin = new Thickness(10, 16, 0, 6) }; }
-        // v2.17: tools used now and then, folded under "More tools" (open while one of them is the open page)
-        static readonly string[] MoreTools = { "passkeys-windows", "sharing", "vaults", "browser", "transfer", "safety" };
-        bool moreToolsOpen;
-        void MoreToolsNav(StackPanel nav, Dictionary<string, Button> btns, Dictionary<string, int> counts)
-        {
-            if (btns.Count == 0) return;
-            bool open = moreToolsOpen || MoreTools.Contains(view);
-            int left; counts.TryGetValue("safety", out left);
-            var panel = new StackPanel { Visibility = open ? Visibility.Visible : Visibility.Collapsed };
-            foreach (var id in MoreTools) { Button b; if (btns.TryGetValue(id, out b)) panel.Children.Add(b); }
-            var head = new Button { Style = St("Nav"), ToolTip = "Passkeys on Windows, Sharing, Vaults and travel, Browser, Import and export, Don't lose access" };
-            Action fill = () =>
-            {
-                var d = new DockPanel { Width = 186 };
-                var caret = Icons.Make(panel.Visibility == Visibility.Visible ? "caret-up" : "caret-down", 10, Muted); caret.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(caret, Dock.Right); d.Children.Add(caret);
-                if (left > 0 && panel.Visibility != Visibility.Visible)   // the safety checklist isn't done: say so on the folded group too
-                {
-                    var warn = new Border { Background = B("#3A2E14"), CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 1, 7, 1), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Don't lose access: " + left + " of 3 safety steps left",
-                        Child = new TextBlock { Text = left + " to do", FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = B("#F0BE5A") } };
-                    DockPanel.SetDock(warn, Dock.Right); d.Children.Add(warn);
-                }
-                var ic = Icons.Make("ellipsis", 14, Muted); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);
-                d.Children.Add(new TextBlock { Text = "More tools", VerticalAlignment = VerticalAlignment.Center });
-                head.Content = d;
-            };
-            fill();
-            head.Click += (s, e) => { bool now = panel.Visibility != Visibility.Visible; panel.Visibility = now ? Visibility.Visible : Visibility.Collapsed; moreToolsOpen = now; fill(); };
-            nav.Children.Add(head); nav.Children.Add(panel);
-        }
-        // --snap (made-up data only): the main screen wide and at the narrowest window, the sidebar with More tools open, ticked rows
+        // --snap (made-up data only): the main screen wide and at the narrowest window, a tall one, a page behind More, ticked rows
         void SnapExtra217(MainWindow w)
         {
             Action<string, double, double> save = (n, wd, h) => Snap.Save(w, System.IO.Path.Combine(snapDir, n), wd, h);
@@ -165,7 +182,8 @@ namespace HallowKeys
             w.selected = w.vault.Data.Items[0]; w.ShowMain(); save("v217-main-detail.png", 1280, 800);
             w.selected = null; w.ShowMain(); save("v217-narrow.png", 980, 600);
             w.selected = w.vault.Data.Items[0]; w.ShowMain(); save("v217-narrow-detail.png", 980, 600);
-            w.selected = null; w.moreToolsOpen = true; w.ShowMain(); save("v217-more-tools.png", 1060, 1100); w.moreToolsOpen = false;
+            w.selected = null; w.ShowMain(); save("v217-tall.png", 1060, 1100);
+            w.view = "vaults"; w.ShowMain(); save("v217-more-open.png", 980, 540); w.view = "all"; w.ShowMain();   // 2.35: the smallest window
             w.picked.Add(w.vault.Data.Items[1].Id); w.picked.Add(w.vault.Data.Items[2].Id); w.ShowMain(); save("v217-ticked.png", 1280, 800); w.picked.Clear();
             w.tab = "other"; w.ShowMain(); save("v217-tab-other.png", 1280, 800); w.tab = "all";
             w.view = "organize"; w.ShowMain(); save("v217-organize.png", 1280, 900);

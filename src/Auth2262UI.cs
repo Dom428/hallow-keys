@@ -61,7 +61,7 @@ namespace HallowKeys
         UIElement AuthEmpty()
         {
             var e = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 480, Margin = new Thickness(24, 36, 24, 32) };
-            var ic = Icons.Make("shield-halved", 24, B(Program.AccentHex)); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
+            var ic = Icons.Make("shield-halved", 24, B("#C8CCD3")); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
             e.Children.Add(new Border { Width = 56, Height = 56, CornerRadius = new CornerRadius(28), Background = (Brush)FindResource("PanelHi"), Child = ic, HorizontalAlignment = HorizontalAlignment.Center });
             e.Children.Add(new TextBlock { Text = "No 2FA codes yet", FontSize = 17, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) });
             e.Children.Add(new TextBlock { Text = "When a site turns on two-step sign-in, it shows a QR code or a setup key - add it here and Hallow Keys makes the codes. Codes you add to your logins show up here too.", Foreground = Muted, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 6, 0, 14) });
@@ -74,7 +74,7 @@ namespace HallowKeys
             };
             btn("expand", "Scan a QR code", "scan"); btn("keyboard", "Type a setup key", "type"); btn("file-import", "Import codes", "import");
             e.Children.Add(row);
-            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Child = e };
+            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Child = e };
         }
         // a search that finds nothing
         UIElement AuthNoResults(Action clear)
@@ -87,7 +87,7 @@ namespace HallowKeys
             var b = new Button { Content = "Clear search", Style = St("Ghost"), Padding = new Thickness(12, 6, 12, 6), HorizontalAlignment = HorizontalAlignment.Center };
             b.Click += (s, x) => clear();
             e.Children.Add(b);
-            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Child = e };
+            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Child = e };
         }
 
         // ---- the keyboard: Down / Up move between the codes (Up from the first goes back to search), Home / End, Enter copies

@@ -9,6 +9,11 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Pick a master password and print your Emergency Kit (or click "Open a synced vault" if you use Keys on another PC).
 
+WHAT'S NEW IN 2.35 - A NEW LOOK
+- Neutral black or clean white, rounder corners, and the pages as icons in a slim bar on the left (hover for the name).
+  More tools, Settings and Lock are at the bottom of the bar. Your vaults, folders, tags and smart views have their own
+  slim column on the Vault page. A small number on an icon says how many things need you. Nothing else changed.
+
 WHAT'S NEW IN 2.34
 - Switches, tabs and option buttons work for screen readers and other accessibility tools (before, they only looked switched: nothing was saved).
 

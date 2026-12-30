@@ -207,7 +207,7 @@ namespace HallowKeys
             try { w.Icon = AppIcon(); } catch { }
             var sp = new StackPanel { Margin = new Thickness(18, 16, 18, 16) };
             var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
-            var ic = Icons.Make(what == "SSH key" ? "terminal" : "code", 16, B(Program.AccentHex)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(ic);
+            var ic = Icons.Make(what == "SSH key" ? "terminal" : "code", 16, B("#C8CCD3")); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(ic);
             head.Children.Add(new TextBlock { Text = what == "SSH key" ? "Use an SSH key?" : "Give a secret to the command line?", FontWeight = FontWeights.SemiBold, FontSize = 15 });
             sp.Children.Add(head);
             sp.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });

@@ -74,7 +74,7 @@ namespace HallowKeys
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             detailCol = new ColumnDefinition { Width = new GridLength(0) }; grid.ColumnDefinitions.Add(detailCol);
-            var main = new DockPanel { Margin = new Thickness(22, 16, 16, 0) };
+            var main = new DockPanel { Margin = new Thickness(24, 16, 16, 0) };
             // search bar with the Ctrl+F hint
             var sg = new Grid { Margin = new Thickness(0, 0, 0, 16) };
             search = new TextBox { Style = St("Search"), Text = lastSearch, ToolTip = "Search titles, usernames, sites, folders, tags and notes (every word has to match; #word finds a tag). Ctrl+F" + (S.QuickSearchKey && !hotkeyTaken ? ", or " + S.QuickSearchCombo + " from anywhere" : "") + ". Up/Down pick an item." };
@@ -135,7 +135,7 @@ namespace HallowKeys
             }
             // the bulk bar (shown when items are ticked)
             bulkBar = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-            bulkBox = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 6, 8, 6), Margin = new Thickness(0, 0, 0, 8), Child = bulkBar, Visibility = Visibility.Collapsed };
+            bulkBox = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 6, 8, 6), Margin = new Thickness(0, 0, 0, 8), Child = bulkBar, Visibility = Visibility.Collapsed };
             DockPanel.SetDock(bulkBox, Dock.Top); main.Children.Add(bulkBox);
             headerHost = new Border { Margin = new Thickness(0, 0, 0, 2) };   // v2.17: column headings without a line
             DockPanel.SetDock(headerHost, Dock.Top); main.Children.Add(headerHost);
@@ -143,7 +143,7 @@ namespace HallowKeys
             listScroll = new ScrollViewer { Content = listPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             main.Children.Add(listScroll);
             Grid.SetColumn(main, 0); grid.Children.Add(main);
-            detail = new Border { Margin = new Thickness(0, 16, 16, 12), Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Visibility = Visibility.Collapsed };
+            detail = new Border { Margin = new Thickness(0, 16, 16, 12), Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Visibility = Visibility.Collapsed };
             Grid.SetColumn(detail, 1); grid.Children.Add(detail);
             // v2.17: narrow windows - a slimmer details panel, and Sort shows only its icon when the list is narrow
             listGrid = grid; grid.SizeChanged += (s, e) => { if (detail != null && detail.Visibility == Visibility.Visible && detailCol != null) detailCol.Width = new GridLength(DetailWidth()); };
@@ -406,7 +406,7 @@ namespace HallowKeys
             if (h != null)
                 return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = B(SiteIcons.TileColor(Domain.Registrable(h) ?? h)), VerticalAlignment = VerticalAlignment.Center,
                     Child = new TextBlock { Text = SiteIcons.TileLetter(it), Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = size * 0.46, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
-            var ic = Icons.Make(ItemTypes.Icon(it.Type), size * 0.48, B(Program.AccentHex)); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
+            var ic = Icons.Make(ItemTypes.Icon(it.Type), size * 0.48, B("#C8CCD3")); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
             return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.24), Background = (Brush)FindResource("PanelHi"), Child = ic, VerticalAlignment = VerticalAlignment.Center };
         }
         string VaultColor(VaultInfo v) { return v == null || string.IsNullOrEmpty(v.Color) ? Program.AccentHex : v.Color; }
@@ -433,8 +433,8 @@ namespace HallowKeys
         {
             var several = SeveralShown();
             var cur = curVault == null ? (several ? null : VisibleVaults().FirstOrDefault()) : Vaults.Get(vault.Data, curVault);
-            var b = new Button { Style = St("Btn"), HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 14, 0, 0), Padding = new Thickness(8, 6, 10, 6), ToolTip = "Switch vault, make a new one, or manage them" };
-            var d = new DockPanel { Width = 186 };
+            var b = new Button { Style = St("Btn"), HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 14, 0, 0), Padding = new Thickness(8, 7, 10, 7), ToolTip = "Switch vault, make a new one, or manage them" };
+            var d = new DockPanel { Width = 158 };
             var caret = Icons.Make("caret-down", 11, Muted); caret.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(caret, Dock.Right); d.Children.Add(caret);
             var tile = VaultTile(cur, 28); tile.Margin = new Thickness(0, 0, 10, 0); d.Children.Add(tile);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -474,7 +474,7 @@ namespace HallowKeys
         {
             if (!Travel) return;
             int hidden = Vaults.Live(vault.Data).Count(v => !v.Travel);
-            var box = new Border { Background = B("#3A2E14"), BorderBrush = B("#8A6A20"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 10, 0, 0) };
+            var box = new Border { Background = B("#3A2E14"), BorderBrush = B("#8A6A20"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 10, 0, 0) };
             var sp = new StackPanel();
             var r = new StackPanel { Orientation = Orientation.Horizontal };
             var ic = Icons.Make("suitcase", 13, B("#F0BE5A")); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; r.Children.Add(ic);
@@ -514,7 +514,7 @@ namespace HallowKeys
         }
         UIElement VaultsPage()
         {
-            ScrollViewer sv; var sp = Page("Vaults and Travel Mode", "Keep things apart - Personal, Gaming, Work, Shared... Every item is in one vault. They all live inside your one encrypted vault file and sync together; pick one at the top of the sidebar to see only its items, and export one on its own.", out sv);
+            ScrollViewer sv; var sp = Page("Vaults and Travel Mode", "Keep things apart - Personal, Gaming, Work, Shared... Every item is in one vault. They all live inside your one encrypted vault file and sync together; pick one at the top of the Vault page to see only its items, and export one on its own.", out sv);
             TravelCard(sp);
             var head = new DockPanel { Margin = new Thickness(0, 6, 0, 8) };
             var nb = new Button { Content = "New vault", Style = St("Accent") }; nb.Click += (s, e) => NewVault();

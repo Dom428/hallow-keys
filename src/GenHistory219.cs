@@ -159,7 +159,7 @@ namespace HallowKeys
                 var b = new Border { Padding = new Thickness(14, 9, 8, 9), Child = row, BorderThickness = new Thickness(0, i == 0 ? 0 : 1, 0, 0), BorderBrush = (Brush)FindResource("Line") };
                 rows.Children.Add(b);
             }
-            if (list.Count > 0) sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Child = rows, Margin = new Thickness(0, 0, 0, 12) });
+            if (list.Count > 0) sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Child = rows, Margin = new Thickness(0, 0, 0, 12) });
             var keep = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
             keep.Children.Add(new TextBlock { Text = "Keep the last", Foreground = Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
             foreach (var n in GenHistory.KeepChoices)

@@ -141,7 +141,7 @@ namespace HallowKeys
             if (d.Buttons.Count == 0) d.Buttons.Add(new DlgButton("OK", "plain"));
             d.CancelIndex = Math.Max(0, Math.Min(d.Buttons.Count - 1, d.CancelIndex));
             d.FocusIndex = Math.Max(0, Math.Min(d.Buttons.Count - 1, d.FocusIndex));
-            var card = new Border { Background = Res("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(24, 20, 24, 18), MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            var card = new Border { Background = Res("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(24, 20, 24, 18), MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(16), BorderBrush = Res("Line"), BorderThickness = new Thickness(Look.IsLight ? 1 : 0), Tag = "keys-dialog",
                 Effect = new DropShadowEffect { BlurRadius = 28, ShadowDepth = 6, Direction = 270, Opacity = Look.IsLight ? 0.18 : 0.45, Color = Colors.Black } };
             KeyboardNavigation.SetTabNavigation(card, KeyboardNavigationMode.Cycle);
@@ -169,7 +169,7 @@ namespace HallowKeys
             {
                 var tb = new TextBox { Text = d.Details, IsReadOnly = true, IsTabStop = false, BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = Res("Text"), CaretBrush = Res("Text"), TextWrapping = TextWrapping.Wrap, FontSize = 12, Padding = new Thickness(0), Tag = "details" };
                 if (d.Mono) { tb.FontFamily = new FontFamily("Consolas"); tb.FontSize = 12.5; }
-                body.Children.Add(new Border { Background = Res("PanelHi"), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, d.Message.Length > 0 ? 12 : 0, 0, 0), Child = tb });
+                body.Children.Add(new Border { Background = Res("PanelHi"), CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, d.Message.Length > 0 ? 12 : 0, 0, 0), Child = tb });
             }
             if (d.Extra != null) { if (d.Extra.Parent is Panel) ((Panel)d.Extra.Parent).Children.Remove(d.Extra); d.Extra.Margin = new Thickness(0, body.Children.Count > 0 ? 12 : 0, 0, 0); body.Children.Add(d.Extra); }   // v2.27
             var sv = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false };
@@ -181,7 +181,7 @@ namespace HallowKeys
             {
                 var bd = d.Buttons[i]; int idx = i;
                 var b = new Button { Content = bd.Label, Style = (Style)Application.Current.FindResource(bd.Kind == "danger" ? "Danger" : bd.Kind == "accent" ? "Accent" : "Btn"), MinWidth = 96, Padding = new Thickness(14, 7, 14, 7), FocusVisualStyle = null, Tag = "dlg-" + bd.Kind };
-                var ring = new Border { BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(10), Padding = new Thickness(1), BorderBrush = Brushes.Transparent, Child = b, Margin = new Thickness(4, 4, 0, 0) };
+                var ring = new Border { BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(16), Padding = new Thickness(1), BorderBrush = Brushes.Transparent, Child = b, Margin = new Thickness(4, 4, 0, 0) };
                 b.IsKeyboardFocusedChanged += (s, e) => { ring.BorderBrush = b.IsKeyboardFocused ? ringOn : Brushes.Transparent; if (b.IsKeyboardFocused) d.Current = idx; };
                 b.Click += (s, e) => d.Answer(idx);
                 bd.Control = b; row.Children.Add(ring);

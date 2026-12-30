@@ -24,7 +24,7 @@ namespace HallowKeys
             Func<string, string, StackPanel> section = (icon, title) =>
             {
                 var s = new StackPanel(); var h = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-                var ic = Icons.Make(icon, 15, B(Program.AccentHex)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; h.Children.Add(ic);
+                var ic = Icons.Make(icon, 15, B("#C8CCD3")); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; h.Children.Add(ic);
                 h.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center }); s.Children.Add(h);
                 sp.Children.Add(Card(s)); return s;
             };

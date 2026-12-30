@@ -165,7 +165,7 @@ namespace HallowKeys
             foreach (var r0 in SharedRefs())
             {
                 var r = r0; var open = sharedOpen != null && sharedRef != null && sharedRef.Id == r.Id;
-                var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8) };
+                var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8) };
                 var bp = new StackPanel(); box.Child = bp;
                 var top = new DockPanel();
                 var ob = new Button { Content = open ? "Refresh" : "Open", Style = St("Btn") }; ob.Click += (s, e) => { if (OpenShared(r, false)) ShowMain(); };

@@ -58,7 +58,7 @@ namespace HallowKeys
                 var t = new StackPanel();
                 t.Children.Add(new TextBlock { Text = known ? n.ToString() : "-", FontSize = 24, FontWeight = FontWeights.Bold, Foreground = !known ? Muted : n > 0 ? B(c) : B("#6ED28C") });
                 t.Children.Add(new TextBlock { Text = label, Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap });
-                tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 8, 8), Child = t });
+                tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 8, 8), Child = t });
             };
             tile("Leaked", r.Basic.Leaked.Count, "#FF6B6B", true); tile("Breached sites", r.Breached.Count, "#FF6B6B", r.HaveBreaches); tile("Reused", r.Basic.Reused.Distinct().Count(), "#F0BE5A", true); tile("Weak", r.Basic.Weak.Count, "#F0BE5A", true);
             tile("2FA available", r.TwoFa.Count, "#A98BE0", r.HaveTwoFa); tile("Unsecured (http)", r.Http.Count, "#F0BE5A", true); tile("Old (" + S.OldDays + "+ days)", r.Basic.Old.Count, "#A98BE0", true); tile("Expired / expiring", r.Expired.Count + r.Expiring.Count, "#F0BE5A", true);
@@ -81,7 +81,7 @@ namespace HallowKeys
             var it = row.Item; var box = new StackPanel();
             var head = new DockPanel();
             if (row.Points > 0) { var pts = new TextBlock { Text = "+" + Math.Min(100, row.Points) + (it.Type == "login" ? " for this login" : ""), Foreground = Muted, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(pts, Dock.Right); head.Children.Add(pts); }
-            var ic = Icons.Make(ItemTypes.Icon(it.Type), 15, B(Program.AccentHex)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(ic);
+            var ic = Icons.Make(ItemTypes.Icon(it.Type), 15, B("#C8CCD3")); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; head.Children.Add(ic);
             head.Children.Add(new TextBlock { Text = it.Title + (it.Username.Length > 0 ? "  -  " + it.Username : ""), FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
             box.Children.Add(head);
             foreach (var i in row.Issues)

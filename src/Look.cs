@@ -19,7 +19,7 @@ namespace HallowKeys
     {
         public const string Follow = "follow", Light = "light", Dark = "dark";
         // the light palette (spec); dark = each app's own Theme.xaml values, unchanged
-        public const string LBg = "#F6F4FA", LPanel = "#FFFFFF", LPanel2 = "#EEEAF5", LBorder = "#DAD3E6", LText = "#1E1A26", LMuted = "#6B6478", LLilac = "#7A5CC0",
+        public const string LBg = "#F5F6F8", LPanel = "#FFFFFF", LPanel2 = "#EBEDF1", LBorder = "#D9DDE3", LText = "#16181C", LMuted = "#5F6570", LLilac = "#7A5CC0",
             LGreen = "#1E8E4F", LAmber = "#A66A00", LRed = "#C2333F";
 
         public static bool IsLight;   // what the windows use now

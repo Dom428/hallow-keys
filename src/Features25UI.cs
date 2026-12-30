@@ -30,7 +30,7 @@ namespace HallowKeys
             var sp = new StackPanel { Margin = new Thickness(22, 18, 22, 18) }; w.Content = sp;
             sp.Children.Add(new TextBlock { Text = "Make an emergency package", FontSize = 17, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(new TextBlock { Text = "1. Your contact's member card (they find it on their Sharing page). Compare the fingerprint with them before you send anything.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 4) });
-            cardBox = new TextBox { Style = St("Area"), Height = 52, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"), FontSize = 11 }; sp.Children.Add(cardBox);
+            cardBox = new TextBox { Style = St("Area"), Height = 72, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"), FontSize = 11 }; sp.Children.Add(cardBox);
             var fp = new TextBlock { Foreground = Muted, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap }; sp.Children.Add(fp);
             var cb = cardBox; cb.TextChanged += (s, e) => { string why; var c = Members.Parse(cb.Text, out why); fp.Text = c == null ? (cb.Text.Trim().Length == 0 ? "" : why) : "For " + c.Name + " - fingerprint " + c.Fingerprint + " (it must match theirs)"; fp.Foreground = c == null ? B("#F0BE5A") : B("#6ED28C"); };
             sp.Children.Add(new TextBlock { Text = "2. The vaults it holds (as they are today):", Margin = new Thickness(0, 12, 0, 4) });

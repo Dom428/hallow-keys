@@ -43,7 +43,7 @@ namespace HallowKeys
         // a soft square with the glyph in the colour (Organize cards, the picker's preview)
         FrameworkElement LookTile(string icon, string color, double size)
         {
-            var g = Icons.Make(Icons.Get(icon) != null ? icon : "folder", size * 0.5, LookBrush(color, B(Program.AccentHex))); g.HorizontalAlignment = HorizontalAlignment.Center; g.VerticalAlignment = VerticalAlignment.Center;
+            var g = Icons.Make(Icons.Get(icon) != null ? icon : "folder", size * 0.5, LookBrush(color, B("#C8CCD3"))); g.HorizontalAlignment = HorizontalAlignment.Center; g.VerticalAlignment = VerticalAlignment.Center;
             return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size * 0.28), Background = (Brush)FindResource("PanelHi"), Child = g, VerticalAlignment = VerticalAlignment.Center };
         }
         // the list's Folder column and the folder buttons on the edit form
@@ -87,9 +87,9 @@ namespace HallowKeys
                 foreach (var c in opts)
                 {
                     var hex = c[1]; bool sel = string.Equals(st.Color ?? "", hex, StringComparison.OrdinalIgnoreCase);
-                    var dot = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(10), Background = hex.Length > 0 ? B(hex) : (Brush)FindResource("PanelHi"), BorderBrush = hex.Length > 0 ? Brushes.Transparent : (Brush)FindResource("Line"), BorderThickness = new Thickness(hex.Length > 0 ? 0 : 1.5) };
+                    var dot = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(16), Background = hex.Length > 0 ? B(hex) : (Brush)FindResource("PanelHi"), BorderBrush = hex.Length > 0 ? Brushes.Transparent : (Brush)FindResource("Line"), BorderThickness = new Thickness(hex.Length > 0 ? 0 : 1.5) };
                     if (hex.Length == 0) dot.Child = new System.Windows.Shapes.Line { X1 = 5, Y1 = 15, X2 = 15, Y2 = 5, Stroke = Muted, StrokeThickness = 1.5 };
-                    var ring = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = sel ? (Brush)FindResource("Text") : Brushes.Transparent, Child = dot };
+                    var ring = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(2), BorderBrush = sel ? (Brush)FindResource("Text") : Brushes.Transparent, Child = dot };
                     var b = new Button { Style = St("Ghost"), Padding = new Thickness(2), Margin = new Thickness(0, 0, 2, 2), Content = ring, ToolTip = c[0], Tag = "color:" + hex };
                     b.Click += (s, e) => { st.Color = hex.Length > 0 ? hex : null; st.Touched = true; draw(); if (st.Changed != null) st.Changed(); };
                     colors.Children.Add(b);
@@ -98,7 +98,7 @@ namespace HallowKeys
                 {
                     var name = ic; bool sel = (st.Icon ?? "folder") == name;
                     var g = Icons.Make(name, 15, LookBrush(st.Color, (Brush)FindResource("Text"))); g.HorizontalAlignment = HorizontalAlignment.Center; g.VerticalAlignment = VerticalAlignment.Center;
-                    var box = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(8), Background = sel ? (Brush)FindResource("PanelHi") : Brushes.Transparent, BorderBrush = sel ? B(Program.AccentHex) : Brushes.Transparent, BorderThickness = new Thickness(1.5), Child = g };
+                    var box = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(12), Background = sel ? (Brush)FindResource("PanelHi") : Brushes.Transparent, BorderBrush = sel ? B(Program.AccentHex) : Brushes.Transparent, BorderThickness = new Thickness(1.5), Child = g };
                     var b = new Button { Style = St("Ghost"), Padding = new Thickness(0), Margin = new Thickness(0, 0, 3, 3), Content = box, ToolTip = name.Replace('-', ' '), Tag = "icon:" + name };
                     b.Click += (s, e) => { st.Icon = name == "folder" ? null : name; st.Touched = true; draw(); if (st.Changed != null) st.Changed(); };
                     icons.Children.Add(b);
@@ -258,7 +258,7 @@ namespace HallowKeys
                 if (f != null)
                 {
                     var c = new StackPanel { Orientation = Orientation.Horizontal };
-                    var g = FolderGlyph(f, 12, B(Program.AccentHex), Tidy.CategoryOfFolder(f)); g.Margin = new Thickness(0, 0, 6, 0); c.Children.Add(g);
+                    var g = FolderGlyph(f, 12, B("#C8CCD3"), Tidy.CategoryOfFolder(f)); g.Margin = new Thickness(0, 0, 6, 0); c.Children.Add(g);
                     c.Children.Add(new TextBlock { Text = f, FontSize = 12, FontWeight = FontWeights.SemiBold, MaxWidth = 160, TextTrimming = TextTrimming.CharacterEllipsis });
                     pick.Content = c; pick.ToolTip = "Goes into " + f + " when you apply - click to change";
                 }

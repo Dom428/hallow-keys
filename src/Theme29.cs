@@ -10,23 +10,23 @@ namespace HallowKeys
         // Theme.xaml (dark -> light)
         public static readonly Dictionary<string, string> Xaml = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "#16121C", Look.LBg },      // Bg
-            { "#211B2A", Look.LPanel },   // Panel
-            { "#2E2639", Look.LPanel2 },  // PanelHi
-            { "#3A3248", Look.LBorder },  // Line, scrollbar thumb, menu highlight
-            { "#ECE8F4", Look.LText },    // Text
-            { "#8F88A0", Look.LMuted },   // Muted
-            { "#2A2333", Look.LPanel2 },  // buttons, hover
-            { "#241E2E", Look.LPanel },   // menus, tooltips, popups
-            { "#1A1522", Look.LPanel },   // text fields
-            { "#55496A", "#B9AECB" },     // button border on hover
-            { "#58566A", "#7F7890" },     // switch track (off), scrollbar hover - v2.10: 3:1 so the off switch shows (white knob 4.2:1)
-            { "#CDCAD6", "#FFFFFF" },     // switch knob (off)
-            { "#3A2F4A", "#EBE3FF" },     // selected nav item / list row - v2.10: light enough for muted text (4.56:1)
-            { "#5A5068", "#7F7890" },     // tick box border - v2.10: 3:1 on every row colour
+            { "#22262D", "#E0E3E8" }, { "#0F1114", Look.LBg },      // Bg
+            { "#16191D", Look.LPanel },   // Panel
+            { "#1F2329", Look.LPanel2 },  // PanelHi
+            { "#292E35", Look.LBorder },  // Line, scrollbar thumb, menu highlight
+            { "#ECEEF1", Look.LText },    // Text
+            { "#8F959F", Look.LMuted },   // Muted
+            { "#1E2227", Look.LPanel2 },  // buttons, hover
+            { "#1A1D22", Look.LPanel },   // menus, tooltips, popups
+            { "#131518", Look.LPanel },   // text fields
+            { "#454C56", "#B5BBC4" },     // button border on hover
+            { "#555B66", "#7E838A" },     // switch track (off), scrollbar hover - v2.10: 3:1 so the off switch shows (white knob 4.2:1)
+            { "#D3D6DB", "#FFFFFF" },     // switch knob (off)
+            { "#262A31", "#E3E6EB" },     // selected nav item / list row - 2.35: neutral, muted text on it still 4.5:1
+            { "#565B62", "#7E838A" },     // tick box border - v2.10: 3:1 on every row colour
             { "#6ED28C", Look.LGreen },   // switch on (a fill)
             { "#A98BE0", Look.LLilac },   // lilac
-            { "#CFC8DC", Look.LText },    // v2.17: ghost buttons and pills (soft text), radio / tick box hover
+            { "#C8CCD3", Look.LText },    // v2.17: ghost buttons and pills (soft text), radio / tick box hover
         };
 
         // colours set in code: status text has to read as text, so green and amber are darkened to 4.5:1 (the spec's values are under it)
@@ -54,7 +54,7 @@ namespace HallowKeys
                 var ta = Look.TextAccent(accent);
                 xaml = Regex.Replace(xaml, "(CaretBrush\" Value=\")#F07820", "${1}" + ta);
                 xaml = Regex.Replace(xaml, "(Property=\"BorderBrush\" Value=\")#F07820", "${1}" + ta);
-                xaml = xaml.Replace("x:Name=\"hl\" Background=\"#FFFFFF\"", "x:Name=\"hl\" Background=\"#1E1A26\"");
+                xaml = xaml.Replace("x:Name=\"hl\" Background=\"#FFFFFF\"", "x:Name=\"hl\" Background=\"#16181C\"");
                 xaml = Look.Swap(xaml, Xaml);
                 var fill = Look.FillAccent(accent);
                 xaml = Regex.Replace(xaml, "#F07820", fill, RegexOptions.IgnoreCase);

@@ -120,7 +120,7 @@ namespace HallowKeys
         FrameworkElement AuthRow(AuthCode c, int index, double codeW)
         {
             var panel = (Brush)FindResource("Panel"); var hi = (Brush)FindResource("PanelHi");
-            var row = new Border { Background = panel, CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 12, 8, 12), Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand, Tag = c.Key,
+            var row = new Border { Background = panel, CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 12, 8, 12), Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand, Tag = c.Key,
                 BorderThickness = new Thickness(1.5), BorderBrush = Brushes.Transparent, Focusable = true, FocusVisualStyle = null };
             var g = new Grid { MinHeight = 46 };   // room for the next code, so a row never grows when it shows
             foreach (var w in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w });

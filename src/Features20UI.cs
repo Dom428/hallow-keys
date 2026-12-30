@@ -150,9 +150,9 @@ namespace HallowKeys
         UIElement SyncSidebar()
         {
             if (!S.SyncOn) { syncLine = null; return new StackPanel(); }
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 0, 0, 8), Cursor = Cursors.Hand, ToolTip = "Sync: " + (S.SyncFolder.Length > 0 ? S.SyncFolder : "no folder") + " - click for Settings" };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = "Sync: " + (S.SyncFolder.Length > 0 ? S.SyncFolder : "no folder") + " - click for Settings" };
             var ic = Icons.Make("arrows-rotate", 12, Muted); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(ic);
-            syncLine = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 180, VerticalAlignment = VerticalAlignment.Center };
+            syncLine = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 380, VerticalAlignment = VerticalAlignment.Center };
             row.Children.Add(syncLine); UpdateSyncLine();
             row.MouseLeftButtonUp += (s, e) => { if (syncNeedKey) { AskNewSecretKey(); return; } view = "settings"; selected = null; editing = null; ShowMain(); };   // v2.27: "type or scan the new one" asks
             return row;
@@ -397,9 +397,9 @@ namespace HallowKeys
             if (code != null) field("Recovery code", code, true);
             else if (kit) field("Recovery code", "On your earlier recovery sheet - or make a new one in Settings > Recovery sheet.", false);
             block.Children.Add(new TextBlock { Text = "Made " + DateTime.Now.ToString("d MMMM yyyy") + " on " + Environment.MachineName + (kit ? " - a newer kit replaces this one" : ""), Foreground = Muted, FontSize = 11, Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap });
-            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(16, 12, 16, 12), Child = block });
+            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 12), Child = block });
             sp.Children.Add(new TextBlock { Text = kit ? "The printed kit also has your sync folder, spaces to note where you keep things, and step-by-step ways back in: a new PC, a forgotten master password, someone you trust." : "The printed sheet also says how to use the code.", Foreground = Muted, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 2) });
-            var paper = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed, BorderBrush = Look.IsLight ? (Brush)FindResource("Line") : null, BorderThickness = new Thickness(Look.IsLight ? 1 : 0) };   // the paper's edge shows on a light window
+            var paper = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed, BorderBrush = Look.IsLight ? (Brush)FindResource("Line") : null, BorderThickness = new Thickness(Look.IsLight ? 1 : 0) };   // the paper's edge shows on a light window
             string showText = kit ? "Show the whole kit, as it prints" : "Show the sheet, as it prints";
             var show = new Button { Content = showText, Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-8, 0, 0, 0), Tag = "fit-whole" };
             show.Click += (s, e) =>
@@ -460,7 +460,7 @@ namespace HallowKeys
         // ---- a new PC: open the vault that's already in a sync folder
         void ShowAddDevice()
         {
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(30, 26, 30, 26), Width = 500, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(30, 26, 30, 26), Width = 500, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var sp = new StackPanel(); card.Child = sp;
             sp.Children.Add(TitleRow(26));
             sp.Children.Add(new TextBlock { Text = "Open your synced vault", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 4) });

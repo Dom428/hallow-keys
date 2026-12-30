@@ -89,7 +89,7 @@ namespace HallowKeys
         public OutputBox()
         {
             tb = new TextBlock { FontSize = 16, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-            View = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6, 12, 6), MinHeight = 38, Child = tb };
+            View = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 6, 12, 6), MinHeight = 38, Child = tb };
             View.SetResourceReference(Border.BackgroundProperty, "Bg"); View.SetResourceReference(Border.BorderBrushProperty, "Line");
             System.Windows.Automation.AutomationProperties.SetName(View, "Generated password");
         }
@@ -135,7 +135,7 @@ namespace HallowKeys
         {
             if (vault == null || !masterWeak || !string.IsNullOrEmpty(lastSearch)) return;
             if (DateTime.Now < ParseTime(S.WeakMasterSnoozeUntil)) return;
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
             var d = new DockPanel(); card.Child = d;
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
             var b1 = new Button { Content = "Change it", Style = St("Btn") }; b1.Click += (s, e) => ChangeMasterPassword(false); btns.Children.Add(b1);

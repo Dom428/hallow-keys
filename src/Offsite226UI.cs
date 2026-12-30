@@ -389,7 +389,7 @@ namespace HallowKeys
         void ShowRestoreStart()
         {
             var exists = snapVaultExists ?? File.Exists(KeysSettings.VaultPath);
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(30, 26, 30, 26), Width = 520, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(30, 26, 30, 26), Width = 520, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var sp = new StackPanel(); card.Child = sp;
             sp.Children.Add(TitleRow(26));
             sp.Children.Add(new TextBlock { Text = "Restore from a backup", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 4) });

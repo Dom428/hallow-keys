@@ -65,7 +65,7 @@ namespace HallowKeys
         {
             if (vault == null) return;
             if (!vault.UsesSecretKey) { Toast("This vault has no Secret Key yet - upgrade its protection in Settings > Sync first.", true); return; }
-            if (syncNeedKey) { Toast("Your Secret Key was already changed on another PC - type the new one first (the sidebar's sync line).", true); AskNewSecretKey(); return; }
+            if (syncNeedKey) { Toast("Your Secret Key was already changed on another PC - type the new one first (the sync line at the bottom right).", true); AskNewSecretKey(); return; }
             PasswordBox pb; CheckBox cb; TextBlock note; var d = RotateDialog(out pb, out cb, out note);
             while (true)
             {

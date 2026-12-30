@@ -330,7 +330,7 @@ namespace HallowKeys
             var st = SafetyNow();
             if (st.Done || st.Snoozed || !string.IsNullOrEmpty(lastSearch)) return;
             // v2.17: an amber-tinted card instead of an outline - still the most visible thing on the page
-            var card = new Border { Background = B("#3A2E14"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
+            var card = new Border { Background = B("#3A2E14"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 14, 12), Margin = new Thickness(0, 0, 0, 12) };
             var d = new DockPanel(); card.Child = d;
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
             var open = new Button { Content = "Finish setting up", Style = St("Accent") }; open.Click += (s, e) => { view = "safety"; selected = null; editing = null; ShowMain(); };

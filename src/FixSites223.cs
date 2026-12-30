@@ -149,7 +149,7 @@ namespace HallowKeys
             var skip = new Button { Content = r.Skipped ? "Skipped" : "Skip", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 3, 8, 3), ToolTip = "Leave this login as it is for now" };
             var notSite = new Button { Content = "Not a website", Style = St("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 3, 8, 3), ToolTip = "Wi-Fi, a game launcher's account, a PIN... - never asked again (you can undo it at the bottom)" };
             right.Children.Add(skip); right.Children.Add(notSite);
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 12, 12, 12), Margin = new Thickness(0, 0, 0, 8), Child = g, Opacity = r.Skipped ? 0.55 : 1, Tag = "fixrow:" + it.Id };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 12, 12, 12), Margin = new Thickness(0, 0, 0, 8), Child = g, Opacity = r.Skipped ? 0.55 : 1, Tag = "fixrow:" + it.Id };
             r.Box = card;
             Action refresh = () =>
             {
@@ -185,7 +185,7 @@ namespace HallowKeys
             var wrap = new WrapPanel();
             foreach (var it in nots.Take(60))
             {
-                var item = it; var row = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 4, 4, 4), Margin = new Thickness(0, 0, 8, 8) };
+                var item = it; var row = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 4, 4, 4), Margin = new Thickness(0, 0, 8, 8) };
                 var d = new StackPanel { Orientation = Orientation.Horizontal };
                 d.Children.Add(new TextBlock { Text = item.Title, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 220, TextTrimming = TextTrimming.CharacterEllipsis });
                 var again = new Button { Content = "Ask again", Style = St("Ghost"), Padding = new Thickness(8, 2, 8, 2), FontSize = 11.5, Margin = new Thickness(6, 0, 0, 0), ToolTip = "Show it in the list again" };
@@ -259,7 +259,7 @@ namespace HallowKeys
             var b = new Button { Content = "Fix them", Style = St("Btn"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
             b.Click += (s, e) => OpenFixSites(); DockPanel.SetDock(b, Dock.Right); d.Children.Add(b);
             FoldButtons(d, d, b);
-            var ic = Icons.Make("link", 15, B(Program.AccentHex)); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
+            var ic = Icons.Make("link", 15, B("#C8CCD3")); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(ic);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             tx.Children.Add(new TextBlock { Text = missing + " login" + (missing == 1 ? " has" : "s have") + " no website", FontWeight = FontWeights.SemiBold });
             tx.Children.Add(new TextBlock { Text = FixCardText(missing, suggested), Foreground = Muted, TextWrapping = TextWrapping.Wrap });

@@ -21,7 +21,7 @@ namespace HallowKeys
             sv = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             return sp;
         }
-        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 10), Child = child }; }
+        Border Card(UIElement child) { return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 10), Child = child }; }
         CheckBox Switch(string text, bool on, Action<bool> set)
         {
             var c = new SwitchBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = St("Switch"), Margin = new Thickness(0, 4, 0, 4) };
@@ -33,7 +33,7 @@ namespace HallowKeys
         {
             ScrollViewer sv; var sp = Page("Password Health", "Weak: easy to guess (rough estimate). Reused: the same password on more than one login. Old: not changed for over " + S.OldDays + " days." + HealthExtraText(), out sv);
             var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 12) };
-            Action<string, int, string> tile = (label, n, color) => { var t = new StackPanel(); t.Children.Add(new TextBlock { Text = n.ToString(), FontSize = 28, FontWeight = FontWeights.Bold, Foreground = n > 0 ? B(color) : B("#6ED28C") }); t.Children.Add(new TextBlock { Text = label, Foreground = Muted }); tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 8, 0), Child = t }); };
+            Action<string, int, string> tile = (label, n, color) => { var t = new StackPanel(); t.Children.Add(new TextBlock { Text = n.ToString(), FontSize = 28, FontWeight = FontWeights.Bold, Foreground = n > 0 ? B(color) : B("#6ED28C") }); t.Children.Add(new TextBlock { Text = label, Foreground = Muted }); tiles.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 8, 0), Child = t }); };
             tile("Weak", r.Weak.Count, "#F0BE5A"); tile("Reused", r.Reused.Count, "#F0BE5A"); tile("Old", r.Old.Count, "#A98BE0"); tile("Leaked", r.Leaked.Count, "#FF6B6B");
             sp.Children.Add(tiles);
             HealthExtra(sp);

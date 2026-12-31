@@ -29,7 +29,7 @@ namespace HallowKeys
             // at its bottom. The list pages have a slim column next to it: the vault switcher, Vault / Favourites / Trash, folders, tags, smart views
             var rail = new Rail(Icon, "Hallow Keys " + Program.Version); DockPanel.SetDock(rail, Dock.Left); dock.Children.Add(rail);
             bool lists = ListView(view);
-            var side = new DockPanel { Width = 200 };
+            var side = new DockPanel { Width = 208 };
             var top = new StackPanel { Margin = new Thickness(12, 2, 8, 0) };
             VaultSwitcher(top);  // v2.1
             UpgradeOffer(top);   // v2.0: a 1.x vault is offered Argon2id + a Secret Key
@@ -37,7 +37,7 @@ namespace HallowKeys
             DockPanel.SetDock(top, Dock.Top); side.Children.Add(top);
             Func<string, string, string, int, Button> navMake = (id, icon, label, count) =>
             {
-                var b = new Button { Style = St("Nav"), Tag = id == view ? "on" : null, Content = NavContent(icon, label, count, id == view) };
+                var b = new Button { Style = St("Nav"), HorizontalContentAlignment = HorizontalAlignment.Stretch, Tag = id == view ? "on" : null, Content = NavContent(icon, label, count, id == view) };
                 b.Click += (s, e) => { view = id; selected = null; editing = null; picked.Clear(); ShowMain(); };
                 return b;
             };
@@ -165,8 +165,8 @@ namespace HallowKeys
         // v2.17: quiet rows - a muted icon (the text colour on the open one), the label, a small muted count
         UIElement NavContent(string icon, string label, int count, bool on = false, Brush iconBrush = null)
         {
-            var d = new DockPanel { Width = 162 };
-            if (count >= 0) { var c = new TextBlock { Text = count.ToString(), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
+            var d = new DockPanel();   // 2.35.1: as wide as the column leaves it - a fixed width put the numbers under the scrollbar in a low window
+            if (count >= 0) { var c = new TextBlock { Text = count.ToString(), Foreground = Muted, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
             var ic = Icons.Make(icon, 14, iconBrush ?? (on ? (Brush)FindResource("Text") : Muted)); ic.Margin = new Thickness(0, 0, 10, 0); ic.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(ic);   // v2.28: iconBrush - a folder's own colour
             d.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal });
             return d;

@@ -434,7 +434,7 @@ namespace HallowKeys
             var several = SeveralShown();
             var cur = curVault == null ? (several ? null : VisibleVaults().FirstOrDefault()) : Vaults.Get(vault.Data, curVault);
             var b = new Button { Style = St("Btn"), HorizontalContentAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 14, 0, 0), Padding = new Thickness(8, 7, 10, 7), ToolTip = "Switch vault, make a new one, or manage them" };
-            var d = new DockPanel { Width = 158 };
+            var d = new DockPanel { Width = 166 };
             var caret = Icons.Make("caret-down", 11, Muted); caret.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(caret, Dock.Right); d.Children.Add(caret);
             var tile = VaultTile(cur, 28); tile.Margin = new Thickness(0, 0, 10, 0); d.Children.Add(tile);
             var tx = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
